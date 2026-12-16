@@ -52,9 +52,21 @@ That gives an assistant 20 tools: `cv_document_scanner` ... `cv_medical_screenin
 
 Projects 9, 10 and 11 are about repairing bad light (white balance, CLAHE, HDR, ISP). Rather than leaving them as
 isolated demos, `cvkit.harsh.enhance` is a preprocessing stage **every** project can switch on, and `cvkit.harsh.degrade`
-simulates sun glare, night, hard shadow and low contrast. The benchmark runs each project under each condition with
-and without the stage and reports both. It does not always help (it hurts the document scanner under harsh sun), and
-the table says so. See [`reports/SCOREBOARD.md`](reports/SCOREBOARD.md).
+simulates sun glare, night, hard shadow and low contrast. The benchmark runs ten projects under each condition with
+and without the stage and reports both.
+
+**The result is mixed, and the table shows it** ([`reports/SCOREBOARD.md`](reports/SCOREBOARD.md)):
+
+- It helps a lot where the failure is *darkness*: at night the bubble grader goes from 0% to 100% mark-reading
+  accuracy, and the document scanner's ink IoU from 0.58 to 0.85.
+- It does little, or nothing, for shadow, glare and low contrast in most projects.
+- It can **hurt**: for the parking counter at night, per-bay accuracy falls from about 99% to about 22%, because CLAHE
+  amplifies sensor noise into the edge-density signal that project relies on.
+- Several projects (coin counter, produce sizer, court lines) find nothing at all under some conditions, with or without
+  the stage. Those cells say "failed", they are not averaged away.
+
+So the finding is not "a shared enhancement stage helps everything". It is "it helps darkness-limited projects and can
+break noise-limited ones, so it should be chosen per project", which the benchmark makes measurable.
 
 ## Read this before quoting any number
 

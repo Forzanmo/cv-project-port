@@ -1,4 +1,4 @@
-_Generated 2026-12-16 11:44 UTC by CI. Do not edit by hand._
+_Generated 2026-12-16 11:52 UTC by CI. Do not edit by hand._
 
 ## All 18 projects
 
@@ -9,7 +9,7 @@ _Generated 2026-12-16 11:44 UTC by CI. Do not edit by hand._
 | 3 | Landmark & Campus Panorama Stitcher | 1 | pass | Stitched 4 images to 1463x426, RANSAC inliers 70.2%. | synthetic scene |
 | 4 | Egyptian Currency Coin Counter & Sorter | 1 | pass | 7 coins worth EGP 5.00. | synthetic scene |
 | 5 | Automated Bubble-Sheet Exam Grader | 1 | pass | Graded 11 sheets, mean 3.73/10, mark accuracy 100.0%. | synthetic scene |
-| 6 | Sports Court Line Detector & Top-Down View | 1 | pass | Court found; warped to top-down. Player at [np.float32(16.2), np.float32(13.9)] m. | synthetic scene |
+| 6 | Sports Court Line Detector & Top-Down View | 1 | pass | Court found; warped to top-down. Player at [16.2, 13.9] m. | synthetic scene |
 | 7 | Smart Parking Occupancy Counter | 2 | pass | Per-bay accuracy 99.17%. | synthetic scene |
 | 8 | Photogrammetric Fruit & Produce Sizer | 2 | pass | Diameter 68.0 mm, ripe. | synthetic scene |
 | 9 | Pilgrim ID & Luggage-Tag Rectifier | 2 | pass | Text legibility (ink IoU vs clean) 0.1338 -> 0.1479. | synthetic scene |
@@ -31,7 +31,7 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 
 | condition | without | with | change | helped |
 |---|---|---|---|---|
-| clean | None | None | None | - |
+| clean | 1.0 | 1.0 | 0.0 | no |
 | harsh_sun | 0.9 | 0.888 | -0.012 | no |
 | night | 0.58 | 0.851 | 0.271 | yes |
 | shadow | 0.945 | 0.967 | 0.022 | yes |

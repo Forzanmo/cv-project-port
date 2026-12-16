@@ -36,21 +36,25 @@ HEADLINE = {
 
 
 def _cell(project, condition, enhance, seeds):
+    """Mean headline metric over seeds, plus how many seeds produced no measurement.
+
+    A run that finds nothing (no page, no court, no reference card) is a *failure*,
+    reported as such -- it is not silently dropped from the mean, which would make
+    a method that fails often look better than one that always answers.
+    """
     key, _, _ = HEADLINE[project.id]
-    vals = []
+    vals, failed = [], 0
     for s in range(seeds):
         try:
-            kwargs = {"seed": s, "condition": condition, "enhance": enhance}
-            m = project.run(**kwargs).metrics
+            m = project.run(seed=s, condition=condition, enhance=enhance).metrics
             v = m.get(key)
-            # a missed detection is a failure, not a missing data point
-            if v is None and key in ("corner_error_px", "pct_error", "value_error_egp"):
-                v = np.nan
-            if v is not None:
+            if v is None or (isinstance(v, float) and np.isnan(v)):
+                failed += 1
+            else:
                 vals.append(float(v))
         except Exception:
-            vals.append(np.nan)
-    return None if not vals else float(np.nanmean(vals)) if not np.all(np.isnan(vals)) else None
+            failed += 1
+    return {"mean": round(float(np.mean(vals)), 3) if vals else None, "failed": failed, "n": seeds}
 
 
 def robustness_for(project, seeds: int = 3) -> dict:
@@ -61,11 +65,15 @@ def robustness_for(project, seeds: int = 3) -> dict:
     for cond in CONDITIONS:
         off = _cell(project, cond, False, seeds)
         on = _cell(project, cond, True, seeds)
-        delta = None if off is None or on is None else round(on - off, 3)
-        improved = None if delta is None else (delta > 0 if higher else delta < 0)
-        table[cond] = {"without": None if off is None else round(off, 3),
-                       "with": None if on is None else round(on, 3),
-                       "delta": delta, "enhancement_helped": improved}
+        delta = None if off["mean"] is None or on["mean"] is None else round(on["mean"] - off["mean"], 3)
+        # fewer failures counts as an improvement even when the means are not comparable
+        if delta is None:
+            improved = True if on["failed"] < off["failed"] else False if on["failed"] > off["failed"] else None
+        else:
+            improved = (delta > 0) if higher else (delta < 0)
+            if on["failed"] != off["failed"]:
+                improved = on["failed"] < off["failed"]
+        table[cond] = {"without": off, "with": on, "delta": delta, "enhancement_helped": improved}
     return {"project": project.id, "title": project.title, "metric": label,
             "higher_is_better": higher, "seeds": seeds, "table": table}
 
@@ -107,6 +115,7 @@ def scoreboard_markdown(payload: dict) -> str:
         L.append(f"| {r['id']} | {r['title']} | {r['tier']} | {'pass' if r['ok'] else 'FAIL'} | {r['summary']} | {data} |")
     L += ["", "## Robustness: with vs without the shared enhancement stage", "",
           "Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhance`. "
+          "A seed that finds nothing counts as a failure and is shown, never dropped. "
           "A negative result is reported as such.", ""]
     for pid, rb in payload["robustness"].items():
         if "table" not in rb:
@@ -116,7 +125,10 @@ def scoreboard_markdown(payload: dict) -> str:
               "| condition | without | with | change | helped |", "|---|---|---|---|---|"]
         for cond, c in rb["table"].items():
             helped = "-" if c["enhancement_helped"] is None else ("yes" if c["enhancement_helped"] else "no")
-            L.append(f"| {cond} | {c['without']} | {c['with']} | {c['delta']} | {helped} |")
+            fmt = lambda x: ("no result" if x["mean"] is None else str(x["mean"])) + \
+                (f" ({x['failed']}/{x['n']} failed)" if x["failed"] else "")
+            delta = "-" if c["delta"] is None else c["delta"]
+            L.append(f"| {cond} | {fmt(c['without'])} | {fmt(c['with'])} | {delta} | {helped} |")
         L.append("")
     return "\n".join(L)
 
