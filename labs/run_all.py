@@ -36,6 +36,7 @@ ASSETS = "assets/labs"
 
 
 CARRIED = "_Carried forward from an earlier run: this lab was skipped this time._"
+CARRIED_HEADING = " [CARRIED FORWARD: not from this run]"
 
 
 def previous_sections(path: str) -> dict:
@@ -54,7 +55,8 @@ def previous_sections(path: str) -> dict:
         # section forward repeatedly is idempotent instead of stacking markers and
         # blank lines every time CI runs.
         body = body.replace(CARRIED, "").strip("\n")
-        out[number] = heading.rstrip() + "\n\n" + body
+        heading = heading.rstrip().replace(CARRIED_HEADING, "")
+        out[number] = heading + "\n\n" + body
     return out
 
 
@@ -113,7 +115,8 @@ def main() -> int:
             continue
         lines += [f"## {title}", ""]
         for lab in sorted(carried_here, key=lambda l: l.number):
-            lines += [carried[lab.number], "", CARRIED, ""]
+            head, _, rest = carried[lab.number].partition("\n")
+            lines += [head + CARRIED_HEADING, rest, CARRIED, ""]
         for lab, res, secs in sorted(in_group, key=lambda v: v[0].number):
             lines += [
                 f"### Lab {lab.number} -- {lab.title}", "",

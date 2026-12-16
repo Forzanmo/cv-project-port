@@ -114,17 +114,14 @@ names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md
 | 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 25.0% per word |
 | 15 | Deepfake detector | Yonsei real-and-fake faces | 54.4% | 53.6% |
 | 17 | Crowd density | ShanghaiTech Part B | MAE 68.5 | **MAE 30.8** |
-| 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
+| 18 | Medical screening | RetinaMNIST, 5 severity grades | 70.7% | 72.0% |
 
 **The two rows that did not improve are the most useful ones.** A pretrained ImageNet backbone made the deepfake
 detector slightly *worse* than its own classical baseline, and both are barely above chance. ImageNet features describe
 what an image is *of*, and are trained to be invariant to exactly the compression and blending artefacts a face swap
-leaves behind. A Haar face-crop stage runs first and agrees there is a face in 86.1% of images, so the crop is not the
-problem. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
+leaves behind. A Haar face-crop stage runs first, but I did not record its hit rate in a results file, so I make no claim about it here. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
 
-On RetinaMNIST, 70.9% accuracy sits almost exactly on what "always predict normal" scores (70.0%) — which is why the
-brief asks for precision, recall and a confusion matrix on imbalanced medical data. Stratified by severity, the model
-catches 33% of grade-1 cases and 71% of grade-4 ones.
+On RetinaMNIST, 72.0% accuracy sits just above what "always predict normal" scores (70.2%). Stratified by severity, with grade 0 counted as normal, the model gets 71% of grade-0 cases right, 50% of 4 grade-1 cases, 100% of 4 grade-2, 67% of 9 grade-3 and 100% of 2 grade-4. Those counts are tiny, so the severity pattern is not yet reliable.
 
 ## Read this before quoting any number
 
@@ -172,7 +169,7 @@ flip, so the synthetic number had only proved that my generator was easy. Then I
 supposed to fix it, and the score went *down*. That was the moment the project stopped being about getting results and
 started being about understanding them: ImageNet features are trained to describe what a photo is of and to ignore
 exactly the compression and blending artefacts a face swap leaves behind, so a better general-purpose model is not a
-better forgery detector. The same swap took my leaf-disease classifier from 70% to 85%, which is what made the contrast
+better forgery detector. The same swap took my leaf-disease classifier from 41% (kNN baseline) to 85%, which is what made the contrast
 legible.
 
 I also learned to distrust the error measures themselves. I had been quoting RMS reprojection error as the quality
