@@ -1,4 +1,4 @@
-_Generated 2026-12-16 12:23 UTC by CI. Do not edit by hand._
+_Generated 2026-12-16 12:41 UTC by CI. Do not edit by hand._
 
 ## All 18 projects
 
@@ -16,7 +16,7 @@ _Generated 2026-12-16 12:23 UTC by CI. Do not edit by hand._
 | 10 | Multi-Exposure HDR Fusion | 2 | pass | Clipped pixels 6.73% -> 0.17%. | synthetic scene |
 | 11 | Build-Your-Own-ISP Demo | 2 | pass | ISP output vs reference: PSNR 17.77 dB, SSIM 0.9143. | synthetic scene |
 | 12 | AR Museum & Campus Exhibit Guide | 2 | pass | Detected 100.0% of markers; pose recovered with solvePnP. | synthetic scene |
-| 13 | Egyptian Crop Leaf-Disease Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 58.3% -> classical colour+LBP+HOG + linear head: 97.2% (delta +38.9%); data: synthetic stand-in (real dataset not found). | synthetic |
+| 13 | Egyptian Crop Leaf-Disease Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 56.7% -> classical colour+LBP+HOG + linear head: 100.0% (delta +43.3%); data: synthetic stand-in (real dataset not found). | synthetic |
 | 14 | Arabic OCR Character/Word Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] Character accuracy 97.0%, word accuracy 7.5% (synthetic glyph alphabet (real AHCD not found)). | synthetic |
 | 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Video-level vote accuracy 1.0. | synthetic |
 | 16 | Cairo Junction Vehicle Counter & Classifier | 3 | pass | [synthetic junction] counted 7 of 7; by class {'car': 0, 'bus': 4, 'truck': 2, 'motorcycle': 1}. | synthetic |
