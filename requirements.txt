@@ -6,7 +6,7 @@ scikit-image==0.26.0
 scikit-learn==1.10.0
 matplotlib==3.11.2
 imageio==2.38.2
-pillow==13.0.0.post1
+pillow==13.0.0
 
 # Agent interface (Innovation 1) and demo app
 mcp==2.3.0
