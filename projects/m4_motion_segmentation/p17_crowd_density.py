@@ -14,7 +14,7 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from cvkit import classical, learn, metrics as M, synth, viz
+from cvkit import classical, datasets, learn, metrics as M, synth, viz
 from cvkit.registry import Param, Result, register
 
 GRID = (6, 8)       # rows, cols
@@ -71,61 +71,75 @@ def level(density_frac):
     pipeline="edge/texture baseline -> patch density regression -> heat map + safe/caution/overcrowded",
     stretch="Rate of increase over time, not just the instantaneous count",
     needs_dataset="ShanghaiTech Part B (data/shanghaitech) -- synthetic crowd used otherwise",
-    params=[Param("n_train", "integer", "Training scenes", default=40),
+    params=[Param("n_train", "integer", "Training scenes", default=200),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(n_train=40, seed=0) -> Result:
-    rng = np.random.default_rng(seed)
-    train_imgs, train_cnts = [], []
-    for i in range(n_train):
-        n = int(rng.integers(30, 260))
-        img, t = synth.crowd_scene(n, seed=100 + i)
-        train_imgs.append(img)
-        train_cnts.append(cell_counts(t["heads"], img.shape).ravel())
+def run(n_train=200, seed=0) -> Result:
+    real_train = datasets.shanghaitech_b("train", n_train, seed=seed)
+    real_test = datasets.shanghaitech_b("test", 40, seed=seed) if real_train else None
+    if real_train and real_test:
+        source, is_real = "ShanghaiTech Part B (real)", True
+        train_imgs = [im for im, _ in real_train]
+        train_cnts = [cell_counts(pts, im.shape).ravel() for im, pts in real_train]
+        test_set = [(im, len(pts)) for im, pts in real_test]
+    else:
+        source, is_real = "synthetic crowd (ShanghaiTech not found)", False
+        rng = np.random.default_rng(seed)
+        train_imgs, train_cnts = [], []
+        for i in range(n_train):
+            n = int(rng.integers(30, 260))
+            img, t = synth.crowd_scene(n, seed=100 + i)
+            train_imgs.append(img)
+            train_cnts.append(cell_counts(t["heads"], img.shape).ravel())
+        test_set = []
+        for k, n in enumerate([60, 110, 160, 210] * 3):
+            img, t = synth.crowd_scene(n, seed=900 + k)
+            test_set.append((img, t["count"]))
+
     X = np.vstack([cell_features(im) for im in train_imgs])
     y = np.concatenate(train_cnts)
     from sklearn.linear_model import Ridge
     reg = Ridge(alpha=1.0).fit(X, y)
 
-    test_n = [60, 110, 160, 210]
     pred_c, true_c, base_c = [], [], []
     # baseline: one global coefficient from mean edge density only
     base_coef = float(np.sum(y) / max(np.sum(X[:, 0]), 1e-6))
-    for k, n in enumerate(test_n * 3):
-        img, t = synth.crowd_scene(n, seed=900 + k)
+    for img, count in test_set:
         f = cell_features(img)
         pred_c.append(float(np.clip(reg.predict(f), 0, None).sum()))
         base_c.append(float(base_coef * f[:, 0].sum()))
-        true_c.append(t["count"])
-    metrics = {"data_source": "synthetic crowd (ShanghaiTech not found)", "is_real_data": False,
+        true_c.append(count)
+    metrics = {"data_source": source, "is_real_data": is_real,
                "baseline_mae": round(M.mae(base_c, true_c), 2), "learned_mae": round(M.mae(pred_c, true_c), 2),
                "baseline_rmse": round(M.rmse(base_c, true_c), 2), "learned_rmse": round(M.rmse(pred_c, true_c), 2),
-               "n_test_scenes": len(true_c)}
+               "mean_true_count": round(float(np.mean(true_c)), 1), "n_test_scenes": len(true_c),
+               "n_train_scenes": len(train_imgs)}
 
     # density map + threshold on one scene
-    img, t = synth.crowd_scene(210, seed=77)
+    img, true_n = test_set[-1]
     dens = np.clip(reg.predict(cell_features(img)), 0, None).reshape(GRID)
     ref_max = max(np.max(y), 1)
     frac = float(dens.max() / ref_max)
     status = level(frac)
     hm = viz.heatmap(dens, size=(img.shape[1], img.shape[0]), alpha_on=img)
-    hm = viz.label(hm, f"{status.upper()}  est {dens.sum():.0f} / true {t['count']}", (10, 26),
+    hm = viz.label(hm, f"{status.upper()}  est {dens.sum():.0f} / true {true_n}", (10, 26),
                    {"safe": viz.GREEN, "caution": viz.YELLOW, "overcrowded": viz.RED}[status])
 
-    # rate-of-increase: a growing crowd video
+    # rate-of-increase: scenes ordered by true count stand in for a growing crowd
+    ordered = sorted(test_set, key=lambda t: t[1])
+    pick = [ordered[int(i)] for i in np.linspace(0, len(ordered) - 1, 10)]
     series, vis_frames = [], []
-    for k, n in enumerate(np.linspace(40, 230, 10).astype(int)):
-        f_img, ft = synth.crowd_scene(int(n), seed=500 + k)
-        est = float(np.clip(reg.predict(cell_features(f_img)), 0, None).sum())
-        series.append(est)
+    for f_img, _ in pick:
+        dm = np.clip(reg.predict(cell_features(f_img)), 0, None).reshape(GRID)
+        series.append(float(dm.sum()))
         rate = (series[-1] - series[-2]) if len(series) > 1 else 0.0
-        v = viz.heatmap(np.clip(reg.predict(cell_features(f_img)), 0, None).reshape(GRID),
-                        size=(f_img.shape[1], f_img.shape[0]), alpha_on=f_img)
-        vis_frames.append(viz.label(v, f"est {est:.0f}   +{rate:.0f}/step", (10, 26), viz.YELLOW))
+        v = viz.heatmap(dm, size=(f_img.shape[1], f_img.shape[0]), alpha_on=f_img)
+        vis_frames.append(viz.label(v, f"est {series[-1]:.0f}   {rate:+.0f}/step", (10, 26), viz.YELLOW))
     rates = np.diff(series)
     metrics.update({"density_status_example": status, "peak_cell_density_frac": round(frac, 2),
                     "max_rate_of_increase_per_step": round(float(rates.max()), 1),
                     "rate_alert": bool(rates.max() > 0.5 * np.mean(series))})
+    tag = "" if is_real else "[synthetic crowd] "
     return Result(metrics=metrics, images={"heatmap": hm}, frames=vis_frames,
-                  summary=f"[synthetic crowd] MAE baseline {metrics['baseline_mae']} -> learned {metrics['learned_mae']}; "
-                          f"example scene {status}.")
+                  summary=tag + f"MAE baseline {metrics['baseline_mae']} -> learned {metrics['learned_mae']} "
+                          f"(mean true count {metrics['mean_true_count']}); example scene {status}.")

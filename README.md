@@ -70,9 +70,13 @@ break noise-limited ones, so it should be chosen per project", which the benchma
 
 ## Read this before quoting any number
 
-- **Most results here are on synthetic scenes.** They are useful because ground truth is exact (a generated coin scene
+- **Most other results here are on synthetic scenes.** They are useful because ground truth is exact (a generated coin scene
   *knows* it holds EGP 5.50) and because CI can run with no data. They are not evidence about real photographs.
-- **Projects 13, 14, 15 and 18 are smoke tests until you add real data.** Their synthetic stand-ins are easy to separate
+- **Real data so far: projects 14 (AHCD) and 17 (ShanghaiTech Part B).** Those results are in
+  [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md) (character accuracy 85.7%, word accuracy 22.5%; crowd-count
+  MAE about 66 on scenes averaging 116 people, which is poor: hand-crafted features cannot count heads the way a CNN does).
+  CI has no datasets, so its scoreboard stays synthetic.
+- **Projects 13, 15 and 18 are smoke tests until you add real data.** Their synthetic stand-ins are easy to separate
   (project 15 scores 100%), so their summaries are prefixed `[SMOKE TEST on synthetic data, not a result]` and their
   metrics carry `is_real_data: false`. Drop the real datasets in `data/` and re-run to get real numbers.
 - **The "learned" arm uses classical colour+LBP+HOG features unless torch is installed.** `pip install -r

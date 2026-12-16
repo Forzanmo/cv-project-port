@@ -25,7 +25,9 @@ def segment_characters(line_img, min_area=40):
     """
     g = line_img if line_img.ndim == 2 else cv2.cvtColor(line_img, cv2.COLOR_BGR2GRAY)
     bw = classical.otsu(g, invert=True)
-    bw = cv2.dilate(bw, np.ones((3, 3), np.uint8))
+    # Arabic letters carry dots above/below the body: bridge them vertically so a
+    # dot is not counted as its own character, without bridging the gaps between letters.
+    bw = cv2.dilate(bw, np.ones((13, 3), np.uint8))
     n, _, stats, _ = cv2.connectedComponentsWithStats(bw)
     boxes = [tuple(stats[i][:4]) for i in range(1, n) if stats[i][4] >= min_area]
     boxes.sort(key=lambda b: b[0])
@@ -40,8 +42,12 @@ def to_glyph(crop, size=48):
     return cv2.resize(canvas, (size, size), interpolation=cv2.INTER_AREA)
 
 
-def render_word(labels, seed, rng, gap=14):
-    glyphs = [datasets.synth.glyph_image(l, seed * 977 + i) for i, l in enumerate(labels)]
+def render_word(labels, seed, rng, bank=None, gap=14):
+    """Lay glyphs on one line. With a bank of real glyphs (AHCD), draw them from it."""
+    if bank is not None:
+        glyphs = [cv2.resize(bank[l][int(rng.integers(len(bank[l])))], (48, 48)) for l in labels]
+    else:
+        glyphs = [datasets.synth.glyph_image(l, seed * 977 + i) for i, l in enumerate(labels)]
     h = glyphs[0].shape[0]
     line = np.full((h + 24, sum(g.shape[1] for g in glyphs) + gap * (len(glyphs) + 1)), 245, np.uint8)
     x = gap
@@ -63,14 +69,27 @@ def render_word(labels, seed, rng, gap=14):
             Param("seed", "integer", "Seed", default=0)],
 )
 def run(n_words=40, word_len=4, seed=0) -> Result:
-    real = datasets.ahcd(2400)
+    real = datasets.ahcd(80, seed)
     if real:
         images, labels, names = real
         images = [cv2.resize(i, (48, 48)) for i in images]
         source = "AHCD (real)"
+        bank = {}
+        for img, lab in zip(images, labels):
+            bank.setdefault(lab, []).append(img)
     else:
         images, labels, names = datasets.synthetic_glyphs(10, 40, seed)
         source = "synthetic glyph alphabet (real AHCD not found)"
+        bank = None
+    # Train on the same tight-crop + pad normalisation the segmenter will produce,
+    # otherwise the classifier sees a different distribution at test time.
+    def normalise(img):
+        ink = classical.otsu(img, invert=True)
+        ys, xs = np.where(ink > 0)
+        crop = img[ys.min():ys.max() + 1, xs.min():xs.max() + 1] if ys.size else img
+        return to_glyph(crop)
+
+    images = [normalise(i) for i in images]
     tr, te = learn.split(len(images), 0.25, seed)
     feats, used = learn.extract_features(images)
     y = np.asarray(labels)
@@ -84,7 +103,7 @@ def run(n_words=40, word_len=4, seed=0) -> Result:
     sample_line, sample_read = None, ""
     for w in range(n_words):
         truth = [int(c) for c in rng.choice(classes, word_len)]
-        line = render_word(truth, seed + w, rng)
+        line = render_word(truth, seed + w, rng, bank)
         crops, boxes = segment_characters(line)
         seg_ok += int(len(crops) == word_len)
         if len(crops) != word_len:

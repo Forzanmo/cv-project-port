@@ -45,10 +45,11 @@ def test_hdr_reduces_clipping():
 
 
 def test_synthetic_data_is_never_presented_as_a_result():
+    # With a real dataset present a project reports real numbers; without one it
+    # must say it is a smoke test. Either way the flag and the summary must agree.
     for pid in (13, 14, 15, 18):
         r = registry.get(pid).run()
-        assert r.metrics["is_real_data"] is False
-        assert "SMOKE TEST" in r.summary
+        assert ("SMOKE TEST" in r.summary) == (r.metrics["is_real_data"] is False)
 
 
 def test_medical_reports_the_majority_baseline():

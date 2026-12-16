@@ -61,17 +61,52 @@ def medmnist_set(flag: str = "pneumoniamnist", max_n: int = 600):
         return None
 
 
-def ahcd(max_n: int = 2000):
-    """AHCD CSVs from Kaggle (32x32 flattened). None if absent."""
+def ahcd(max_per_class: int = 80, seed: int = 0):
+    """AHCD CSVs from Kaggle (32x32 flattened, 28 letters). None if absent.
+
+    The CSV is ordered by class, so taking the first N rows would silently yield
+    only the first few letters. Sample ``max_per_class`` rows from every class.
+    """
     root = DATA / "ahcd"
-    imgs_csv = sorted(glob.glob(str(root / "**" / "*rain*mages*.csv"), recursive=True))
-    labs_csv = sorted(glob.glob(str(root / "**" / "*rain*abels*.csv"), recursive=True))
+    imgs_csv = sorted(glob.glob(str(root / "**" / "*rainImages*.csv"), recursive=True))
+    labs_csv = sorted(glob.glob(str(root / "**" / "*rainLabel*.csv"), recursive=True))
     if not imgs_csv or not labs_csv:
         return None
-    x = np.loadtxt(imgs_csv[0], delimiter=",", dtype=np.uint8, max_rows=max_n)
-    y = np.loadtxt(labs_csv[0], delimiter=",", dtype=int, max_rows=max_n)
-    images = [np.rot90(r.reshape(32, 32), -1)[:, ::-1].copy() for r in x]   # AHCD is stored transposed
-    return images, [int(v) - 1 for v in y], [str(i) for i in range(28)]
+    x = np.loadtxt(imgs_csv[0], delimiter=",", dtype=np.uint8)
+    y = np.loadtxt(labs_csv[0], delimiter=",", dtype=int) - 1          # labels are 1..28
+    rng = np.random.default_rng(seed)
+    keep = np.concatenate([rng.permutation(np.where(y == c)[0])[:max_per_class] for c in np.unique(y)])
+    # AHCD is stored transposed; a transpose puts the letters upright
+    images = [255 - r.reshape(32, 32).T for r in x[keep]]      # dark ink on light, like a printed page
+    return images, [int(v) for v in y[keep]], [str(c) for c in np.unique(y)]
+
+
+def shanghaitech_b(split: str = "train", n: int = 40, size=(512, 384), seed: int = 0):
+    """ShanghaiTech Part B -> list of (BGR image resized to ``size`` (w,h), head points scaled to it).
+
+    Returns None if the dataset is absent.
+    """
+    root = DATA / "shanghaitech" / "ShanghaiTech" / "part_B" / f"{split}_data"
+    imgs = sorted(glob.glob(str(root / "images" / "*.jpg")))
+    if not imgs:
+        return None
+    import scipy.io as sio
+    rng = np.random.default_rng(seed)
+    out = []
+    for path in rng.permutation(imgs)[:n]:
+        name = os.path.basename(path)[:-4]
+        mat = root / "ground-truth" / f"GT_{name}.mat"
+        if not mat.exists():
+            continue
+        im = cv2.imread(path)
+        if im is None:
+            continue
+        pts = sio.loadmat(str(mat))["image_info"][0, 0][0, 0][0]
+        h, w = im.shape[:2]
+        sx, sy = size[0] / w, size[1] / h
+        scaled = [(int(x * sx), int(y * sy)) for x, y in pts if 0 <= x < w and 0 <= y < h]
+        out.append((cv2.resize(im, size), scaled))
+    return out or None
 
 
 def synthetic_binary(kind: str, n_per_class: int = 90, seed: int = 0):
