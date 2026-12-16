@@ -24,6 +24,7 @@ Two feature extractors, chosen by ``CVKIT_BACKBONE``:
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from typing import Iterable, Sequence
 
@@ -31,7 +32,13 @@ import cv2
 import numpy as np
 
 BACKBONE = os.environ.get("CVKIT_BACKBONE", "classical")
+# With CVKIT_BACKBONE_STRICT=1 a missing or broken torch path raises instead of
+# quietly falling back to classical features. Without it a fallback still prints
+# the real exception to stderr -- the silent version of this cost a whole
+# afternoon of wondering why "learned" numbers never moved.
+STRICT = os.environ.get("CVKIT_BACKBONE_STRICT", "") not in ("", "0", "false", "False")
 _TORCH_MODEL = None
+_FALLBACK_REASON = None
 
 
 # --------------------------------------------------------------------------- #
@@ -107,11 +114,21 @@ def extract_features(images: Sequence[np.ndarray], backbone: str | None = None):
     Falls back to classical features if torch or timm is missing, and says so,
     so a run never fails because of an optional dependency.
     """
+    global _FALLBACK_REASON
     backbone = backbone or BACKBONE
     if backbone == "torch":
         try:
             return torch_features(images), "mobilenetv3_small_100 (frozen, ImageNet)"
-        except Exception:
+        except Exception as exc:                       # noqa: BLE001 - reported, not swallowed
+            if STRICT:
+                raise RuntimeError(
+                    "CVKIT_BACKBONE=torch was requested but the torch path failed. "
+                    "Install requirements-torch.txt and check network access for the "
+                    f"first weight download. Original error: {exc!r}") from exc
+            if _FALLBACK_REASON != repr(exc):
+                _FALLBACK_REASON = repr(exc)
+                print(f"[cvkit.learn] torch backbone unavailable, using classical features: {exc!r}",
+                      file=sys.stderr)
             backbone = "classical"
     return (np.stack([classical_features(im) for im in images]),
             "classical colour+LBP+HOG")

@@ -5,7 +5,7 @@ Generated locally by `scripts/real_data_results.py` (CI has no datasets). Projec
 ## 13. Egyptian Crop Leaf-Disease Classifier
 
 - Data: PlantVillage 32x32, 38 classes (real)
-- classical features + kNN: 41.1% -> classical colour+LBP+HOG + linear head: 69.7% (delta +28.5%); data: PlantVillage 32x32, 38 classes (real).
+- classical features + kNN: 41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3% (delta +44.1%); data: PlantVillage 32x32, 38 classes (real).
 
 ```json
 {
@@ -93,51 +93,51 @@ Generated locally by `scripts/real_data_results.py` (CI has no datasets). Projec
  ],
  "baseline_method": "classical features + kNN",
  "baseline_accuracy": 0.4114,
- "learned_method": "classical colour+LBP+HOG + linear head",
- "learned_accuracy": 0.6965,
- "accuracy_delta": 0.2851,
- "macro_precision": 0.7057,
- "macro_recall": 0.7046,
- "macro_f1": 0.6963,
+ "learned_method": "mobilenetv3_small_100 (frozen, ImageNet) + linear head",
+ "learned_accuracy": 0.8526,
+ "accuracy_delta": 0.4412,
+ "macro_precision": 0.8536,
+ "macro_recall": 0.8566,
+ "macro_f1": 0.8529,
  "per_class_recall": [
-  0.52,
-  0.8846,
-  0.7037,
-  0.525,
-  0.7826,
-  0.75,
-  0.7037,
-  0.5278,
-  0.8378,
-  0.7,
-  0.96,
-  0.6341,
-  0.6364,
-  0.871,
-  0.8276,
-  0.9118,
-  0.6364,
-  0.9565,
-  0.4516,
-  0.5185,
-  0.8846,
-  0.5152,
+  0.84,
+  0.8462,
+  0.963,
+  0.925,
+  0.8696,
+  0.7812,
+  0.9259,
   0.7222,
-  0.75,
-  0.7241,
-  0.7308,
-  0.6296,
-  0.7179,
-  0.7143,
-  0.4828,
-  0.3429,
-  0.6333,
-  0.2692,
-  0.8077,
+  0.9459,
+  0.7667,
+  1.0,
+  0.7561,
+  0.8182,
+  0.9355,
+  0.9655,
+  0.9706,
+  0.9091,
+  1.0,
+  0.6452,
+  0.8148,
+  0.9615,
+  0.7273,
+  0.8889,
+  0.9722,
+  0.8276,
+  0.9615,
+  0.963,
+  0.8974,
+  0.8929,
+  0.5862,
+  0.5429,
+  0.8,
+  0.6154,
+  0.8462,
   0.7857,
-  0.9048,
-  0.9231,
-  0.8966
+  0.9524,
+  1.0,
+  0.931
  ],
  "n_train": 2660,
  "n_test": 1140,
@@ -148,83 +148,154 @@ Generated locally by `scripts/real_data_results.py` (CI has no datasets). Projec
 ## 14. Arabic OCR Character/Word Classifier
 
 - Data: AHCD (real)
-- Character accuracy 85.7%, word accuracy 22.5% (AHCD (real)).
+- Character accuracy 87.1%, word accuracy 25.0% (AHCD (real)).
 
 ```json
 {
  "data_source": "AHCD (real)",
  "is_real_data": true,
- "character_accuracy": 0.8571,
- "word_accuracy": 0.225,
- "in_word_char_accuracy": 0.65,
+ "character_accuracy": 0.8714,
+ "word_accuracy": 0.25,
+ "in_word_char_accuracy": 0.7125,
  "segmentation_exact_pct": 92.5,
  "n_classes": 28,
- "backbone": "classical colour+LBP+HOG"
+ "backbone": "mobilenetv3_small_100 (frozen, ImageNet)"
 }
 ```
 
 ## 15. Deepfake / Face-Swap Frame Detector
 
 - Data: real/fake faces (real)
-- classical features + kNN: 56.3% -> classical colour+LBP+HOG + linear head: 57.8% (delta +1.5%); data: real/fake faces (real). Video-level vote accuracy 0.6615.
+- classical features + kNN: 54.4% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 53.6% (delta -0.9%); data: real/fake faces (real). Video-level vote accuracy 0.5625.
 
 ```json
 {
  "data_source": "real/fake faces (real)",
  "n_images": 1960,
  "classes": [
-  "real",
-  "fake"
+  "fake",
+  "real"
  ],
  "class_counts": [
-  1000,
-  960
+  960,
+  1000
  ],
  "baseline_method": "classical features + kNN",
- "baseline_accuracy": 0.5629,
- "learned_method": "classical colour+LBP+HOG + linear head",
- "learned_accuracy": 0.5782,
- "accuracy_delta": 0.0153,
- "macro_precision": 0.5775,
- "macro_recall": 0.5776,
- "macro_f1": 0.5775,
+ "baseline_accuracy": 0.5442,
+ "learned_method": "mobilenetv3_small_100 (frozen, ImageNet) + linear head",
+ "learned_accuracy": 0.5357,
+ "accuracy_delta": -0.0085,
+ "macro_precision": 0.5357,
+ "macro_recall": 0.5357,
+ "macro_f1": 0.5356,
  "per_class_recall": [
-  0.5928,
-  0.5623
+  0.5458,
+  0.5256
  ],
  "n_train": 1372,
  "n_test": 588,
  "is_real_data": true,
  "fake_recall_by_difficulty": {
-  "easy": 0.443,
-  "hard": 0.657,
-  "mid": 0.574
+  "real": 0.526
  },
- "frame_accuracy": 0.5782,
- "video_level_accuracy": 0.6615,
- "videos_voted": 65
+ "face_crop_stage": "Haar frontal-face cascade",
+ "face_detection_rate": 0.8612,
+ "dataset_pre_cropped": true,
+ "frame_accuracy": 0.5357,
+ "video_level_accuracy": 0.5625,
+ "videos_voted": 64
 }
 ```
 
 ## 17. Hajj/Umrah Crowd Density Estimator
 
 - Data: ShanghaiTech Part B (real)
-- MAE baseline 68.51 -> learned 65.6 (mean true count 115.9); example scene safe.
+- MAE: baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76 (mean true count 115.9); example scene safe.
 
 ```json
 {
  "data_source": "ShanghaiTech Part B (real)",
  "is_real_data": true,
+ "baseline_method": "mean edge density x one global coefficient",
+ "handcrafted_method": "ridge on 7 hand-made cell statistics",
+ "density_method": "ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features",
  "baseline_mae": 68.51,
- "learned_mae": 65.6,
+ "handcrafted_mae": 65.6,
+ "learned_mae": 30.76,
  "baseline_rmse": 88.65,
- "learned_rmse": 85.99,
+ "handcrafted_rmse": 85.99,
+ "learned_rmse": 39.1,
  "mean_true_count": 115.9,
  "n_test_scenes": 40,
  "n_train_scenes": 200,
+ "n_train_cells": 9600,
+ "best_arm": "learned",
  "density_status_example": "safe",
- "peak_cell_density_frac": 0.1,
- "max_rate_of_increase_per_step": 113.4,
+ "peak_cell_density_frac": 0.07,
+ "max_rate_of_increase_per_step": 127.7,
+ "rate_source": "scenes ordered by true count (no video supplied)",
  "rate_alert": true
+}
+```
+
+## 18. Medical Imaging Screening Classifier
+
+- Data: retinamnist (real, 5 grades)
+- classical features + kNN: 70.7% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 72.0% (delta +1.3%); data: retinamnist (real, 5 grades). Sensitivity 73.7% vs a 'always normal' accuracy of 70.2%.
+
+```json
+{
+ "data_source": "retinamnist (real, 5 grades)",
+ "n_images": 248,
+ "classes": [
+  "no retinopathy",
+  "retinopathy"
+ ],
+ "class_counts": [
+  174,
+  74
+ ],
+ "baseline_method": "classical features + kNN",
+ "baseline_accuracy": 0.7067,
+ "learned_method": "mobilenetv3_small_100 (frozen, ImageNet) + linear head",
+ "learned_accuracy": 0.72,
+ "accuracy_delta": 0.0133,
+ "macro_precision": 0.6778,
+ "macro_recall": 0.7256,
+ "macro_f1": 0.6818,
+ "per_class_recall": [
+  0.7143,
+  0.7368
+ ],
+ "n_train": 173,
+ "n_test": 75,
+ "is_real_data": true,
+ "abnormal_recall_sensitivity": 0.7368,
+ "normal_recall_specificity": 0.7143,
+ "abnormal_precision": 0.4667,
+ "always_predict_normal_accuracy": 0.7016,
+ "beats_majority_baseline": true,
+ "by_severity": {
+  "0: 0": {
+   "n_test": 56,
+   "correct_pct": 71.4
+  },
+  "1: 1": {
+   "n_test": 4,
+   "correct_pct": 50.0
+  },
+  "2: 2": {
+   "n_test": 4,
+   "correct_pct": 100.0
+  },
+  "3: 3": {
+   "n_test": 9,
+   "correct_pct": 66.7
+  },
+  "4: 4": {
+   "n_test": 2,
+   "correct_pct": 100.0
+  }
+ }
 }
 ```

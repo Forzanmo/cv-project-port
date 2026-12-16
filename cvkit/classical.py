@@ -46,26 +46,77 @@ def hough_segments(edges: np.ndarray, min_len: int = 40, max_gap: int = 20,
 def quad_from_hough(edges: np.ndarray):
     """Project 1's stretch goal: corners from the intersection of Hough lines.
 
-    Groups infinite Hough lines into near-horizontal and near-vertical bundles,
-    takes the two extreme lines of each, and intersects them. Works when the page
-    border is broken, where contour-finding gives up.
+    Groups infinite Hough lines into near-horizontal and near-vertical bundles and
+    intersects one line from each side. Works when the page border is broken,
+    where contour-finding gives up.
+
+    Taking only the single most extreme line per side is what used to put this
+    ~50 px out on about a third of pages: one spurious long line -- a desk edge, a
+    shadow boundary, a ruled line near the margin -- becomes the extreme, and the
+    whole quad follows it. So instead several candidate quads are built, from
+    several accumulator thresholds and from the two outermost lines on each side,
+    and each is scored by how much of its own border actually lies on an edge
+    pixel. The best-supported quad wins; a quad through empty paper scores near
+    zero and loses to the real border.
+
+    A small bonus for enclosed area breaks the near-ties, because the competing
+    candidate is almost always a *smaller* rectangle cutting across the text block
+    or one margin -- the page border is the outermost well-supported rectangle,
+    never an inner one. The bonus is deliberately small (``AREA_WEIGHT``): it
+    decides between candidates that explain the edges about equally well, and
+    never promotes a badly supported quad over a well supported one.
     """
     h, w = edges.shape[:2]
-    # The accumulator threshold that isolates the four page borders depends on
-    # image size and on how much texture the page carries, so try a few, longest
-    # lines first, and keep the first geometrically plausible quad.
+    near = cv2.dilate(edges, np.ones((5, 5), np.uint8), iterations=1)
+    best, best_score, best_support = None, 0.0, 0.0
     for frac in (0.45, 0.35, 0.26, 0.18, 0.12):
-        quad = _quad_at_threshold(edges, max(40, int(frac * max(h, w))))
-        if quad is not None:
-            return quad
-    return None
+        for quad in _quad_candidates(edges, max(40, int(frac * max(h, w)))):
+            support = _border_support(quad, near)
+            area = cv2.contourArea(cv2.convexHull(quad.reshape(-1, 1, 2))) / float(h * w)
+            score = support + AREA_WEIGHT * area
+            if score > best_score:
+                best, best_score, best_support = quad, score, support
+    # A real page border lights up most of the band it is drawn in; below this the
+    # candidate is a guess, and returning None lets the caller use contours.
+    return best if best_support >= 0.35 else None
 
 
-def _quad_at_threshold(edges: np.ndarray, threshold: int):
+AREA_WEIGHT = 0.08          # see quad_from_hough: tie-break only, never a veto
+
+
+def _border_support(quad: np.ndarray, near_edges: np.ndarray, band: int = 5) -> float:
+    """Fraction of the quad's own border band that sits on (or beside) an edge."""
+    band_mask = np.zeros(near_edges.shape[:2], np.uint8)
+    cv2.polylines(band_mask, [quad.astype(np.int32)], True, 255, band)
+    total = int(np.count_nonzero(band_mask))
+    if total == 0:
+        return 0.0
+    return float(np.count_nonzero(cv2.bitwise_and(band_mask, near_edges))) / total
+
+
+def _dedupe_lines(group, rho_tol: float = 12.0, theta_tol: float = 0.09):
+    """Collapse lines that are the same page border found twice."""
+    kept = []
+    for rho, theta in group:
+        if not any(abs(rho - r) < rho_tol and abs(theta - t) < theta_tol for r, t in kept):
+            kept.append((rho, theta))
+    return kept
+
+
+def _intersect(l1, l2):
+    (r1, t1), (r2, t2) = l1, l2
+    a = np.array([[np.cos(t1), np.sin(t1)], [np.cos(t2), np.sin(t2)]])
+    if abs(np.linalg.det(a)) < 1e-6:
+        return None
+    return np.linalg.solve(a, np.array([r1, r2]))
+
+
+def _quad_candidates(edges: np.ndarray, threshold: int, per_side: int = 2):
+    """Plausible quads at one accumulator threshold, as (4,2) float32 arrays."""
     h, w = edges.shape[:2]
     lines = cv2.HoughLines(edges, 1, np.pi / 180, threshold)
     if lines is None or len(lines) < 4:
-        return None
+        return []
 
     vertical, horizontal = [], []
     for rho, theta in lines.reshape(-1, 2):
@@ -79,36 +130,36 @@ def _quad_at_threshold(edges: np.ndarray, threshold: int):
             vertical.append((rho, theta))
         elif abs(theta - np.pi / 2) < np.pi / 4:
             horizontal.append((rho, theta))
+    vertical = _dedupe_lines(sorted(vertical, key=lambda rt: rt[0]))
+    horizontal = _dedupe_lines(sorted(horizontal, key=lambda rt: rt[0]))
     if len(vertical) < 2 or len(horizontal) < 2:
-        return None
+        return []
 
-    def extremes(group):
-        group = sorted(group, key=lambda rt: rt[0])
-        return group[0], group[-1]
+    k = min(per_side, len(vertical) // 2 or 1, len(horizontal) // 2 or 1)
+    lefts, rights = vertical[:k], vertical[-k:]
+    tops, bottoms = horizontal[:k], horizontal[-k:]
 
-    def intersect(l1, l2):
-        (r1, t1), (r2, t2) = l1, l2
-        a = np.array([[np.cos(t1), np.sin(t1)], [np.cos(t2), np.sin(t2)]])
-        if abs(np.linalg.det(a)) < 1e-6:
-            return None
-        return np.linalg.solve(a, np.array([r1, r2]))
-
-    left, right = extremes(vertical)
-    top, bottom = extremes(horizontal)
-    pts = [intersect(v, hl) for v in (left, right) for hl in (top, bottom)]
-    if any(p is None for p in pts):
-        return None
-    quad = np.array(pts, np.float32)
-
-    # Reject nonsense: the quad must stay near the frame and cover real area.
-    margin = 0.25 * max(h, w)
-    if (quad[:, 0].min() < -margin or quad[:, 0].max() > w + margin
-            or quad[:, 1].min() < -margin or quad[:, 1].max() > h + margin):
-        return None
-    hull = cv2.convexHull(quad.reshape(-1, 1, 2))
-    if cv2.contourArea(hull) < 0.05 * h * w:
-        return None
-    return quad
+    out = []
+    for left in lefts:
+        for right in rights:
+            for top in tops:
+                for bottom in bottoms:
+                    if left is right or top is bottom:
+                        continue
+                    pts = [_intersect(v, hl) for v in (left, right) for hl in (top, bottom)]
+                    if any(p is None for p in pts):
+                        continue
+                    quad = np.array(pts, np.float32)
+                    # Reject nonsense: the quad must stay near the frame and cover real area.
+                    margin = 0.25 * max(h, w)
+                    if (quad[:, 0].min() < -margin or quad[:, 0].max() > w + margin
+                            or quad[:, 1].min() < -margin or quad[:, 1].max() > h + margin):
+                        continue
+                    hull = cv2.convexHull(quad.reshape(-1, 1, 2))
+                    if cv2.contourArea(hull) < 0.05 * h * w:
+                        continue
+                    out.append(quad)
+    return out
 
 
 def harris_corners(img: np.ndarray, k: float = 0.04, block: int = 2,
@@ -172,3 +223,60 @@ def otsu(img: np.ndarray, invert: bool = False) -> np.ndarray:
     flag = cv2.THRESH_BINARY_INV if invert else cv2.THRESH_BINARY
     _, m = cv2.threshold(to_gray(img), 0, 255, flag | cv2.THRESH_OTSU)
     return m
+
+
+# --------------------------------------------------------------------------- #
+# Face detection (project 15's "face detection/cropping" stage)
+# --------------------------------------------------------------------------- #
+
+_FACE_CASCADE = None
+
+
+def face_cascade() -> "cv2.CascadeClassifier":
+    """OpenCV's shipped frontal-face Haar cascade, loaded once."""
+    global _FACE_CASCADE
+    if _FACE_CASCADE is None:
+        path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+        cascade = cv2.CascadeClassifier(path)
+        if cascade.empty():
+            raise RuntimeError(f"could not load the Haar cascade at {path}")
+        _FACE_CASCADE = cascade
+    return _FACE_CASCADE
+
+
+def detect_faces(img: np.ndarray, min_frac: float = 0.15, scale: float = 1.1,
+                 neighbours: int = 4) -> np.ndarray:
+    """Face boxes as an (N, 4) array of ``x, y, w, h``. Empty when none are found.
+
+    ``min_frac`` is the smallest face as a fraction of the shorter image side; on
+    an already-cropped portrait the face fills most of the frame, so a large
+    minimum throws away the texture false-positives this cascade is prone to.
+    """
+    gray = cv2.equalizeHist(to_gray(img))
+    m = max(int(min_frac * min(gray.shape[:2])), 20)
+    boxes = face_cascade().detectMultiScale(gray, scaleFactor=scale,
+                                            minNeighbors=neighbours, minSize=(m, m))
+    return np.asarray(boxes, dtype=np.int32).reshape(-1, 4)
+
+
+def crop_largest_face(img: np.ndarray, margin: float = 0.18, size=None):
+    """``(crop, found)``: the largest detected face with a margin, else the frame.
+
+    Returning the whole frame when nothing is found keeps a dataset of
+    already-cropped faces usable -- the caller reports the detection rate instead
+    of silently dropping the images the cascade missed.
+    """
+    boxes = detect_faces(img)
+    found = len(boxes) > 0
+    if found:
+        x, y, w, h = max(boxes, key=lambda b: int(b[2]) * int(b[3]))
+        mx, my = int(margin * w), int(margin * h)
+        H, W = img.shape[:2]
+        out = img[max(0, y - my):min(H, y + h + my), max(0, x - mx):min(W, x + w + mx)]
+        if out.size == 0:
+            out, found = img, False
+    else:
+        out = img
+    if size is not None:
+        out = cv2.resize(out, size, interpolation=cv2.INTER_AREA)
+    return out, found

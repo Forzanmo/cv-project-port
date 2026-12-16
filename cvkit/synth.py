@@ -64,26 +64,38 @@ def document_photo(seed: int = 0, size=(720, 960), text_lines: int = 14):
     return _perspective_place(page, size, corners, rng)
 
 
+# Everything printed on the synthetic card, in reading order. OCR is scored
+# against *all* of it: scoring the full OCR output against the title alone made
+# a working reader look like an 8%-accurate one.
+ID_CARD_TITLE = "PILGRIM ID"
+ID_CARD_LINES = ["NAME  A. MOHAMED", "ID    4820 1193", "GROUP C-17", "TENT  MINA 42"]
+ID_CARD_MRZ = "<<<4820119382<<EGY<<<<"
+ID_CARD_TEXT = " ".join([ID_CARD_TITLE, *ID_CARD_LINES, ID_CARD_MRZ])
+
+
 def id_card_photo(seed: int = 0, size=(600, 900)):
-    """An ID/luggage tag with machine-readable-style text, photographed askew."""
+    """An ID/luggage tag with machine-readable-style text, photographed askew.
+
+    Returns ``(scene, quad, printed_text)`` where ``printed_text`` is every
+    character on the card, so an OCR score against it is meaningful.
+    """
     rng = np.random.default_rng(seed)
     card = _paper_texture(300, 480, rng, tint=(238, 236, 228))
     cv2.rectangle(card, (0, 0), (479, 44), (120, 95, 60), -1)
-    cv2.putText(card, "PILGRIM ID", (14, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.85,
+    cv2.putText(card, ID_CARD_TITLE, (14, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.85,
                 (250, 250, 250), 2, cv2.LINE_AA)
     cv2.rectangle(card, (16, 62), (120, 190), (180, 180, 185), -1)  # photo box
-    for i, txt in enumerate(["NAME  A. MOHAMED", "ID    4820 1193", "GROUP C-17",
-                             "TENT  MINA 42"]):
+    for i, txt in enumerate(ID_CARD_LINES):
         cv2.putText(card, txt, (136, 92 + i * 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
                     (30, 30, 35), 2, cv2.LINE_AA)
-    cv2.putText(card, "<<<4820119382<<EGY<<<<", (16, 265), cv2.FONT_HERSHEY_SIMPLEX,
+    cv2.putText(card, ID_CARD_MRZ, (16, 265), cv2.FONT_HERSHEY_SIMPLEX,
                 0.62, (25, 25, 30), 2, cv2.LINE_AA)
     H, W = size
     j = lambda: rng.integers(-35, 35)
     corners = np.array([[110 + j(), 120 + j()], [W - 120 + j(), 95 + j()],
                         [W - 140 + j(), H - 150 + j()], [130 + j(), H - 120 + j()]], np.float32)
     scene, quad = _perspective_place(card, size, corners, rng, bg=(96, 104, 112))
-    return scene, quad, "PILGRIM ID"
+    return scene, quad, ID_CARD_TEXT
 
 
 def bubble_sheet(seed: int = 0, questions: int = 10, choices: int = 4,

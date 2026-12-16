@@ -6,3 +6,19 @@ timm
 
 # Optional: real medical data for project 18 (auto-downloads MedMNIST from Zenodo)
 medmnist
+
+# Optional: lab 10/11 (CIFAR-10 CNN, MobileNetV2 transfer learning on flowers)
+torchvision
+
+# Optional: project 9's OCR stretch goal. Tesseract is the lighter option but
+# needs a system binary (https://github.com/tesseract-ocr/tesseract); easyocr is
+# pure pip and reuses the torch install above.
+#
+# Install easyocr with --no-deps. Its dependency list pins opencv-python-headless,
+# which installs a *second* cv2 over the opencv-contrib build this repo needs for
+# ArUco (project 12), and the two overwrite each other:
+#
+#   pip install --no-deps easyocr pyclipper python-bidi shapely ninja
+#
+# easyocr
+# pytesseract

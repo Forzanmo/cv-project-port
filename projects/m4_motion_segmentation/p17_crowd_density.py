@@ -5,9 +5,21 @@ features -> density heat map with a safe/caution/overcrowded threshold. Stretch
 done: track the *rate of increase* over a video, the more actionable signal.
 
 Patch-level regression: the image is cut into a grid, each cell's features are
-mapped to a head count by Ridge regression, and the cell counts sum to the total.
+mapped to a head count by a ridge head, and the cell counts sum to the total.
 Real ShanghaiTech Part B in ``data/shanghaitech`` would supply (image, head-points)
 pairs; the synthetic generator supplies the same shape of data.
+
+Three arms are reported, because the brief asks for a classical baseline *and* a
+lightweight learned density model:
+
+  ``baseline``    one global coefficient on mean edge density (Week 4).
+  ``handcrafted`` ridge on the seven hand-made per-cell statistics below.
+  ``learned``     ridge on a frozen ImageNet backbone's features per cell -- the
+                  brief's "lightweight CNN density-regression approach", with the
+                  backbone frozen so CI can refit it in minutes on a CPU.
+
+With no torch installed the learned arm falls back to classical per-cell features
+and ``density_method`` says so, so the number never overstates what ran.
 """
 from __future__ import annotations
 
@@ -36,6 +48,22 @@ def cell_counts(heads, shape, grid=GRID):
         r, c = min(y // gh, grid[0] - 1), min(x // gw, grid[1] - 1)
         counts[r, c] += 1
     return counts
+
+
+def cell_images(img, grid=GRID):
+    """The scene cut into grid cells, in the same order as ``cell_slices``."""
+    return [img[ys, xs] for _, _, ys, xs in cell_slices(img.shape, grid)]
+
+
+def deep_cell_features(images, backbone="torch"):
+    """Frozen-backbone features for every cell of every scene -> (N_cells, D), method.
+
+    One call for the whole batch: the backbone is the expensive part, and running
+    it per scene would pay the batching cost 200 times over.
+    """
+    cells = [c for im in images for c in cell_images(im)]
+    feats, used = learn.extract_features(cells, backbone)
+    return feats, used
 
 
 def cell_features(img):
@@ -72,9 +100,10 @@ def level(density_frac):
     stretch="Rate of increase over time, not just the instantaneous count",
     needs_dataset="ShanghaiTech Part B (data/shanghaitech) -- synthetic crowd used otherwise",
     params=[Param("n_train", "integer", "Training scenes", default=200),
+            Param("backbone", "string", "Feature extractor for the learned arm: torch|classical", default="torch"),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(n_train=200, seed=0) -> Result:
+def run(n_train=200, backbone="torch", seed=0) -> Result:
     real_train = datasets.shanghaitech_b("train", n_train, seed=seed)
     real_test = datasets.shanghaitech_b("test", 40, seed=seed) if real_train else None
     if real_train and real_test:
@@ -96,28 +125,57 @@ def run(n_train=200, seed=0) -> Result:
             img, t = synth.crowd_scene(n, seed=900 + k)
             test_set.append((img, t["count"]))
 
-    X = np.vstack([cell_features(im) for im in train_imgs])
-    y = np.concatenate(train_cnts)
     from sklearn.linear_model import Ridge
-    reg = Ridge(alpha=1.0).fit(X, y)
 
-    pred_c, true_c, base_c = [], [], []
-    # baseline: one global coefficient from mean edge density only
-    base_coef = float(np.sum(y) / max(np.sum(X[:, 0]), 1e-6))
+    y = np.concatenate(train_cnts)
+
+    # Arm 2: hand-made per-cell statistics.
+    X_hand = np.vstack([cell_features(im) for im in train_imgs])
+    reg_hand = Ridge(alpha=1.0).fit(X_hand, y)
+
+    # Arm 3: frozen-backbone features per cell. ``alpha`` is larger because the
+    # feature vector is ~1024-d on a few thousand cells.
+    X_deep, deep_method = deep_cell_features(train_imgs, backbone)
+    reg_deep = Ridge(alpha=10.0).fit(X_deep, y)
+
+    def predict_hand(img):
+        return np.clip(reg_hand.predict(cell_features(img)), 0, None)
+
+    def predict_deep(img):
+        feats, _ = deep_cell_features([img], backbone)
+        return np.clip(reg_deep.predict(feats), 0, None)
+
+    # Arm 1: one global coefficient from mean edge density only.
+    base_coef = float(np.sum(y) / max(np.sum(X_hand[:, 0]), 1e-6))
+
+    pred_hand, pred_deep, true_c, base_c = [], [], [], []
     for img, count in test_set:
         f = cell_features(img)
-        pred_c.append(float(np.clip(reg.predict(f), 0, None).sum()))
+        pred_hand.append(float(np.clip(reg_hand.predict(f), 0, None).sum()))
+        pred_deep.append(float(predict_deep(img).sum()))
         base_c.append(float(base_coef * f[:, 0].sum()))
         true_c.append(count)
+
     metrics = {"data_source": source, "is_real_data": is_real,
-               "baseline_mae": round(M.mae(base_c, true_c), 2), "learned_mae": round(M.mae(pred_c, true_c), 2),
-               "baseline_rmse": round(M.rmse(base_c, true_c), 2), "learned_rmse": round(M.rmse(pred_c, true_c), 2),
+               "baseline_method": "mean edge density x one global coefficient",
+               "handcrafted_method": "ridge on 7 hand-made cell statistics",
+               "density_method": f"ridge on {deep_method} cell features",
+               "baseline_mae": round(M.mae(base_c, true_c), 2),
+               "handcrafted_mae": round(M.mae(pred_hand, true_c), 2),
+               "learned_mae": round(M.mae(pred_deep, true_c), 2),
+               "baseline_rmse": round(M.rmse(base_c, true_c), 2),
+               "handcrafted_rmse": round(M.rmse(pred_hand, true_c), 2),
+               "learned_rmse": round(M.rmse(pred_deep, true_c), 2),
                "mean_true_count": round(float(np.mean(true_c)), 1), "n_test_scenes": len(true_c),
-               "n_train_scenes": len(train_imgs)}
+               "n_train_scenes": len(train_imgs), "n_train_cells": int(len(y))}
+    # Report the better of the two fitted arms as the headline, and say which won.
+    best = "learned" if metrics["learned_mae"] <= metrics["handcrafted_mae"] else "handcrafted"
+    metrics["best_arm"] = best
+    predict = predict_deep if best == "learned" else predict_hand
 
     # density map + threshold on one scene
     img, true_n = test_set[-1]
-    dens = np.clip(reg.predict(cell_features(img)), 0, None).reshape(GRID)
+    dens = predict(img).reshape(GRID)
     ref_max = max(np.max(y), 1)
     frac = float(dens.max() / ref_max)
     status = level(frac)
@@ -125,12 +183,18 @@ def run(n_train=200, seed=0) -> Result:
     hm = viz.label(hm, f"{status.upper()}  est {dens.sum():.0f} / true {true_n}", (10, 26),
                    {"safe": viz.GREEN, "caution": viz.YELLOW, "overcrowded": viz.RED}[status])
 
-    # rate-of-increase: scenes ordered by true count stand in for a growing crowd
-    ordered = sorted(test_set, key=lambda t: t[1])
-    pick = [ordered[int(i)] for i in np.linspace(0, len(ordered) - 1, 10)]
-    series, vis_frames = [], []
-    for f_img, _ in pick:
-        dm = np.clip(reg.predict(cell_features(f_img)), 0, None).reshape(GRID)
+    # rate-of-increase over time. On a real video this is consecutive frames; the
+    # ``rate_source`` metric says which of the two produced the number.
+    series, vis_frames, rate_source = [], [], ""
+    clip = datasets.crowd_clip_frames(n=10, seed=seed)
+    if clip is None:
+        ordered = sorted(test_set, key=lambda t: t[1])
+        clip = [ordered[int(i)][0] for i in np.linspace(0, len(ordered) - 1, 10)]
+        rate_source = "scenes ordered by true count (no video supplied)"
+    else:
+        rate_source = "consecutive frames of a video"
+    for f_img in clip:
+        dm = predict(f_img).reshape(GRID)
         series.append(float(dm.sum()))
         rate = (series[-1] - series[-2]) if len(series) > 1 else 0.0
         v = viz.heatmap(dm, size=(f_img.shape[1], f_img.shape[0]), alpha_on=f_img)
@@ -138,8 +202,11 @@ def run(n_train=200, seed=0) -> Result:
     rates = np.diff(series)
     metrics.update({"density_status_example": status, "peak_cell_density_frac": round(frac, 2),
                     "max_rate_of_increase_per_step": round(float(rates.max()), 1),
+                    "rate_source": rate_source,
                     "rate_alert": bool(rates.max() > 0.5 * np.mean(series))})
     tag = "" if is_real else "[synthetic crowd] "
     return Result(metrics=metrics, images={"heatmap": hm}, frames=vis_frames,
-                  summary=tag + f"MAE baseline {metrics['baseline_mae']} -> learned {metrics['learned_mae']} "
-                          f"(mean true count {metrics['mean_true_count']}); example scene {status}.")
+                  summary=tag + f"MAE: baseline {metrics['baseline_mae']} -> hand-made "
+                          f"{metrics['handcrafted_mae']} -> {metrics['density_method']} "
+                          f"{metrics['learned_mae']} (mean true count {metrics['mean_true_count']}); "
+                          f"example scene {status}.")

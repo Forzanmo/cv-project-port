@@ -3,14 +3,23 @@
 MOG2 background subtraction + morphology -> centroid tracking -> line-crossing
 counter -> frozen-feature classifier on each detection crop -> per-class tallies.
 Stretch done: rough speed from frame-to-frame displacement and a metres-per-pixel
-scale.
+scale derived from the camera calibration.
+
+Where the speed scale comes from
+--------------------------------
+Pass ``calibration=calibration.npz`` (from ``scripts/calibrate_camera.py``) with
+``camera_height_m`` and the scale is computed from the focal length and the
+mounting height, and the frames are undistorted first. Without it the scale falls
+back to the ``metres_per_pixel`` argument, and ``scale_source`` in the metrics
+says "assumed" -- a speed from an assumed scale is a number with no units behind
+it, and the metrics should not hide that.
 """
 from __future__ import annotations
 
 import cv2
 import numpy as np
 
-from cvkit import classical, harsh, learn, synth, viz
+from cvkit import classical, geometry, harsh, learn, synth, viz
 from cvkit.registry import Param, Result, register
 
 CLASSES = ["car", "bus", "truck", "motorcycle"]
@@ -87,17 +96,31 @@ class Tracker:
     needs_dataset="optional traffic clip; synthetic junction used otherwise",
     harsh_aware=True,
     params=[Param("video", "string", "Fixed-camera traffic clip (omit for synthetic)"),
-            Param("metres_per_pixel", "number", "Ground scale for speed", default=0.06),
+            Param("calibration", "string", "Path to calibration.npz; the speed scale is derived from it instead of assumed"),
+            Param("camera_height_m", "number", "Camera height above the road, used with calibration", default=6.0),
+            Param("camera_pitch_deg", "number", "Camera tilt from horizontal (90 = straight down)", default=35.0),
+            Param("metres_per_pixel", "number", "Fallback ground scale when there is no calibration", default=0.06),
             Param("fps", "number", "Frame rate for speed", default=10.0),
             Param("condition", "string", "clean|harsh_sun|night|shadow", default="clean"),
             Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(video=None, metres_per_pixel=0.06, fps=10.0, condition="clean", enhance=False, seed=0) -> Result:
+def run(video=None, calibration=None, camera_height_m=6.0, camera_pitch_deg=35.0,
+        metres_per_pixel=0.06, fps=10.0, condition="clean", enhance=False, seed=0) -> Result:
     frames, truth = synth.traffic_clip(60, seed=seed)
     frames = [harsh.degrade(f, condition, seed + i) for i, f in enumerate(frames)]
     if enhance:
         frames = [harsh.enhance(f, "light") for f in frames]
+
+    scale_source, cal_rms = "assumed (no calibration supplied)", None
+    if calibration:
+        K, dist, cal_rms = geometry.load_calibration(calibration)
+        frames = [geometry.undistort(f, K, dist) for f in frames]
+        metres_per_pixel = geometry.ground_scale_from_calibration(
+            K, camera_height_m * 1000.0, camera_pitch_deg)
+        scale_source = (f"calibration.npz (f={float((K[0, 0] + K[1, 1]) / 2):.0f} px, "
+                        f"h={camera_height_m} m, pitch={camera_pitch_deg} deg, "
+                        "image-centre scale)")
     head, used = train_classifier()
     line_y = truth["line_y"]
     dets = detect(frames)
@@ -136,6 +159,8 @@ def run(video=None, metres_per_pixel=0.06, fps=10.0, condition="clean", enhance=
                "counted_by_class": counts, "true_by_class": {c: tc.get(c, 0) for c in CLASSES},
                "class_correct_pct": round(100 * (1 - sum(per_class_err.values()) / max(2 * truth["total"], 1)), 1),
                "mean_speed_kmh": round(float(np.mean(speeds)), 1) if speeds else None,
+               "metres_per_pixel": round(float(metres_per_pixel), 5),
+               "scale_source": scale_source, "calibration_rms_px": cal_rms,
                "classifier_backbone": used, "condition": condition, "enhanced": enhance}
     return Result(metrics=metrics, images={"result": vis_frames[len(vis_frames) // 2]}, frames=vis_frames[::2],
                   summary=f"[synthetic junction] counted {total} of {truth['total']}; by class {counts}.")

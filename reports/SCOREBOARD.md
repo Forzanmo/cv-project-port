@@ -1,4 +1,4 @@
-_Generated 2026-12-16 12:54 UTC by CI. Do not edit by hand._
+_Generated 2026-12-16 16:00 UTC by CI. Do not edit by hand._
 
 ## All 18 projects
 
@@ -9,19 +9,19 @@ _Generated 2026-12-16 12:54 UTC by CI. Do not edit by hand._
 | 3 | Landmark & Campus Panorama Stitcher | 1 | pass | Stitched 4 images to 1463x426, RANSAC inliers 70.2%. | synthetic scene |
 | 4 | Egyptian Currency Coin Counter & Sorter | 1 | pass | 7 coins worth EGP 5.00. | synthetic scene |
 | 5 | Automated Bubble-Sheet Exam Grader | 1 | pass | Graded 11 sheets, mean 3.73/10, mark accuracy 100.0%. | synthetic scene |
-| 6 | Sports Court Line Detector & Top-Down View | 1 | pass | Court found; warped to top-down. Player at [16.2, 13.9] m. | synthetic scene |
+| 6 | Sports Court Line Detector & Top-Down View | 1 | pass | Court found via colour segmentation; warped to top-down. Player at [16.2, 13.9] m. | synthetic scene |
 | 7 | Smart Parking Occupancy Counter | 2 | pass | Per-bay accuracy 99.17%. | synthetic scene |
 | 8 | Photogrammetric Fruit & Produce Sizer | 2 | pass | Diameter 68.0 mm, ripe. | synthetic scene |
 | 9 | Pilgrim ID & Luggage-Tag Rectifier | 2 | pass | Text legibility (ink IoU vs clean) 0.1338 -> 0.1479. | synthetic scene |
 | 10 | Multi-Exposure HDR Fusion | 2 | pass | Clipped pixels 6.73% -> 0.17%. | synthetic scene |
-| 11 | Build-Your-Own-ISP Demo | 2 | pass | ISP output vs reference: PSNR 17.77 dB, SSIM 0.9143. | synthetic scene |
+| 11 | Build-Your-Own-ISP Demo | 2 | pass | ISP output vs source image: PSNR 17.77 dB, SSIM 0.9143. | synthetic scene |
 | 12 | AR Museum & Campus Exhibit Guide | 2 | pass | Detected 100.0% of markers; pose recovered with solvePnP. | synthetic scene |
 | 13 | Egyptian Crop Leaf-Disease Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 56.7% -> classical colour+LBP+HOG + linear head: 100.0% (delta +43.3%); data: synthetic stand-in (real dataset not found). | synthetic |
 | 14 | Arabic OCR Character/Word Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] Character accuracy 97.0%, word accuracy 7.5% (synthetic glyph alphabet (real AHCD not found)). | synthetic |
 | 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Video-level vote accuracy 1.0. | synthetic |
 | 16 | Cairo Junction Vehicle Counter & Classifier | 3 | pass | [synthetic junction] counted 7 of 7; by class {'car': 0, 'bus': 4, 'truck': 2, 'motorcycle': 1}. | synthetic |
-| 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE baseline 12.02 -> learned 8.02 (mean true count 135.0); example scene caution. | synthetic |
-| 18 | Medical Imaging Screening Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 77.8% -> classical colour+LBP+HOG + linear head: 85.2% (delta +7.4%); data: synthetic stand-in (real dataset not found). Sensitivity 60.0% vs a 'always normal' accuracy of 70.5%. | synthetic |
+| 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE: baseline 12.02 -> hand-made 8.02 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 3.44 (mean true count 135.0); example scene caution. | synthetic |
+| 18 | Medical Imaging Screening Classifier | 3 | pass | classical features + kNN: 72.2% -> classical colour+LBP+HOG + linear head: 69.3% (delta -2.9%); data: retinamnist (real, 5 grades). Sensitivity 54.6% vs a 'always normal' accuracy of 70.0%. | real |
 
 ## Robustness: with vs without the shared enhancement stage
 
@@ -72,7 +72,7 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 | condition | without | with | change | helped |
 |---|---|---|---|---|
 | clean | 5.415 | 6.31 | 0.895 | no |
-| harsh_sun | 5.44 | 104.665 | 99.225 | no |
+| harsh_sun | 5.44 | 6.22 | 0.78 | no |
 | night | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | shadow | 261.095 | 267.815 | 6.72 | no |
 | low_contrast | no result (2/2 failed) | no result (2/2 failed) | - | - |
@@ -81,11 +81,11 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 
 | condition | without | with | change | helped |
 |---|---|---|---|---|
-| clean | 98.335 | 95.205 | -3.13 | no |
-| harsh_sun | 98.75 | 86.875 | -11.875 | no |
-| night | 98.96 | 21.875 | -77.085 | no |
-| shadow | 98.125 | 93.125 | -5.0 | no |
-| low_contrast | 47.5 | 90.625 | 43.125 | yes |
+| clean | 98.96 | 97.92 | -1.04 | no |
+| harsh_sun | 99.375 | 89.79 | -9.585 | no |
+| night | 90.205 | 44.585 | -45.62 | no |
+| shadow | 98.335 | 96.665 | -1.67 | no |
+| low_contrast | 74.17 | 88.96 | 14.79 | yes |
 
 ### Project 8: Photogrammetric Fruit & Produce Sizer (size error %, lower is better)
 
@@ -102,7 +102,7 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 | condition | without | with | change | helped |
 |---|---|---|---|---|
 | clean | 1.0 | 0.954 | -0.046 | no |
-| harsh_sun | 0.15 | 0.175 | 0.025 | yes |
+| harsh_sun | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | night | 0.236 | 0.448 | 0.212 | yes |
 | shadow | 0.148 | 0.157 | 0.009 | yes |
 | low_contrast | 0.132 | 0.175 | 0.043 | yes |

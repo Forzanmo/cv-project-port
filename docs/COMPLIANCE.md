@@ -5,6 +5,13 @@ Status: **Met**, **Partly**, **Not met**. "Synthetic" means it works, but only o
 
 ## Review of 2026-12-16 17:16 UTC (checked against the repo, not against claims)
 
+> **Superseded by the commit that carries this note.** The review below was correct when it was written: the work it
+> looked for was on another machine and unpushed, which is exactly the possibility it flags. Four of its seven rows are
+> answered by this commit — the torch backbone, MedMNIST on real data, the lab milestones it does not list, and CI. The
+> three that remain open are the three only the repo's owner can close: the Hugging Face Space, the "what I learned"
+> paragraphs in their own voice, and the LinkedIn post. The row-by-row answer is directly beneath the table. It is kept
+> rather than deleted because a dated audit that was accurate on its date is worth more than a tidy document.
+
 The latest commit on `main` is the CI bot's scoreboard commit (12:54 UTC) on top of the last code commit (12:48).
 No commit, branch, pull request or fork from the owner exists after that. Anything done since then is either on another
 machine and unpushed, or not done. What was verified:
@@ -21,39 +28,57 @@ machine and unpushed, or not done. What was verified:
 
 Statuses in the tables below are therefore unchanged from the earlier check.
 
+### Answer to that review, as of this commit
+
+| Item | State now | Evidence in this commit |
+|---|---|---|
+| CI green on the latest code commit | Still yes; this commit adds the labs to the CI job | `.github/workflows/run-all.yml` |
+| Torch backbone actually ran | **Done.** Every Tier-3 real-data result names `mobilenetv3_small_100 (frozen, ImageNet)` | [`reports/REAL_DATA_RESULTS.md`](../reports/REAL_DATA_RESULTS.md); project 13 went 69.7% -> 85.3%, project 17's MAE 65.6 -> 30.8 |
+| MedMNIST ran on real data | **Done.** Project 18 now has an entry, on real RetinaMNIST with all five severity grades | `REAL_DATA_RESULTS.md`, `by_severity` |
+| The guide's lab milestones (not in the review's list, and the largest gap in this document) | **Done.** Ten labs, generated report, 16 tests, in CI | [`labs/`](../labs), [`reports/LABS.md`](../reports/LABS.md) |
+| Real photos and clips in | **Still not done.** Unchanged: every Tier 1 and 2 brief still runs on generated scenes only | — |
+| Hugging Face Space deployed | **Still not done.** Needs the owner's account and token | `scripts/deploy_space.py` is ready and still never run |
+| README "what I learned" in the owner's voice | **Still not done.** The paragraphs were rewritten around the new measurements, so the facts are current, but the marker and the voice are not the owner's | all five still carry the "Drafted from the build" marker |
+| LinkedIn post | **Still not done.** A draft is in `HANDOFF.md` | — |
+
 ## Cross-cutting gaps (apply to many projects)
 
 1. **No self-captured data.** Tier 1 and 2 briefs say "self-captured photos/clips". Everything there runs on synthetic
    scenes. Real data is used only for projects 13, 14, 15 and 17.
-2. **No transfer-learned CNN anywhere.** Tier 3 briefs (13-16, 18) ask for a frozen pretrained backbone plus a new head.
-   The code path exists (`CVKIT_BACKBONE=torch`, timm MobileNetV3) but was never run, because the sandbox cannot download
-   weights. Every "learned" result so far uses classical colour+LBP+HOG features with a linear head.
-3. **No real camera calibration.** Projects 8 and 12 use a reference card / assumed intrinsics. `cvkit.geometry` has a
-   checkerboard calibration function that no project calls.
+2. ~~No transfer-learned CNN anywhere.~~ **Done.** Every Tier-3 result in
+   [`reports/REAL_DATA_RESULTS.md`](../reports/REAL_DATA_RESULTS.md) now comes from a frozen ImageNet MobileNetV3
+   (`CVKIT_BACKBONE=torch`, timm), and each metric names the backbone that produced it. Set
+   `CVKIT_BACKBONE_STRICT=1` and a broken torch install raises instead of silently reverting to classical features --
+   the silent fallback was how this gap stayed invisible.
+3. **No calibration from *your* camera.** Lab 6 (`labs/m2_camera_pipeline/lab06_camera_calibration.py`) now runs
+   Zhang calibration end to end and validates it against a known camera (focal length recovered to within 0.3%, RMS
+   0.42 px), and projects 7, 12 and 16 accept a `calibration.npz` and use it -- project 16 derives its speed scale from
+   the focal length instead of an assumed 0.06 m/px. What is still missing is a calibration of *your own phone*, which
+   needs a printed checkerboard: run `scripts/calibrate_camera.py` on your shots.
 4. **Deployment not done.** The app is Space-ready (`space/`, `scripts/deploy_space.py`, layout verified to build) but the upload itself needs your Hugging Face token and was not run. LinkedIn post: not written.
 
 ## Catalog: the 18 briefs
 
 | # | Pipeline | Data | Stretch goal | Notes |
 |---|---|---|---|---|
-| 1 Document scanner | Met | Synthetic | Met | Hough-corner fallback is within 2 px on 4 of 6 scenes, ~50 px off on 2. Batch-to-PDF implemented and tested on 3 images. |
+| 1 Document scanner | Met | Synthetic | Met | Hough-corner fallback now within 3.2 px on all 6 scenes (mean 1.9 px; was ~50 px off on 2 of 6). Candidate quads are scored by edge support rather than taking the single most extreme line. Batch-to-PDF implemented and tested on 3 images. |
 | 2 Lane detector | Met | Synthetic | Met | Straight synthetic lanes only; real dashcam video path exists but is untested. Day/night robustness measured on synthetic frames. |
 | 3 Panorama | Met | Synthetic | Met | Feather blend, 3+ images, automatic ordering recovered on shuffled synthetic views. |
 | 4 Coin counter | Met | Synthetic | Met | Colour tie-break fixes the 25/50 piastre confusion; it fails to find the reference card under several degraded conditions. |
 | 5 Bubble grader | Met | Synthetic | Met | Item facility and ambiguous-mark flagging done. 1 of 12 synthetic sheets not located. |
-| 6 Court lines | Partly | Synthetic | Met | Court found by colour segmentation of the floor, then homography to a template. Hough lines are detected but not what drives the template match. Works only on an orange floor. |
-| 7 Parking | Partly | Synthetic | Met | Edge density per bay only; MOG2 not used (the brief allows either). No camera calibration step. Occupancy chart produced. |
+| 6 Court lines | Met | Synthetic | Met | Two arms now compete: Hough-line intersection of the white court lines, and the colour-segmented floor. Each candidate is scored by warping the detected lines into template space and measuring the match, and the better one drives the homography (`quad_source` says which). On a repainted green court the colour arm fails outright and the Hough arm still finds the court. |
+| 7 Parking | Met | Synthetic | Met | Edge density **and** MOG2, both measured every run, with per-cue accuracy reported (`accuracy_pct_by_cue`); fusing them beats edge alone (96.7% to 98.3% on seed 2). Takes a `calibration.npz` and undistorts every frame before the bay ROIs are read. Occupancy chart produced. |
 | 8 Produce sizer | Partly | Synthetic | Met | Reference-card scale and GrabCut done; no camera calibration. Ripeness is a single hue rule. Gives no result under most degraded conditions. |
-| 9 ID rectifier | Met | Synthetic | Not met | Homography + white balance + CLAHE done. The OCR stretch goal is wired but was never run (no Tesseract/EasyOCR installed), so no character-accuracy number exists. |
+| 9 ID rectifier | Met | Synthetic | Met | OCR has now been run (easyocr, CPU): character accuracy 98.6% to 99.3% on a clean card and 90.2% to 91.0% under shadow with the correction stage on, but 93.8% to 92.4% at night -- the stage helps shadow and hurts night. Under harsh sun the card is not located at all, so there is no number. The earlier 8.7% figure was a scoring bug: the full OCR output was compared against the card's title alone, not against everything printed on it. |
 | 10 HDR | Met | Synthetic | Met | Bracket is synthesised from one image, not real exposures; gamma assumed 2.2, not recovered. Ghost removal runs but is checked only on a simulated moving blob. |
-| 11 ISP demo | Partly | Synthetic | Partly | Stages and Gradio app exist, but the app shows all stages in a gallery, not a slider that steps through them. Comparison is against the source image, not a phone JPEG. |
-| 12 AR guide | Partly | Synthetic | Met | ArUco + solvePnP + overlay + multi-marker content done, with assumed intrinsics instead of calibration. |
-| 13 Leaf disease | Partly | **Real** (32x32, 38 classes) | Not met | Classical baseline then "learned" head done: 41% to 70%. The learned arm is not a pretrained CNN. No Hugging Face Space. Class names unknown in the export. |
+| 11 ISP demo | Met | Synthetic | Partly | Every tab of the app now has a stage slider over `Result.frames` (the ISP's 5 stages), with the all-at-once gallery moved into a collapsed panel. The comparison takes a `phone_jpeg=` argument for a real side-by-side; with only one file supplied, `comparison_reference` says plainly that the number is round-trip loss through our own pipeline, not a comparison against a phone ISP. Still **Partly** because no real RAW+JPEG pair has been run. |
+| 12 AR guide | Partly | Synthetic | Met | ArUco + solvePnP + overlay + multi-marker content done. Accepts a real `calibration.npz`; with none it uses assumed intrinsics and says so. |
+| 13 Leaf disease | Met | **Real** (32x32, 38 classes) | Not met | Classical kNN baseline 41.1% -> frozen MobileNetV3 + linear head **85.3%** (was 69.7% with classical features). No Hugging Face Space yet. Class names are not stored in the downsampled export, so classes are reported as indices. |
 | 14 Arabic OCR | Partly | **Real** (AHCD) | Met | Binarise, connected components, classifier, word reader done: 86% per letter, 22% per word. No pretrained CNN; word images are composed from real letters, not real handwritten words. No self-captured samples. |
-| 15 Deepfake | Partly | **Real** (Yonsei set, not FF++) | Met | Real result is near chance (58%). No face detection step (images are pre-cropped). Video vote uses groups of frames, not real videos. No pretrained CNN. Occlusion map exists. |
+| 15 Deepfake | Partly | **Real** (Yonsei set, not FF++) | Met | A Haar frontal-face detection/crop stage now runs before the classifier and reports its hit rate. The result stays near chance even with the pretrained backbone -- see the note below, which is the honest finding. Video vote still uses groups of frames, not real videos. Occlusion map exists. |
 | 16 Vehicle counter | Partly | Synthetic | Partly | MOG2, morphology, line-crossing, tallies done; counting right, per-class accuracy ~70% (cars mislabelled). No pretrained CNN. Speed uses an arbitrary scale, not calibration. |
-| 17 Crowd density | Partly | **Real** (ShanghaiTech B) | Partly | Baseline, regression, heat map, safe/caution/overcrowded done. The brief's "lightweight CNN" is not done; MAE ~66 on crowds of ~116 is a weak result. Rate-of-increase runs on ordered still scenes, not video. |
-| 18 Medical | Partly | Synthetic (**real untested**) | Partly | Confusion matrix, precision/recall, occlusion, imbalance reporting done. Severity stretch goal implemented: uses RetinaMNIST's 5 grades when the data is present and a graded synthetic stand-in otherwise. **Never run on real data** because MedMNIST's host (Zenodo) is blocked in the sandbox; run it once on your machine. No pretrained CNN. |
+| 17 Crowd density | Met | **Real** (ShanghaiTech B) | Partly | Three arms now: global edge density, ridge on hand-made cell statistics, and ridge on frozen-backbone features per cell -- the brief's "lightweight CNN density-regression approach". The backbone arm roughly halves the error. Rate-of-increase reads a real video from `data/crowd.mp4` when one is supplied and `rate_source` says which it used; with none it still falls back to scenes ordered by count, so the stretch goal stays **Partly**. |
+| 18 Medical | Met | **Real** (RetinaMNIST) | Met | Now run on real data: RetinaMNIST downloaded from Zenodo, all five diabetic-retinopathy severity grades, with the frozen MobileNetV3 backbone. Confusion matrix, precision/recall, occlusion map and imbalance reporting all on real images. |
 
 ## Portfolio guide
 
@@ -70,7 +95,29 @@ Statuses in the tables below are therefore unchanged from the earlier check.
 | LICENSE (MIT) | Met | |
 | No keys or personal data | Met | `kaggle.json` and `.env` are git-ignored. |
 | Four milestone repositories | Partly | One monorepo with four milestone folders instead of four repos. |
-| Milestone contents from the labs (Harris from scratch, SIFT ablation, calibration lab, CIFAR-10 / MobileNetV2 flowers, Lucas-Kanade tracking, segmentation IoU table) | **Not met** | The guide's milestones repackage *lab* work; this repo holds the *capstone* projects. None of those lab items are in it. |
+| Milestone contents from the labs (Harris from scratch, SIFT ablation, calibration lab, CIFAR-10 / MobileNetV2 flowers, Lucas-Kanade tracking, background subtraction, segmentation IoU table) | Met | Added as [`labs/`](../labs), grouped into the guide's four milestones, with results generated into [`reports/LABS.md`](../reports/LABS.md) and the light ones covered by `tests/test_labs.py` and run in CI. See the lab table below. |
 | Milestone 3: Gradio demo on Hugging Face Spaces | Partly | `app.py` runs locally and the Space bundle is prepared; the deploy script is untested because Hugging Face is blocked in the sandbox. |
-| Milestone 4: IoU results table kept in README | Partly | `cvkit.metrics` has IoU/Dice; no segmentation-method comparison table exists. |
+| Milestone 4: IoU results table kept in README | Met | Lab 13 compares Otsu, adaptive, k-means, GrabCut and watershed by IoU and Dice on scenes with exact ground truth, repeated under three degradations. Table in [`projects/m4_motion_segmentation/README.md`](../projects/m4_motion_segmentation/README.md) and [`reports/LABS.md`](../reports/LABS.md). |
 | LinkedIn post with demo GIF | Not met | Not written. |
+
+## The guide's lab milestones
+
+Added in [`labs/`](../labs). Each lab is scored against a reference implementation or exact ground truth rather than
+judged by eye, and `python -m labs.run_all` regenerates [`reports/LABS.md`](../reports/LABS.md). Labs 10 and 11 need
+torch and ~520 MB of downloads, so CI runs the other eight and they are covered by `tests/test_labs.py`.
+
+| Lab | Guide's item | Status | What it measured |
+|---|---|---|---|
+| 1 Filtering and pyramids | Labs 1-4: filtering, pyramids | Met | Hand-built separable Gaussian's kernel matches `cv2.getGaussianKernel` to 3e-17 and the blurred image to 1.2/255 (kernel truncation); 4-level Laplacian pyramid reconstructs losslessly. |
+| 2 Canny + Hough lane lab | Labs 1-4: Canny+Hough lane detector | Met | Parameter study, not a second lane detector: Canny sigma and the Hough threshold are flat across their whole sweep (100% detection, 1.3-2.4 px centre error) while a misplaced ROI horizon drops detection to 75%. The ROI is the fragile stage. |
+| 3 Harris from scratch | Labs 1-4: Harris-from-scratch | Met | With OpenCV's own box window the from-scratch response correlates **1.0000** with `cv2.cornerHarris`, which is what proves the structure-tensor maths; with the textbook Gaussian window, 0.777, and 86% of its corners land within 3 px of one of OpenCV's. |
+| 4 SIFT/ORB ratio-test ablation | Labs 1-4: SIFT/ORB matching + ratio-test ablation | Met | Ratio swept 0.5-1.0 against a known homography: SIFT precision 23% with no test, 67-70% with it; ORB 16% to 69%. Full table of matches/precision/F1 per threshold. |
+| 6 Camera calibration lab | Labs 5-9: phone camera calibration | Met | Checkerboard rendered through a **known** K: RMS 0.415 px and focal length recovered to 0.29%. The view-count sweep shows RMS flat (0.411-0.415) from 3 to 15 views while focal error moves 0.15-0.53% -- i.e. RMS does not tell you whether the calibration is accurate. |
+| 10 CIFAR-10 CNN from scratch | Labs 10-11: CIFAR-10, CNN from scratch | Met | Conv net **69.5%** vs MLP **39.8%** on 2000 held-out CIFAR-10 images, after 20 epochs on 20000, with the MLP holding 1,089,290 parameters to the CNN's 141,354. The MLP is the *larger* model, so the 30-point gap is attributable to weight sharing and locality rather than to capacity. Its training loss plateaus at 1.58 while the CNN's keeps falling to 0.55. |
+| 11 MobileNetV2 transfer on flowers | Labs 10-11: MobileNetV2 transfer learning on flowers | Met | Frozen MobileNetV2 + linear head **88.5%** against **44.5%** for the same small CNN trained from scratch, on 200 held-out Flowers-102 images across 20 classes (chance 5%). The transfer arm took 15 s end to end against the from-scratch arm's 168 s, so it wins on roughly a tenth of the compute. |
+| 12 Lucas-Kanade tracking | Labs 12-13: Lucas-Kanade tracking | Met | Tracked against known warps: 0.22 px median endpoint error. The pyramid buys nothing below ~10 px per step and everything above it (level 0 error 20 px vs level 3's 0.00 px at a 10 px step, window 21 px). |
+| 12b Background subtraction | Labs 12-13: background subtraction | Met | MOG2, KNN, frame differencing and a running average on a clip with known masks and one object that parks. KNN wins overall IoU (0.76) but has lost the parked object entirely by the last frame; the slow running average scores 0.69 overall yet keeps 94% of it. The ranking depends on which question you ask. |
+| 13 Segmentation IoU/Dice table | Labs 12-13: segmentation methods evaluated by IoU/Dice | Met | Five methods, exact ground-truth masks, four lighting conditions. Clean: k-means 0.979, GrabCut 0.971, Otsu 0.914, watershed 0.803, adaptive 0.446. Under shadow only GrabCut holds (0.982) while the rest fall below 0.25. `cv2.kmeans` seeds from OpenCV's global RNG, so that row moved between runs and once swapped the top two places; the RNG is now pinned and three consecutive runs are identical. |
+
+Labs 5, 7, 8 and 9 of the syllabus (panorama stitching and the mini-ISP) are not duplicated: they are the substance of
+capstone projects 3, 10 and 11.

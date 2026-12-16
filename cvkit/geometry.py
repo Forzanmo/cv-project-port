@@ -72,6 +72,43 @@ def calibrate_from_checkerboards(images, pattern=(9, 6), square_mm: float = 25.0
     return K, dist, float(rms), len(obj_points)
 
 
+def load_calibration(path):
+    """Read ``calibration.npz`` from ``scripts/calibrate_camera.py``.
+
+    Returns ``(K, dist, rms)``. ``allow_pickle`` stays off: the file is data, and
+    an .npz is an archive that can carry executable pickles.
+    """
+    z = np.load(path, allow_pickle=False)
+    rms = float(z["rms"]) if "rms" in z.files else float("nan")
+    return z["K"], z["dist"], rms
+
+
+def undistort(img: np.ndarray, K, dist) -> np.ndarray:
+    """Remove lens distortion, keeping the image size.
+
+    Bay ROIs and ground-plane scales are only meaningful on a rectified frame:
+    a straight painted line that the lens bends makes a fixed rectangle cover a
+    different patch of tarmac at the edge of frame than at the centre.
+    """
+    if K is None or dist is None:
+        return img
+    h, w = img.shape[:2]
+    newK, _ = cv2.getOptimalNewCameraMatrix(K, dist, (w, h), 0, (w, h))
+    return cv2.undistort(img, K, dist, None, newK)
+
+
+def ground_scale_from_calibration(K, height_mm: float, pitch_deg: float = 90.0) -> float:
+    """Metres per pixel on the ground plane under a camera ``height_mm`` up.
+
+    ``pitch_deg`` is 90 for a straight-down view. For an oblique camera this is
+    the scale at the image centre only -- the scale grows with distance up the
+    frame, so it is an approximation, and the caller should say so.
+    """
+    f = float((K[0, 0] + K[1, 1]) / 2.0)
+    slant = height_mm / max(np.sin(np.deg2rad(pitch_deg)), 1e-6)
+    return float(slant / f) / 1000.0
+
+
 def default_intrinsics(shape, fov_deg: float = 60.0) -> np.ndarray:
     """A sane K when no checkerboard set is available (documented as such)."""
     h, w = shape[:2]

@@ -1,8 +1,10 @@
 name: run-all
 
-# Every push re-runs all 18 projects from scratch on synthetic scenes (no data is
-# checked in), re-measures the robustness table, and publishes the numbers.
-# README results are therefore machine-written, never copied by hand.
+# Every push re-runs all 18 projects and the eight classical labs from scratch on
+# synthetic scenes (no data is checked in), re-measures the robustness table, and
+# publishes the numbers. README results are therefore machine-written, never
+# copied by hand. Labs 10 and 11 are excluded: they train networks and download
+# ~520 MB, which does not belong on every push.
 
 on:
   push:
@@ -33,6 +35,9 @@ jobs:
       - name: Run all 18 projects + robustness benchmark
         run: python -m reports.benchmark 2
 
+      - name: Run the classical labs
+        run: python -m labs.run_all
+
       - name: Publish scoreboard to the job summary
         if: always()
         run: cat reports/SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"
@@ -44,6 +49,7 @@ jobs:
           name: scoreboard
           path: |
             reports/SCOREBOARD.md
+            reports/LABS.md
             reports/runs/results.json
 
       - name: Commit the regenerated scoreboard
@@ -51,6 +57,6 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f reports/SCOREBOARD.md
-          git diff --cached --quiet || git commit -m "ci: regenerate scoreboard [skip ci]"
+          git add -f reports/SCOREBOARD.md reports/LABS.md
+          git diff --cached --quiet || git commit -m "ci: regenerate scoreboard and lab results [skip ci]"
           git push

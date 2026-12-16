@@ -37,7 +37,10 @@ def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, stratify=True, 
     real = None
     if stratify:
         # Severity stretch goal: RetinaMNIST has five grades; abnormal = grade > 0.
-        g = datasets.medmnist_graded("retinamnist", max_n * 2)
+        # Ask for more than ``max_n``: the imbalance step below throws most of the
+        # abnormal images away, and the severity table needs enough left per grade
+        # to be worth reading.
+        g = datasets.medmnist_graded("retinamnist", max_n * 4)
         if g:
             images, grades, grade_names = g
             labels = [int(v > 0) for v in grades]

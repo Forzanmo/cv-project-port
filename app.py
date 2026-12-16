@@ -3,8 +3,17 @@ server and CI, so the demo can never drift from the code.
 
     python app.py                      # local
     (deploys unchanged to a free Hugging Face Space: app_file = app.py)
+
+Every tab has a **stage slider** over ``Result.frames``: drag it and the pipeline
+advances one stage at a time. Project 11 (the ISP demo) is the reason it exists --
+its brief asks for exactly that -- but the lane detector, the panorama and the
+vehicle counter all read better one frame at a time than as a wall of thumbnails,
+so the slider is the primary view everywhere and the all-at-once gallery sits in a
+collapsed panel underneath.
 """
 from __future__ import annotations
+
+import os
 
 import cv2
 import gradio as gr
@@ -28,9 +37,33 @@ def make_runner(project):
         gif = None
         if res.frames:
             gif = viz.save_gif(res.frames, f"outputs/app/{project.slug}.gif")
-        return res.summary, gallery, gif, res.metrics
+
+        # Stages written to disk once, so dragging the slider is a file lookup
+        # rather than a re-run of the pipeline.
+        stage_dir = f"outputs/app/{project.slug}_stages"
+        os.makedirs(stage_dir, exist_ok=True)
+        stages = [viz.save_image(viz.bgr(f), f"{stage_dir}/{i:02d}.png")
+                  for i, f in enumerate(res.frames)]
+        if not stages:
+            stages = [viz.save_image(viz.bgr(img), f"{stage_dir}/{i:02d}.png")
+                      for i, img in enumerate(res.images.values())]
+        # Gradio requires maximum > minimum, so a single-stage result still gets a
+        # one-step range; the slider is just disabled there.
+        last = max(len(stages) - 1, 1)
+        return (res.summary, stages,
+                gr.Slider(minimum=0, maximum=last, step=1, value=0,
+                          label=f"Stage (0-{max(len(stages) - 1, 0)})",
+                          interactive=len(stages) > 1),
+                stages[0] if stages else None, gallery, gif, res.metrics)
 
     return runner
+
+
+def show_stage(stages, index):
+    """Slider callback: pick one already-rendered stage image."""
+    if not stages:
+        return None
+    return stages[int(min(max(index, 0), len(stages) - 1))]
 
 
 def component(p):
@@ -59,10 +92,17 @@ def build() -> gr.Blocks:
                             inputs = [component(q) for q in p.params]
                             btn = gr.Button("Run", variant="primary")
                             summary = gr.Markdown()
-                            gallery = gr.Gallery(label="Stages", columns=3, height="auto")
+                            stages = gr.State([])
+                            slider = gr.Slider(minimum=0, maximum=1, step=1, value=0,
+                                               label="Stage", interactive=False)
+                            stage_img = gr.Image(label="Pipeline stage", type="filepath")
+                            with gr.Accordion("All stages at once", open=False):
+                                gallery = gr.Gallery(label="Stages", columns=3, height="auto")
                             gif = gr.Image(label="Demo", type="filepath")
                             metrics = gr.JSON(label="Metrics")
-                            btn.click(make_runner(p), inputs, [summary, gallery, gif, metrics])
+                            btn.click(make_runner(p), inputs,
+                                      [summary, stages, slider, stage_img, gallery, gif, metrics])
+                            slider.change(show_stage, [stages, slider], stage_img)
     return demo
 
 

@@ -19,20 +19,28 @@ from cvkit import classical, geometry, harsh, synth, viz
 from cvkit.registry import Param, Result, register
 
 _OCR = None
+_OCR_ENGINE = None
 
 
 def ocr_text(img) -> str:
-    """EasyOCR if installed, else Tesseract, else '' (reported honestly)."""
-    global _OCR
+    """Tesseract if installed, else EasyOCR, else '' (reported honestly).
+
+    ``_OCR_ENGINE`` records which one answered, so the character-accuracy number
+    in the metrics always carries the name of the reader that produced it.
+    """
+    global _OCR, _OCR_ENGINE
     try:
         import pytesseract
-        return pytesseract.image_to_string(img, config="--psm 6").strip()
+        text = pytesseract.image_to_string(img, config="--psm 6").strip()
+        _OCR_ENGINE = "pytesseract"
+        return text
     except Exception:
         pass
     try:
         if _OCR is None:
             import easyocr
             _OCR = easyocr.Reader(["en"], gpu=False, verbose=False)
+        _OCR_ENGINE = "easyocr (CRAFT + CRNN, CPU)"
         return " ".join(_OCR.readtext(img, detail=0))
     except Exception:
         return ""
@@ -70,7 +78,7 @@ def rectify_id(img):
             Param("seed", "integer", "Seed", default=0)],
 )
 def run(image=None, condition="shadow", enhance=True, expected_text=None, run_ocr=False, seed=0) -> Result:
-    truth_text = expected_text or "PILGRIM ID"
+    truth_text = expected_text or synth.ID_CARD_TEXT
     if image:
         img = cv2.imread(image)
     else:
@@ -115,6 +123,9 @@ def run(image=None, condition="shadow", enhance=True, expected_text=None, run_oc
         metrics["ocr_char_accuracy_before"] = round(char_accuracy(before, truth_text), 3)
         metrics["ocr_char_accuracy_after"] = round(char_accuracy(after, truth_text), 3)
         metrics["ocr_available"] = bool(before or after)
+        metrics["ocr_engine"] = _OCR_ENGINE or "none installed"
+        metrics["ocr_text_after"] = after
+        metrics["ocr_scored_against"] = truth_text
     return Result(metrics=metrics,
                   images={"input": img, "rectified": flat, "corrected": fixed,
                           "panel": viz.grid([viz.label(img, "input"), viz.label(flat, "rectified"),

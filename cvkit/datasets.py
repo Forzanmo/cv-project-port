@@ -67,19 +67,37 @@ def plant32(per_class: int = 40, seed: int = 0):
     return images, [int(v) for v in y[keep]], [f"class_{int(c)}" for c in np.unique(y)]
 
 
-def medmnist_graded(flag: str = "retinamnist", max_n: int = 800):
+def medmnist_graded(flag: str = "retinamnist", max_n: int = 800,
+                    splits: tuple = ("train", "val", "test")):
     """MedMNIST with the original multi-level label kept: ``(images, grades, grade_names)``.
 
     RetinaMNIST carries five diabetic-retinopathy grades (0 = none ... 4 = proliferative).
     Needs the file ``data/<flag>.npz`` (or network access to Zenodo). None if unavailable.
+
+    All of MedMNIST's own splits are pooled by default. The severity stretch goal
+    stratifies the *test* predictions by grade, and RetinaMNIST's rarer grades hold
+    only a few dozen images in any one split -- stratifying a 400-image split left
+    two images in some cells, which is a number no one should read. The train/test
+    split that matters is the one ``learn.baseline_vs_learned`` makes over this
+    pool, so pooling here does not leak: nothing is fitted before it.
     """
     try:
         import medmnist
         from medmnist import INFO
         cls = getattr(medmnist, INFO[flag]["python_class"])
         DATA.mkdir(parents=True, exist_ok=True)
-        ds = cls(split="test", download=True, root=str(DATA), size=28)
-        x, y = ds.imgs[:max_n], ds.labels[:max_n].ravel()
+        xs, ys = [], []
+        for split in splits:
+            try:
+                ds = cls(split=split, download=True, root=str(DATA), size=28)
+            except Exception:
+                continue
+            xs.append(ds.imgs)
+            ys.append(ds.labels.ravel())
+        if not xs:
+            return None
+        x = np.concatenate(xs)[:max_n]
+        y = np.concatenate(ys)[:max_n]
         images = [cv2.resize(cv2.cvtColor(i, cv2.COLOR_GRAY2BGR) if i.ndim == 2 else i, (64, 64)) for i in x]
         return images, [int(v) for v in y], [str(v) for v in INFO[flag]["label"].values()]
     except Exception:
@@ -147,6 +165,34 @@ def shanghaitech_b(split: str = "train", n: int = 40, size=(512, 384), seed: int
         scaled = [(int(x * sx), int(y * sy)) for x, y in pts if 0 <= x < w and 0 <= y < h]
         out.append((cv2.resize(im, size), scaled))
     return out or None
+
+
+def crowd_clip_frames(n: int = 10, size=(512, 384), seed: int = 0, name: str = "crowd"):
+    """``n`` evenly spaced frames of a real crowd video, or None if there is none.
+
+    ShanghaiTech ships stills, so the rate-of-increase stretch goal has no real
+    video to run on unless you supply one: drop a clip at ``data/crowd.mp4``
+    (or .avi/.mov) and project 17 measures the rate across consecutive frames
+    instead of across scenes sorted by head count.
+    """
+    paths = [DATA / f"{name}.{e}" for e in ("mp4", "avi", "mov", "mkv")]
+    path = next((p for p in paths if p.exists()), None)
+    if path is None:
+        return None
+    cap = cv2.VideoCapture(str(path))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    if total <= 0:
+        cap.release()
+        return None
+    wanted = np.linspace(0, max(total - 1, 0), n).astype(int)
+    frames = []
+    for idx in wanted:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(idx))
+        ok, frame = cap.read()
+        if ok:
+            frames.append(cv2.resize(frame, size))
+    cap.release()
+    return frames or None
 
 
 def synthetic_binary(kind: str, n_per_class: int = 90, seed: int = 0):
