@@ -15,7 +15,7 @@ machine and unpushed, or not done. What was verified:
 | Torch backbone actually ran | **Not evidenced.** No result anywhere in the repo names `mobilenetv3_small_100 (frozen, ImageNet)`; every committed "learned" result still says classical features. |
 | Real photos and clips in | **Not evidenced.** No new files outside `assets/p??_*`, the only new asset is the blank bubble sheet; no real-photo result is recorded anywhere. |
 | MedMNIST ran on real data | **Not evidenced.** `reports/REAL_DATA_RESULTS.md` contains no project 18 entry. |
-| Hugging Face Space deployed | **Cannot be confirmed.** The README has no Space link and Hugging Face is unreachable from the review environment. |
+| Hugging Face Space deployed | **Not found.** Hugging Face's public search returns no Space named `egypt-vision-lab`, and the README has no Space link. A private Space or a different name would not show up. |
 | README "what I learned" in the owner's voice | **No.** All five paragraphs are still the drafted text with the "Drafted from the build" marker. |
 | LinkedIn post | Nothing in the repo (it would not be, but nothing records it). |
 
