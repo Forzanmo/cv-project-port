@@ -1,0 +1,55 @@
+name: Deploy private portfolio Space
+on:
+  workflow_dispatch:
+    inputs:
+      space_id:
+        description: "Private staging Space ID, username/egypt-vision-lab-staging"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: private-portfolio-space
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SPACE_ID: ${{ inputs.space_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-torch.txt -r requirements-deploy.txt
+          python -m pip check
+      - name: Check staging destination
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          test -n "$HF_TOKEN" || { echo "Configure the HF_TOKEN Actions secret first."; exit 1; }
+          case "$SPACE_ID" in */egypt-vision-lab-staging) ;; *) echo "Use a dedicated private staging Space."; exit 1;; esac
+      - name: Train frozen-backbone flower demo with official train/val splits
+        run: python space/flower_demo.py --out outputs/flower-demo
+      - name: Smoke-test trained flower artifact
+        run: |
+          PYTHONPATH=space python - <<'PY'
+          from pathlib import Path
+          import numpy as np
+          from flower_demo import predict
+          result = predict(np.zeros((128, 128, 3), dtype=np.uint8), Path("outputs/flower-demo"))
+          assert len(result) == 5 and all(0 <= p <= 1 for p in result.values())
+          PY
+      - name: Publish private staging Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/deploy_space.py "$SPACE_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flower-model-evidence
+          path: outputs/flower-demo/flower_manifest.json

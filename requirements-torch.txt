@@ -1,24 +1,11 @@
-# Optional: a frozen pretrained backbone for the Tier-3 classifiers.
-# Without these the classifiers use classical colour+LBP+HOG features, and every
-# metric says which one produced it. Set CVKIT_BACKBONE=torch to use them.
-torch
-timm
+# Optional ML direct-dependency pins (Python 3.13). Candidate versions must
+# pass the ML verification workflow before being called a tested environment.
+# PyTorch compatibility: https://github.com/pytorch/vision#installation
+# CPU installation: https://pytorch.org/get-started/previous-versions/
+torch==2.13.0
+torchvision==0.28.0
+timm==1.0.32
+medmnist==3.0.2
 
-# Optional: real medical data for project 18 (auto-downloads MedMNIST from Zenodo)
-medmnist
-
-# Optional: lab 10/11 (CIFAR-10 CNN, MobileNetV2 transfer learning on flowers)
-torchvision
-
-# Optional: project 9's OCR stretch goal. Tesseract is the lighter option but
-# needs a system binary (https://github.com/tesseract-ocr/tesseract); easyocr is
-# pure pip and reuses the torch install above.
-#
-# Install easyocr with --no-deps. Its dependency list pins opencv-python-headless,
-# which installs a *second* cv2 over the opencv-contrib build this repo needs for
-# ArUco (project 12), and the two overwrite each other:
-#
-#   pip install --no-deps easyocr pyclipper python-bidi shapely ninja
-#
-# easyocr
-# pytesseract
+# OCR is optional and not installed by this profile: avoid a second OpenCV
+# wheel. See docs/HANDOFF.md for the Tesseract/EasyOCR setup.

@@ -1,5 +1,7 @@
 # Handoff: what is done, and what is still left
 
+> Portfolio preparation update: the owner has confirmed a private monorepo, evidence-based reflections, and a private Hugging Face staging target. For the new staged model-training and deployment workflow and current checklist see [PORTFOLIO_READINESS.md](PORTFOLIO_READINESS.md); the historical handoff below predates these changes. Do not use its old one-command deployment sequence.
+
 Updated after a working session that cleared most of Part C. Repo:
 https://github.com/Forzanmo/cv-project-port | Status per requirement: [`COMPLIANCE.md`](COMPLIANCE.md)
 

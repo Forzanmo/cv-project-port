@@ -1,5 +1,9 @@
 # Milestone 2: Camera & Image Pipeline Suite
 
+![Milestone demo](../../assets/p11_isp_demo.gif)
+
+[All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
+
 Projects 7–12. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md).
@@ -70,17 +74,7 @@ the PSNR is round-trip loss through our own pipeline and **not** a comparison ag
 is the latter case: bilinear demosaicing smears the synthetic scene's hard coloured edges, which is why SSIM (0.91) is
 reported next to it.
 
-## What I learned
-<!-- Drafted from the build and the measured results; edit into your own voice. -->
-This milestone is where I learned that a camera is a chain of decisions, each of which can hide the next one's mistakes.
-Merging an exposure bracket cut clipped pixels from about 7% to under 1%, which is the satisfying result, but building
-the mini-ISP showed why its PSNR against the original is only around 18 dB: demosaicing smears hard coloured edges, and
-a single number cannot tell you that, so I also report SSIM. The calibration lab changed how I read error numbers at
-all. I had been treating RMS reprojection error as *the* quality figure because it is the one the course asks for, and
-then I calibrated a camera whose true focal length I knew: RMS stayed flat at 0.41 px whether I used 3 views or 15,
-while the focal length error moved by a factor of three. RMS measures self-consistency, not accuracy, and I would not
-have known that from real photos, because with real photos there is nothing to check against. The ID rectifier taught
-the same lesson about proxies: my first measure of whether the lighting fix helped was plain contrast, which went *down*
-while the text became easier to read, so I replaced it with how much of the clean card's ink survives thresholding — and
-then finally got a real OCR engine running and could check both against actual character accuracy. What I found there
-was mixed rather than flattering: the correction helps under shadow and hurts at night.
+## Learning outcomes supported by the measured results
+
+Camera geometry, lighting and image formation are related but not interchangeable. The calibration experiment recovered a known focal length to within about 0.3%, while the ISP demo exposes each transformation from simulated Bayer data to RGB. The lighting benchmark also shows that contrast enhancement can help OCR while hurting parking occupancy; an enhancement should be chosen from measured task-specific results.
+

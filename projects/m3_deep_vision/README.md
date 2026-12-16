@@ -1,5 +1,9 @@
 # Milestone 3: Deep Vision — CNN + Transfer Learning
 
+![Milestone demo](../../assets/p13_leaf_disease.gif)
+
+[All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
+
 Projects 13–15 and 18. Each module's docstring states the pipeline from the course brief and which stretch goal it
 implements. Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`,
 through `python app.py`, or through the MCP server. Synthetic results are in
@@ -43,8 +47,7 @@ features with the frozen backbone and a linear head reached 85.3%. That is the a
 **Project 15 is where it did not, and that is the finding.** A pretrained ImageNet backbone made the deepfake detector
 *slightly worse* than the classical baseline (53.6% against 54.4%, both barely above chance). ImageNet features describe
 what an image is *of*; the evidence of a face swap lives in compression and blending artefacts, which those features are
-trained to be invariant to. A Haar frontal-face detection/crop stage runs first, but its hit rate is not recorded in a
-results file, so I make no claim about it here. The honest conclusion is that this brief needs a fine-tuned or
+trained to be invariant to. A Haar frontal-face crop stage reports 86.1% detection on an already-cropped dataset; this does not establish detection in the wild. The honest conclusion is that this brief needs a fine-tuned or
 artefact-specific model, not a frozen general-purpose one.
 
 **Project 18's stretch goal is the interesting result, but the sample is small.** Stratified by RetinaMNIST's five
@@ -55,22 +58,13 @@ diabetic-retinopathy grades (grade 0 is judged by being called normal, every oth
 | Test images | 56 | 4 | 4 | 9 | 2 |
 | Correct | 71.4% | 50.0% | 100% | 66.7% | 100% |
 
-Overall accuracy is 72.0%, just above the 70.2% that always predicting "normal" scores, which is why the brief asks for
-precision, recall and a confusion matrix on imbalanced medical data. Sensitivity is 73.7%. With two to nine test cases
+Overall accuracy is 72.0%, below the 74.7% always-normal baseline on the held-out test set (56/75). The 70.2% in the historical report was computed over the full sampled pool, not the test set. Sensitivity is 73.7%. With two to nine test cases
 per grade, none of these severity figures is reliable yet.
 
 Every project here also reports a classical-vs-learned comparison, a confusion matrix, per-class precision/recall, and
 an occlusion map showing where the model is looking.
 
-## What I learned
-<!-- Drafted from the build and the measured results; edit into your own voice. -->
-Real data humbled every classifier here, and then the pretrained backbone split them in two. On 38-class PlantVillage at
-32×32 pixels, swapping hand-made colour, texture and edge features for a frozen ImageNet MobileNetV3 took accuracy from
-70% to 85%, against 41% for the nearest-neighbour baseline — a bigger jump than anything else I changed all semester. On
-real and fake faces the same swap made things slightly *worse*, and that taught me more than the win did: ImageNet
-features are trained to describe what a photo is of and to ignore exactly the compression and blending artefacts a face
-swap leaves behind, so a better general-purpose backbone is not a better deepfake detector. On Arabic characters I got
-87% per letter but only 25% per word, because segmentation and classification errors compound along a word. The medical
-project taught me to distrust accuracy: 72.0% sounds reasonable until you notice that always guessing "normal" scores
-70.2%, and that the severity breakdown rests on two to nine cases per grade, so it cannot yet support a conclusion. I had also been reporting synthetic runs as results; they scored near 100%, so I now label every synthetic
-run a smoke test and keep real numbers and synthetic numbers in separate files.
+## Learning outcomes supported by the measured results
+
+The real-data results show that a frozen ImageNet backbone is not universally better: the plant classifier rose from 41.1% to 85.3%, while the deepfake result remained near chance. Character accuracy also does not establish word accuracy, and the OCR word experiment uses constructed words. For medical screening, the held-out always-normal baseline is 56/75 (74.7%), exceeding the model's 72.0% accuracy; sensitivity and precision provide important complementary information. A separate hosted Flowers-102 demo will report its own validation result rather than reusing the lab's earlier score.
+

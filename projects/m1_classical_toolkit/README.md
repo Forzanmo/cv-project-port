@@ -1,5 +1,9 @@
 # Milestone 1: Classical Vision Toolkit
 
+![Milestone demo](../../assets/p03_panorama_stitcher.gif)
+
+[All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
+
 Projects 1–6. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md).
@@ -47,19 +51,7 @@ one drives the homography. `quad_source` in the metrics always says which won. O
 arm wins narrowly (5.3 px against 6.0 px); **repaint the floor green and the colour arm fails outright while the Hough
 arm still finds the court**, which is the failure the old version could not survive.
 
-## What I learned
-<!-- Drafted from the build and the measured results; edit into your own voice. -->
-The classical pipelines were the easy part to get running and the hardest to make trustworthy. The Hough-line fallback
-for finding a page's corners looked fine until I measured it against known ground truth and found it was off by about
-50 pixels on two of six test pages, while the contour method was within two pixels every time. What fixed it was not
-better tuning but a different question: instead of trusting the most extreme line, generate several candidate quads and
-score each one by how much of its border actually sits on an edge — which brought the worst page from 57 px to 3 px. The
-court detector taught me the same thing from the other direction. Its colour-segmentation shortcut was more accurate
-than the Hough-line version on the court I generated, so for a while I kept only the shortcut; then I repainted the
-floor green and it found nothing at all, while the version I had nearly deleted still worked. Now both run and a score
-decides. Parameters that worked on one image quietly failing on the next is why I stopped judging by eye and started
-scoring corner error, coin value error and bubble-reading accuracy. The bubble grader also taught me to treat "I could
-not read this sheet" as a result worth reporting rather than a bug to hide: one of twelve sheets is flagged for review
-instead of being graded wrongly. And I learned how little separates two coins by size alone — a 25 and a 50 piastre coin
-are about two millimetres apart, so the colour check from the stretch goal is not a nicety, it is what makes the count
-right.
+## Learning outcomes supported by the measured results
+
+The classical pipelines demonstrate the value of geometry, interpretable features and candidate scoring. Scoring Hough-based page-corner candidates reduced the reported worst-case synthetic corner error from 57.2 to 3.2 pixels. The SIFT/ORB ablation illustrates how match filtering affects correspondence precision. Real photographs remain necessary to establish robustness outside generated scenes.
+

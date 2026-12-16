@@ -1,5 +1,9 @@
 # Milestone 4: Motion & Segmentation Toolkit
 
+![Milestone demo](../../assets/p17_crowd_density.gif)
+
+[All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
+
 Projects 16–17. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md) and
@@ -59,17 +63,7 @@ survives bad light — every other method falls below 0.25 under shadow. Dice sc
 swapped the top two places. The RNG is now pinned in `segment()`: three consecutive runs give identical numbers. A
 ranking that changes when you re-run it is not a ranking.
 
-## What I learned
-<!-- Drafted from the build and the measured results; edit into your own voice. -->
-Motion is where a method's assumptions show up fastest. Background subtraction counted every vehicle correctly on my
-synthetic junction, but when two vehicles drove close together it merged them into one blob and the classifier then
-mislabelled cars as trucks, so correct totals and correct classes turned out to be separate problems. I tried to fix it
-by slowing the background model and widening the morphological close, and it got worse, which was a useful reminder to
-keep the version that worked and write down the limit rather than keep tuning. The background-subtraction lab then
-taught me the sharper version of the same lesson: KNN has the best overall foreground IoU of the four methods I
-compared, but it has completely lost an object that parks and stays parked, while a slow running average scores worse
-overall and keeps 94% of it. "Which subtractor is best" has no answer until you say best at what. The crowd estimator
-was the clearest measurement of all: my hand-made cell features barely improved on an edge-density baseline (65.6
-against 68.5 mean absolute error on crowds of about 116), and swapping them for a frozen CNN's features cut the error to
-31. Finally, the speed estimate in the vehicle counter was quietly wrong the whole time — the 0.06 metres per pixel I
-had assumed was about four times too large, and I only found that out once I derived the scale from a real calibration.
+## Learning outcomes supported by the measured results
+
+The motion and segmentation comparisons show that the preferred method depends on the objective: strong overall foreground IoU did not guarantee retention of a stationary object. GrabCut's synthetic shadow performance remained considerably stronger than the other tested segmentation methods. On ShanghaiTech Part B, learned cell features reduced crowd-count MAE from 68.51 to 30.76, while the rate-of-increase estimate still requires genuine temporal validation.
+

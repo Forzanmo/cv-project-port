@@ -31,3 +31,10 @@ venv/
 .env
 *.key
 kaggle.json
+
+# Local model manifests and deployment credentials are not committed
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
