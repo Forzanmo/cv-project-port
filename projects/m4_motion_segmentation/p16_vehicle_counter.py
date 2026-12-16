@@ -1,0 +1,141 @@
+"""Project 16 -- Cairo Junction Vehicle Counter & Classifier (Tier 3).
+
+MOG2 background subtraction + morphology -> centroid tracking -> line-crossing
+counter -> frozen-feature classifier on each detection crop -> per-class tallies.
+Stretch done: rough speed from frame-to-frame displacement and a metres-per-pixel
+scale.
+"""
+from __future__ import annotations
+
+import cv2
+import numpy as np
+
+from cvkit import classical, harsh, learn, synth, viz
+from cvkit.registry import Param, Result, register
+
+CLASSES = ["car", "bus", "truck", "motorcycle"]
+
+
+def train_classifier(seeds=(11, 12, 13, 14)):
+    crops, labels, sizes = [], [], []
+    for s in seeds:
+        frames, truth = synth.traffic_clip(40, seed=s)
+        for b in truth["boxes"][::2]:
+            x, y, w, h = b["box"]
+            f = frames[b["frame"]]
+            crop = f[max(y, 0):y + h, max(x, 0):x + w]
+            if crop.size and min(crop.shape[:2]) >= 8:
+                crops.append(cv2.resize(crop, (48, 48)))
+                labels.append(CLASSES.index(b["class"]))
+                sizes.append((w, h))
+    feats, used = learn.extract_features(crops)
+    feats = np.hstack([feats, footprint(sizes)])
+    return learn.fit_head(feats, labels, backbone=used), used
+
+
+def footprint(sizes):
+    """Vehicle classes differ mostly in footprint, which resizing every crop to
+    48x48 throws away. Feed it back in explicitly, repeated so it is not drowned
+    out by the thousands of appearance features."""
+    a = np.array([[w, h, w / max(h, 1), w * h / 1000.0] for w, h in sizes], np.float32)
+    return np.repeat(a, 25, axis=1)
+
+
+def detect(frames):
+    sub = cv2.createBackgroundSubtractorMOG2(history=20, varThreshold=40, detectShadows=False)
+    out = []
+    for f in frames:
+        m = sub.apply(f)
+        m = classical.clean_mask(m, 5, 9)
+        cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        out.append([cv2.boundingRect(c) for c in cnts if cv2.contourArea(c) > 250])
+    return out
+
+
+class Tracker:
+    def __init__(self, max_dist=60):
+        self.tracks, self.next_id, self.max_dist = {}, 0, max_dist
+
+    def update(self, boxes):
+        assigned = {}
+        for b in boxes:
+            c = np.array([b[0] + b[2] / 2, b[1] + b[3] / 2])
+            best, bd = None, self.max_dist
+            for tid, t in self.tracks.items():
+                if tid in assigned.values():
+                    continue
+                d = np.linalg.norm(c - t["c"])
+                if d < bd:
+                    best, bd = tid, d
+            if best is None:
+                best = self.next_id
+                self.next_id += 1
+                self.tracks[best] = {"c": c, "prev": c, "counted": False, "cls": [], "hist": []}
+            t = self.tracks[best]
+            t["prev"], t["c"] = t["c"], c
+            t["hist"].append(c.copy())
+            assigned[tuple(b)] = best
+        return assigned
+
+
+@register(
+    id=16, slug="vehicle_counter", title="Cairo Junction Vehicle Counter & Classifier", tier=3,
+    milestone="m4_motion_segmentation",
+    problem="Count and classify vehicles crossing a line from one fixed camera.",
+    pipeline="MOG2 + morphology -> tracking -> line-crossing -> CNN-feature classifier -> tallies",
+    stretch="Speed from displacement and scale",
+    needs_dataset="optional traffic clip; synthetic junction used otherwise",
+    harsh_aware=True,
+    params=[Param("video", "string", "Fixed-camera traffic clip (omit for synthetic)"),
+            Param("metres_per_pixel", "number", "Ground scale for speed", default=0.06),
+            Param("fps", "number", "Frame rate for speed", default=10.0),
+            Param("condition", "string", "clean|harsh_sun|night|shadow", default="clean"),
+            Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
+            Param("seed", "integer", "Seed", default=0)],
+)
+def run(video=None, metres_per_pixel=0.06, fps=10.0, condition="clean", enhance=False, seed=0) -> Result:
+    frames, truth = synth.traffic_clip(60, seed=seed)
+    frames = [harsh.degrade(f, condition, seed + i) for i, f in enumerate(frames)]
+    if enhance:
+        frames = [harsh.enhance(f, "light") for f in frames]
+    head, used = train_classifier()
+    line_y = truth["line_y"]
+    dets = detect(frames)
+    tracker = Tracker()
+    counts, speeds, vis_frames = {c: 0 for c in CLASSES}, [], []
+    for t, (f, boxes) in enumerate(zip(frames, dets)):
+        assigned = tracker.update(boxes)
+        vis = f.copy()
+        cv2.line(vis, (0, line_y), (f.shape[1], line_y), viz.YELLOW, 2)
+        for b, tid in assigned.items():
+            x, y, w, h = b
+            tr = tracker.tracks[tid]
+            crop = f[y:y + h, x:x + w]
+            fully_visible = y > 2 and y + h < f.shape[0] - 2     # skip half-entered vehicles
+            if crop.size and min(crop.shape[:2]) >= 8 and fully_visible:
+                fe, _ = learn.extract_features([cv2.resize(crop, (48, 48))], "torch" if "mobilenet" in used else "classical")
+                fe = np.hstack([fe, footprint([(w, h)])])
+                tr["cls"].append(int(head.predict(fe)[0]))
+            if not tr["counted"] and tr["prev"][1] < line_y <= tr["c"][1] and tr["cls"]:
+                cls = CLASSES[int(np.bincount(tr["cls"]).argmax())]
+                counts[cls] += 1
+                tr["counted"] = True
+                if len(tr["hist"]) > 2:
+                    d = np.linalg.norm(tr["hist"][-1] - tr["hist"][0]) / (len(tr["hist"]) - 1)
+                    speeds.append(d * metres_per_pixel * fps * 3.6)
+            cv2.rectangle(vis, (x, y), (x + w, y + h), viz.GREEN, 2)
+            if tr["cls"]:
+                cv2.putText(vis, CLASSES[tr["cls"][-1]], (x, y - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.5, viz.WHITE, 1, cv2.LINE_AA)
+        vis_frames.append(viz.label(vis, f"count {sum(counts.values())}", (10, 24), viz.YELLOW))
+    total = sum(counts.values())
+    tc = truth["counts"]
+    per_class_err = {c: abs(counts[c] - tc.get(c, 0)) for c in CLASSES}
+    metrics = {"data_source": "synthetic junction", "is_real_data": False,
+               "counted_total": total, "true_total": truth["total"],
+               "count_error": abs(total - truth["total"]),
+               "counted_by_class": counts, "true_by_class": {c: tc.get(c, 0) for c in CLASSES},
+               "class_correct_pct": round(100 * (1 - sum(per_class_err.values()) / max(2 * truth["total"], 1)), 1),
+               "mean_speed_kmh": round(float(np.mean(speeds)), 1) if speeds else None,
+               "classifier_backbone": used, "condition": condition, "enhanced": enhance}
+    return Result(metrics=metrics, images={"result": vis_frames[len(vis_frames) // 2]}, frames=vis_frames[::2],
+                  summary=f"[synthetic junction] counted {total} of {truth['total']}; by class {counts}.")

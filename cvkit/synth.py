@@ -342,7 +342,7 @@ def traffic_clip(n: int = 40, seed: int = 0, size=(440, 820)):
         vehicles.append({"cls": cls, "lane": float(rng.integers(60, W - 140)),
                          "start": float(rng.integers(-120, 40)),
                          "speed": float(rng.uniform(7.5, 13.0))})
-    frames, crossings = [], []
+    frames, crossings, boxes = [], [], []
     for t in range(n):
         img = np.full((H, W, 3), (104, 104, 108), np.uint8)
         cv2.rectangle(img, (0, 0), (W, int(H * 0.22)), (86, 110, 84), -1)
@@ -357,6 +357,7 @@ def traffic_clip(n: int = 40, seed: int = 0, size=(440, 820)):
                 tone = {"car": (180, 90, 70), "bus": (60, 170, 220), "truck": (90, 90, 95),
                         "motorcycle": (70, 200, 110)}[v["cls"]]
                 x = int(v["lane"])
+                boxes.append({"frame": t, "box": (x, int(y), vw, vh), "class": v["cls"]})
                 cv2.rectangle(img, (x, int(y)), (x + vw, int(y) + vh), tone, -1)
                 cv2.rectangle(img, (x + 8, int(y) + 6), (x + vw - 8, int(y) + vh // 2),
                               (30, 32, 38), -1)
@@ -366,7 +367,7 @@ def traffic_clip(n: int = 40, seed: int = 0, size=(440, 820)):
     for c in crossings:
         counts[c["class"]] = counts.get(c["class"], 0) + 1
     return frames, {"crossings": crossings, "counts": counts, "total": len(crossings),
-                    "line_y": line_y}
+                    "line_y": line_y, "boxes": boxes}
 
 
 def crowd_scene(n_people: int = 140, seed: int = 0, size=(520, 760)):

@@ -46,7 +46,7 @@ def isp_pipeline(raw: np.ndarray, black_level: int = 16, gamma: float = 2.2,
     stages["raw"] = cv2.cvtColor(raw, cv2.COLOR_GRAY2BGR)
 
     sub = np.clip(raw.astype(np.float32) - black_level, 0, None)
-    sub = sub / max(sub.max(), 1e-6) * 255.0
+    sub = sub * 255.0 / max(255.0 - black_level, 1.0)      # restore full scale, no per-image stretch
     black = sub.astype(np.uint8)
     stages["black_level"] = cv2.cvtColor(black, cv2.COLOR_GRAY2BGR)
 

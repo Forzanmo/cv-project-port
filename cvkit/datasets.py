@@ -1,0 +1,100 @@
+"""Dataset loading with an honest fallback.
+
+Every learned project calls a loader here. If the real dataset is present under
+``data/`` it is used; otherwise a synthetic stand-in from ``synth`` is used. The
+loader reports which, and the project copies that into its metrics as
+``data_source`` -- so a number on the scoreboard always says whether it came
+from real data or from the synthetic stand-in.
+"""
+from __future__ import annotations
+
+import glob
+import os
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from . import synth
+
+DATA = Path(os.environ.get("CVKIT_DATA", Path(__file__).resolve().parent.parent / "data"))
+IMG_EXT = ("jpg", "jpeg", "png", "bmp")
+
+
+def image_folder(name: str, max_per_class: int = 120, size=(96, 96)):
+    """``data/<name>/<class>/*.jpg`` -> (images, labels, class_names) or None."""
+    root = DATA / name
+    if not root.is_dir():
+        return None
+    classes = sorted(d.name for d in root.iterdir() if d.is_dir())
+    if len(classes) < 2:
+        # one level deeper, e.g. data/plantvillage/color/<class>
+        subs = [d for d in root.iterdir() if d.is_dir()]
+        if len(subs) == 1:
+            root = subs[0]
+            classes = sorted(d.name for d in root.iterdir() if d.is_dir())
+    if len(classes) < 2:
+        return None
+    images, labels = [], []
+    for ci, cname in enumerate(classes):
+        paths = sorted(p for e in IMG_EXT for p in glob.glob(str(root / cname / f"*.{e}")))
+        for p in paths[:max_per_class]:
+            im = cv2.imread(p)
+            if im is not None:
+                images.append(cv2.resize(im, size))
+                labels.append(ci)
+    return (images, labels, classes) if len(set(labels)) > 1 else None
+
+
+def medmnist_set(flag: str = "pneumoniamnist", max_n: int = 600):
+    """MedMNIST via its own package (auto-downloads ~4 MB). None if unavailable."""
+    try:
+        import medmnist
+        from medmnist import INFO
+        cls = getattr(medmnist, INFO[flag]["python_class"])
+        ds = cls(split="test", download=True, root=str(DATA), size=28)
+        x, y = ds.imgs[:max_n], ds.labels[:max_n].ravel()
+        images = [cv2.cvtColor(cv2.resize(i, (64, 64)), cv2.COLOR_GRAY2BGR) if i.ndim == 2
+                  else cv2.resize(i, (64, 64)) for i in x]
+        return images, [int(v) for v in y], [str(v) for v in INFO[flag]["label"].values()]
+    except Exception:
+        return None
+
+
+def ahcd(max_n: int = 2000):
+    """AHCD CSVs from Kaggle (32x32 flattened). None if absent."""
+    root = DATA / "ahcd"
+    imgs_csv = sorted(glob.glob(str(root / "**" / "*rain*mages*.csv"), recursive=True))
+    labs_csv = sorted(glob.glob(str(root / "**" / "*rain*abels*.csv"), recursive=True))
+    if not imgs_csv or not labs_csv:
+        return None
+    x = np.loadtxt(imgs_csv[0], delimiter=",", dtype=np.uint8, max_rows=max_n)
+    y = np.loadtxt(labs_csv[0], delimiter=",", dtype=int, max_rows=max_n)
+    images = [np.rot90(r.reshape(32, 32), -1)[:, ::-1].copy() for r in x]   # AHCD is stored transposed
+    return images, [int(v) - 1 for v in y], [str(i) for i in range(28)]
+
+
+def synthetic_binary(kind: str, n_per_class: int = 90, seed: int = 0):
+    """Labelled synthetic sets for CI and offline demos."""
+    images, labels = [], []
+    for c in (0, 1):
+        for i in range(n_per_class):
+            s = seed * 10000 + i
+            if kind == "leaf":
+                images.append(synth.leaf_photo(healthy=(c == 0), seed=s))
+            elif kind == "face":
+                images.append(synth.face_patch(fake=(c == 1), seed=s))
+            elif kind == "xray":
+                images.append(synth.xray_patch(abnormal=(c == 1), seed=s))
+            labels.append(c)
+    names = {"leaf": ["healthy", "diseased"], "face": ["real", "fake"], "xray": ["normal", "pneumonia"]}[kind]
+    return images, labels, names
+
+
+def synthetic_glyphs(n_classes: int = 10, n_per_class: int = 40, seed: int = 0):
+    images, labels = [], []
+    for c in range(n_classes):
+        for i in range(n_per_class):
+            images.append(synth.glyph_image(c, seed * 10000 + i))
+            labels.append(c)
+    return images, labels, [str(c) for c in range(n_classes)]
