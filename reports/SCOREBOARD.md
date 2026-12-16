@@ -1,4 +1,4 @@
-_Generated 2026-12-16 12:41 UTC by CI. Do not edit by hand._
+_Generated 2026-12-16 12:47 UTC by CI. Do not edit by hand._
 
 ## All 18 projects
 
@@ -21,7 +21,7 @@ _Generated 2026-12-16 12:41 UTC by CI. Do not edit by hand._
 | 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Video-level vote accuracy 1.0. | synthetic |
 | 16 | Cairo Junction Vehicle Counter & Classifier | 3 | pass | [synthetic junction] counted 7 of 7; by class {'car': 0, 'bus': 4, 'truck': 2, 'motorcycle': 1}. | synthetic |
 | 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE baseline 12.02 -> learned 8.02 (mean true count 135.0); example scene caution. | synthetic |
-| 18 | Medical Imaging Screening Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 99.1% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.9%); data: synthetic stand-in (real dataset not found). Sensitivity 100.0% vs a 'always normal' accuracy of 70.0%. | synthetic |
+| 18 | Medical Imaging Screening Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 77.8% -> classical colour+LBP+HOG + linear head: 85.2% (delta +7.4%); data: synthetic stand-in (real dataset not found). Sensitivity 60.0% vs a 'always normal' accuracy of 70.5%. | synthetic |
 
 ## Robustness: with vs without the shared enhancement stage
 
