@@ -689,7 +689,7 @@ _Carried forward from an earlier run: this lab was skipped this time._
 
 **Result.** Best overall IoU: knn at 0.764. On the object that parks, recall after it stops is mog2 0.04, knn 0.27, frame_diff 0.00, running_average 0.94.
 
-*Ran in 0.7 s.*
+*Ran in 0.6 s.*
 
 <details><summary>All metrics</summary>
 
@@ -872,7 +872,7 @@ _Carried forward from an earlier run: this lab was skipped this time._
 
 **Result.** Best on clean scenes: kmeans at IoU 0.979. Ranking changes under shadow.
 
-*Ran in 30.6 s.*
+*Ran in 30.0 s.*
 
 <details><summary>All metrics</summary>
 
