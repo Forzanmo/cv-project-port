@@ -1,0 +1,57 @@
+name: Deploy Egypt Vision Lab to Hugging Face
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-egypt-vision-lab
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Hugging Face client
+        run: python -m pip install "huggingface_hub>=0.27,<2"
+
+      - name: Verify account and deploy public Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: FORZAnmo/egypt-vision-lab
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          token = os.environ.get("HF_TOKEN")
+          if not token:
+              raise SystemExit("HF_TOKEN repository secret is missing.")
+
+          repo_id = os.environ["HF_SPACE_ID"]
+          api = HfApi(token=token)
+          account = api.whoami().get("name", "")
+          if account.casefold() != repo_id.split("/")[0].casefold():
+              raise SystemExit("HF_TOKEN belongs to a different account.")
+          print("Hugging Face authentication verified.")
+
+          api.create_repo(repo_id, repo_type="space", space_sdk="gradio",
+                          private=False, exist_ok=True)
+          if api.repo_info(repo_id, repo_type="space").private:
+              raise SystemExit("The existing Space is private; change its visibility explicitly before deploying.")
+          PY
+          python scripts/deploy_space.py "$HF_SPACE_ID"
+
+      - name: Publish deployment link
+        run: |
+          echo "Uploaded source: https://huggingface.co/spaces/FORZAnmo/egypt-vision-lab" >> "$GITHUB_STEP_SUMMARY"
+          echo "Check the Space build/runtime status separately." >> "$GITHUB_STEP_SUMMARY"
