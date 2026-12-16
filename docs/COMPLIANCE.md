@@ -3,6 +3,24 @@
 Checked against `CSE381 Capstone Portfolio Project Catalog` and `CSE381 Student Portfolio and GitHub Guide`.
 Status: **Met**, **Partly**, **Not met**. "Synthetic" means it works, but only on generated scenes.
 
+## Review of 2026-12-16 17:16 UTC (checked against the repo, not against claims)
+
+The latest commit on `main` is the CI bot's scoreboard commit (12:54 UTC) on top of the last code commit (12:48).
+No commit, branch, pull request or fork from the owner exists after that. Anything done since then is either on another
+machine and unpushed, or not done. What was verified:
+
+| Item from `HANDOFF.md` | Verified state |
+|---|---|
+| CI green on the latest code commit | **Yes.** Run for `1163862` completed with success. |
+| Torch backbone actually ran | **Not evidenced.** No result anywhere in the repo names `mobilenetv3_small_100 (frozen, ImageNet)`; every committed "learned" result still says classical features. |
+| Real photos and clips in | **Not evidenced.** No new files outside `assets/p??_*`, the only new asset is the blank bubble sheet; no real-photo result is recorded anywhere. |
+| MedMNIST ran on real data | **Not evidenced.** `reports/REAL_DATA_RESULTS.md` contains no project 18 entry. |
+| Hugging Face Space deployed | **Cannot be confirmed.** The README has no Space link and Hugging Face is unreachable from the review environment. |
+| README "what I learned" in the owner's voice | **No.** All five paragraphs are still the drafted text with the "Drafted from the build" marker. |
+| LinkedIn post | Nothing in the repo (it would not be, but nothing records it). |
+
+Statuses in the tables below are therefore unchanged from the earlier check.
+
 ## Cross-cutting gaps (apply to many projects)
 
 1. **No self-captured data.** Tier 1 and 2 briefs say "self-captured photos/clips". Everything there runs on synthetic
