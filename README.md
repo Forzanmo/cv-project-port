@@ -87,6 +87,8 @@ break noise-limited ones, so it should be chosen per project", which the benchma
 - Project 11's PSNR against the reference is low (about 18 dB) because bilinear demosaicing smears the synthetic
   scene's hard coloured edges; SSIM is 0.91.
 
+See [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
+
 ## Layout
 
 ```
