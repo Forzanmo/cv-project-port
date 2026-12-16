@@ -469,7 +469,7 @@ def face_patch(fake: bool = False, seed: int = 0, size=(96, 96)):
     return np.clip(img, 0, 255).astype(np.uint8)
 
 
-def xray_patch(abnormal: bool = False, seed: int = 0, size=(96, 96)):
+def xray_patch(abnormal: bool = False, seed: int = 0, size=(96, 96), severity: float = 1.0):
     """A chest-X-ray-like patch; 'abnormal' ones carry a hazy opacity."""
     rng = np.random.default_rng(seed * 104729 + int(abnormal))
     H, W = size
@@ -485,7 +485,7 @@ def xray_patch(abnormal: bool = False, seed: int = 0, size=(96, 96)):
         x = W // 2 + int(rng.choice([-1, 1]) * W * 0.17)
         y = int(H * rng.uniform(0.45, 0.7))
         blob = np.zeros((H, W), np.float32)
-        cv2.circle(blob, (x, y), int(W * 0.13), 60, -1)
+        cv2.circle(blob, (x, y), int(W * 0.13), 60 * severity, -1)
         img += cv2.GaussianBlur(blob, (0, 0), W * 0.06)
     img += rng.normal(0, 4.0, img.shape)
     return np.clip(img, 0, 255).astype(np.uint8)

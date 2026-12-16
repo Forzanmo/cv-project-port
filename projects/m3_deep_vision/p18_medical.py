@@ -23,23 +23,45 @@ from ._common import classifier_result
     milestone="m3_deep_vision",
     problem="Classify normal vs abnormal medical images with honest imbalance reporting.",
     pipeline="frozen backbone + head -> confusion matrix, precision/recall -> occlusion map",
-    stretch="Stratify results by a second variable",
+    stretch="Stratify results by severity grade",
     needs_dataset="MedMNIST pneumoniamnist (pip install medmnist) or data/medical/{normal,abnormal}",
     params=[Param("flag", "string", "MedMNIST dataset flag", default="pneumoniamnist"),
             Param("max_n", "integer", "Images to use", default=500),
             Param("abnormal_fraction", "number", "Keep this fraction abnormal (imbalance)", default=0.3),
+            Param("stratify", "boolean", "Report by severity grade (uses RetinaMNIST when available)", default=True),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, seed=0) -> Result:
-    real = datasets.medmnist_set(flag, max_n) or datasets.image_folder("medical", max_n // 2, (64, 64))
-    if real:
-        images, labels, names = real
-        source = f"{flag} (real)" if datasets.medmnist_set.__name__ and datasets.DATA.exists() else "medical (real)"
-    else:
-        images, labels, names = datasets.synthetic_binary("xray", max_n // 2, seed)
-        source = "synthetic stand-in (real dataset not found)"
-    # force the imbalance the brief warns about
+def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, stratify=True, seed=0) -> Result:
     rng = np.random.default_rng(seed)
+    grades, grade_names = None, None
+    real = None
+    if stratify:
+        # Severity stretch goal: RetinaMNIST has five grades; abnormal = grade > 0.
+        g = datasets.medmnist_graded("retinamnist", max_n * 2)
+        if g:
+            images, grades, grade_names = g
+            labels = [int(v > 0) for v in grades]
+            names, source = ["no retinopathy", "retinopathy"], "retinamnist (real, 5 grades)"
+            real = True
+    if not real:
+        real = datasets.medmnist_set(flag, max_n) or datasets.image_folder("medical", max_n // 2, (64, 64))
+        if real:
+            images, labels, names = real
+            source = f"{flag} (real)"
+            grades = None
+        else:
+            # Synthetic stand-in with graded severity so the stratified report is exercised in CI.
+            images, labels, grades = [], [], []
+            for c in range(4):
+                for i in range(max_n // 8):
+                    sev = [0, 0.5, 1.0, 1.8][c]
+                    images.append(datasets.synth.xray_patch(abnormal=c > 0, seed=seed * 9973 + c * 1000 + i,
+                                                            severity=sev or 1.0))
+                    labels.append(int(c > 0))
+                    grades.append(c)
+            names, grade_names = ["normal", "pneumonia"], ["normal", "mild", "moderate", "severe"]
+            source = "synthetic stand-in (real dataset not found)"
+    # force the imbalance the brief warns about
     idx0 = [i for i, l in enumerate(labels) if l == 0]
     idx1 = [i for i, l in enumerate(labels) if l == 1]
     k1 = int(len(idx0) * abnormal_fraction / (1 - abnormal_fraction))
@@ -47,7 +69,8 @@ def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, seed=0) -> Resu
     keep = sorted(idx0 + idx1)
     images = [images[i] for i in keep]
     labels = [labels[i] for i in keep]
-    res, _ = classifier_result(images, labels, names, source, seed, occlusion_class=1)
+    grades = [grades[i] for i in keep] if grades is not None else None
+    res, out = classifier_result(images, labels, names, source, seed, occlusion_class=1)
 
     cm = np.array(res.metrics["confusion_matrix"])
     tn, fp, fn, tp = (cm[0, 0], cm[0, 1], cm[1, 0], cm[1, 1]) if cm.shape == (2, 2) else (0, 0, 0, 0)
@@ -59,6 +82,19 @@ def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, seed=0) -> Resu
         "always_predict_normal_accuracy": round(majority, 4),
         "beats_majority_baseline": bool(res.metrics["learned_accuracy"] > majority),
     })
+    if grades is not None:
+        # Stretch goal: results stratified by severity, not just normal/abnormal.
+        te = out["test_idx"]
+        pred = out["head"].predict(out["features"][te])
+        g = np.asarray(grades)[te]
+        by = {}
+        for level in sorted(set(g.tolist())):
+            sel = g == level
+            name = grade_names[level] if level < len(grade_names) else str(level)
+            # grade 0 is judged by how often it is called normal, every other grade by how often it is caught
+            hit = (pred[sel] == 0) if level == 0 else (pred[sel] == 1)
+            by[f"{level}: {name}"] = {"n_test": int(sel.sum()), "correct_pct": round(100 * float(hit.mean()), 1)}
+        res.metrics["by_severity"] = by
     res.summary += (f" Sensitivity {res.metrics['abnormal_recall_sensitivity']:.1%} "
                     f"vs a 'always normal' accuracy of {majority:.1%}.")
     return res

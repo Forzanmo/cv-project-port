@@ -12,7 +12,7 @@ Status: **Met**, **Partly**, **Not met**. "Synthetic" means it works, but only o
    weights. Every "learned" result so far uses classical colour+LBP+HOG features with a linear head.
 3. **No real camera calibration.** Projects 8 and 12 use a reference card / assumed intrinsics. `cvkit.geometry` has a
    checkerboard calibration function that no project calls.
-4. **Deployment not done.** Hugging Face Space and LinkedIn post: not created.
+4. **Deployment not done.** The app is Space-ready (`space/`, `scripts/deploy_space.py`, layout verified to build) but the upload itself needs your Hugging Face token and was not run. LinkedIn post: not written.
 
 ## Catalog: the 18 briefs
 
@@ -35,7 +35,7 @@ Status: **Met**, **Partly**, **Not met**. "Synthetic" means it works, but only o
 | 15 Deepfake | Partly | **Real** (Yonsei set, not FF++) | Met | Real result is near chance (58%). No face detection step (images are pre-cropped). Video vote uses groups of frames, not real videos. No pretrained CNN. Occlusion map exists. |
 | 16 Vehicle counter | Partly | Synthetic | Partly | MOG2, morphology, line-crossing, tallies done; counting right, per-class accuracy ~70% (cars mislabelled). No pretrained CNN. Speed uses an arbitrary scale, not calibration. |
 | 17 Crowd density | Partly | **Real** (ShanghaiTech B) | Partly | Baseline, regression, heat map, safe/caution/overcrowded done. The brief's "lightweight CNN" is not done; MAE ~66 on crowds of ~116 is a weak result. Rate-of-increase runs on ordered still scenes, not video. |
-| 18 Medical | Partly | Synthetic | Not met | Confusion matrix, precision/recall, occlusion, imbalance reporting done. **Never run on real data** (MedMNIST cannot download in the sandbox). Stratify-by-severity stretch goal not implemented. No pretrained CNN. |
+| 18 Medical | Partly | Synthetic (**real untested**) | Partly | Confusion matrix, precision/recall, occlusion, imbalance reporting done. Severity stretch goal implemented: uses RetinaMNIST's 5 grades when the data is present and a graded synthetic stand-in otherwise. **Never run on real data** because MedMNIST's host (Zenodo) is blocked in the sandbox; run it once on your machine. No pretrained CNN. |
 
 ## Portfolio guide
 
@@ -53,6 +53,6 @@ Status: **Met**, **Partly**, **Not met**. "Synthetic" means it works, but only o
 | No keys or personal data | Met | `kaggle.json` and `.env` are git-ignored. |
 | Four milestone repositories | Partly | One monorepo with four milestone folders instead of four repos. |
 | Milestone contents from the labs (Harris from scratch, SIFT ablation, calibration lab, CIFAR-10 / MobileNetV2 flowers, Lucas-Kanade tracking, segmentation IoU table) | **Not met** | The guide's milestones repackage *lab* work; this repo holds the *capstone* projects. None of those lab items are in it. |
-| Milestone 3: Gradio demo on Hugging Face Spaces | Partly | `app.py` is ready and runs locally; not deployed. |
+| Milestone 3: Gradio demo on Hugging Face Spaces | Partly | `app.py` runs locally and the Space bundle is prepared; the deploy script is untested because Hugging Face is blocked in the sandbox. |
 | Milestone 4: IoU results table kept in README | Partly | `cvkit.metrics` has IoU/Dice; no segmentation-method comparison table exists. |
 | LinkedIn post with demo GIF | Not met | Not written. |

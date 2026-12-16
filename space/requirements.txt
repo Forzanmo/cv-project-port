@@ -1,0 +1,8 @@
+opencv-contrib-python-headless
+numpy
+scipy
+scikit-image
+scikit-learn
+imageio
+pillow
+matplotlib

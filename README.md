@@ -30,6 +30,7 @@ cd cv-project-port
 pip install -r requirements.txt   # Python 3.13, the version the pins were tested on
 
 python app.py                     # one Gradio app, 18 tabs
+HF_TOKEN=hf_... python scripts/deploy_space.py <user>/egypt-vision-lab   # publish as a free Space
 pytest                            # 34 tests, ~1 minute
 python -m reports.benchmark 2     # all 18 projects + robustness table, ~5 minutes
 python -m mcp_server.server       # MCP server on stdio

@@ -67,6 +67,25 @@ def plant32(per_class: int = 40, seed: int = 0):
     return images, [int(v) for v in y[keep]], [f"class_{int(c)}" for c in np.unique(y)]
 
 
+def medmnist_graded(flag: str = "retinamnist", max_n: int = 800):
+    """MedMNIST with the original multi-level label kept: ``(images, grades, grade_names)``.
+
+    RetinaMNIST carries five diabetic-retinopathy grades (0 = none ... 4 = proliferative).
+    Needs the file ``data/<flag>.npz`` (or network access to Zenodo). None if unavailable.
+    """
+    try:
+        import medmnist
+        from medmnist import INFO
+        cls = getattr(medmnist, INFO[flag]["python_class"])
+        DATA.mkdir(parents=True, exist_ok=True)
+        ds = cls(split="test", download=True, root=str(DATA), size=28)
+        x, y = ds.imgs[:max_n], ds.labels[:max_n].ravel()
+        images = [cv2.resize(cv2.cvtColor(i, cv2.COLOR_GRAY2BGR) if i.ndim == 2 else i, (64, 64)) for i in x]
+        return images, [int(v) for v in y], [str(v) for v in INFO[flag]["label"].values()]
+    except Exception:
+        return None
+
+
 def medmnist_set(flag: str = "pneumoniamnist", max_n: int = 600):
     """MedMNIST via its own package (auto-downloads ~4 MB). None if unavailable."""
     try:
