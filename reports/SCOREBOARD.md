@@ -1,4 +1,4 @@
-_Generated 2026-12-16 16:00 UTC by CI. Do not edit by hand._
+_Generated 2026-12-16 17:29 UTC by CI. Do not edit by hand._
 
 ## All 18 projects
 
@@ -20,8 +20,8 @@ _Generated 2026-12-16 16:00 UTC by CI. Do not edit by hand._
 | 14 | Arabic OCR Character/Word Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] Character accuracy 97.0%, word accuracy 7.5% (synthetic glyph alphabet (real AHCD not found)). | synthetic |
 | 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Video-level vote accuracy 1.0. | synthetic |
 | 16 | Cairo Junction Vehicle Counter & Classifier | 3 | pass | [synthetic junction] counted 7 of 7; by class {'car': 0, 'bus': 4, 'truck': 2, 'motorcycle': 1}. | synthetic |
-| 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE: baseline 12.02 -> hand-made 8.02 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 3.44 (mean true count 135.0); example scene caution. | synthetic |
-| 18 | Medical Imaging Screening Classifier | 3 | pass | classical features + kNN: 72.2% -> classical colour+LBP+HOG + linear head: 69.3% (delta -2.9%); data: retinamnist (real, 5 grades). Sensitivity 54.6% vs a 'always normal' accuracy of 70.0%. | real |
+| 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE: baseline 12.02 -> hand-made 8.02 -> ridge on classical colour+LBP+HOG cell features 20.23 (mean true count 135.0); example scene caution. | synthetic |
+| 18 | Medical Imaging Screening Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 77.8% -> classical colour+LBP+HOG + linear head: 85.2% (delta +7.4%); data: synthetic stand-in (real dataset not found). Sensitivity 60.0% vs a 'always normal' accuracy of 70.5%. | synthetic |
 
 ## Robustness: with vs without the shared enhancement stage
 
