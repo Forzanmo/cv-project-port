@@ -1,4 +1,4 @@
-_Generated 2026-12-16 11:52 UTC by CI. Do not edit by hand._
+_Generated 2026-12-16 11:58 UTC by CI. Do not edit by hand._
 
 ## All 18 projects
 
@@ -25,7 +25,7 @@ _Generated 2026-12-16 11:52 UTC by CI. Do not edit by hand._
 
 ## Robustness: with vs without the shared enhancement stage
 
-Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhance`. A negative result is reported as such.
+Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhance`. A seed that finds nothing counts as a failure and is shown, never dropped. A negative result is reported as such.
 
 ### Project 1: Automatic Document & ID Scanner (scan ink IoU vs clean, higher is better)
 
@@ -52,10 +52,10 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 | condition | without | with | change | helped |
 |---|---|---|---|---|
 | clean | 0.5 | 1.125 | 0.625 | no |
-| harsh_sun | None | None | None | - |
-| night | None | None | None | - |
+| harsh_sun | no result (2/2 failed) | no result (2/2 failed) | - | - |
+| night | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | shadow | 4.75 | 4.75 | 0.0 | no |
-| low_contrast | None | None | None | - |
+| low_contrast | no result (2/2 failed) | no result (2/2 failed) | - | - |
 
 ### Project 5: Automated Bubble-Sheet Exam Grader (bubble reading accuracy %, higher is better)
 
@@ -73,9 +73,9 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 |---|---|---|---|---|
 | clean | 5.415 | 6.31 | 0.895 | no |
 | harsh_sun | 5.44 | 104.665 | 99.225 | no |
-| night | None | None | None | - |
+| night | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | shadow | 261.095 | 267.815 | 6.72 | no |
-| low_contrast | None | None | None | - |
+| low_contrast | no result (2/2 failed) | no result (2/2 failed) | - | - |
 
 ### Project 7: Smart Parking Occupancy Counter (per-bay accuracy %, higher is better)
 
@@ -92,18 +92,18 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 | condition | without | with | change | helped |
 |---|---|---|---|---|
 | clean | 1.665 | 1.665 | 0.0 | no |
-| harsh_sun | None | 1958.305 | None | - |
-| night | None | None | None | - |
+| harsh_sun | no result (2/2 failed) | 1958.305 | - | yes |
+| night | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | shadow | 8000.215 | 24.01 | -7976.205 | yes |
-| low_contrast | None | None | None | - |
+| low_contrast | no result (2/2 failed) | no result (2/2 failed) | - | - |
 
 ### Project 9: Pilgrim ID & Luggage-Tag Rectifier (ID text ink IoU, higher is better)
 
 | condition | without | with | change | helped |
 |---|---|---|---|---|
 | clean | 1.0 | 0.954 | -0.046 | no |
-| harsh_sun | 0.15 | 0.175 | 0.024 | yes |
-| night | 0.236 | 0.448 | 0.211 | yes |
+| harsh_sun | 0.15 | 0.175 | 0.025 | yes |
+| night | 0.236 | 0.448 | 0.212 | yes |
 | shadow | 0.148 | 0.157 | 0.009 | yes |
 | low_contrast | 0.132 | 0.175 | 0.043 | yes |
 

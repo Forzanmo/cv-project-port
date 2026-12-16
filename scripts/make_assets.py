@@ -15,5 +15,5 @@ for p in registry.all_projects():
     if key:
         viz.save_image(r.images[key], f"{OUT}/p{p.id:02d}_{p.slug}.png")
     if r.frames:
-        viz.save_gif(r.frames, f"{OUT}/p{p.id:02d}_{p.slug}.gif", fps=3, max_width=480)
+        viz.save_gif(r.frames[:: 2 if len(r.frames) > 12 else 1], f"{OUT}/p{p.id:02d}_{p.slug}.gif", fps=3, max_width=320)
     print(p.id, p.slug, key, len(r.frames))
