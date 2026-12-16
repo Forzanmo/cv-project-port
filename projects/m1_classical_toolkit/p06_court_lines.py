@@ -85,7 +85,7 @@ def run(image=None, player_x=None, player_y=None, condition="clean", enhance=Fal
     if player is not None:
         p = cv2.perspectiveTransform(np.float32([[player]]), H)[0, 0]
         cv2.circle(tactical, (int(p[0]), int(p[1])), 8, viz.YELLOW, -1)
-        metrics["player_xy_m"] = [round((p[0] - 20) / 10, 1), round((p[1] - 20) / 10, 1)]
+        metrics["player_xy_m"] = [round(float(p[0] - 20) / 10, 1), round(float(p[1] - 20) / 10, 1)]
     detected = viz.draw_segments(viz.draw_quad(work, quad), segs, viz.YELLOW, 2)
     if player is not None:
         cv2.circle(detected, tuple(map(int, player)), 9, viz.RED, 3)

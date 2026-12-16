@@ -1,0 +1,5 @@
+# Optional: a frozen pretrained backbone for the Tier-3 classifiers.
+# Without these the classifiers use classical colour+LBP+HOG features, and every
+# metric says which one produced it. Set CVKIT_BACKBONE=torch to use them.
+torch
+timm

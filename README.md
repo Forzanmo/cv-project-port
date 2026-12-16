@@ -1,0 +1,92 @@
+# Egypt Vision Lab
+
+All 18 CSE381 computer-vision capstone projects (MSA University, Prof. Ghada Abdelhady), in one repository
+organised as the course's four portfolio milestones, with two additions that go beyond the brief:
+
+1. **An agent interface.** Every project is exposed as a typed [MCP](https://modelcontextprotocol.io) tool, so an
+   AI assistant can chain them: *"scan this page, then grade the bubble sheet, then give me the item analysis."*
+2. **Machine-verified results.** CI re-runs all 18 projects and a lighting-robustness benchmark on every push and
+   writes [`reports/SCOREBOARD.md`](reports/SCOREBOARD.md). Numbers in this repo come from a run, not from a hand edit.
+
+![demo](assets/p01_document_scanner.png)
+
+## The 18 projects
+
+| Milestone | Projects | Folder |
+|---|---|---|
+| 1. Classical Vision Toolkit | 1 Document scanner, 2 Lane detector, 3 Panorama stitcher, 4 Coin counter, 5 Bubble-sheet grader, 6 Court lines | [`projects/m1_classical_toolkit`](projects/m1_classical_toolkit) |
+| 2. Camera & Image Pipeline Suite | 7 Parking occupancy, 8 Produce sizer, 9 ID rectifier, 10 HDR fusion, 11 ISP demo, 12 AR guide | [`projects/m2_camera_pipeline`](projects/m2_camera_pipeline) |
+| 3. Deep Vision: Transfer Learning | 13 Leaf disease, 14 Arabic OCR, 15 Deepfake detector, 18 Medical screening | [`projects/m3_deep_vision`](projects/m3_deep_vision) |
+| 4. Motion & Segmentation | 16 Vehicle counter, 17 Crowd density | [`projects/m4_motion_segmentation`](projects/m4_motion_segmentation) |
+
+Tiers from the catalog: Tier 1 = projects 1-6, Tier 2 = 7-12, Tier 3 = 13-18. Each project's module docstring states its
+pipeline and which stretch goal from the brief it implements.
+
+## How to run
+
+```bash
+git clone https://github.com/Forzanmo/cv-project-port
+cd cv-project-port
+pip install -r requirements.txt
+
+python app.py                     # one Gradio app, 18 tabs
+pytest                            # 34 tests, ~1 minute
+python -m reports.benchmark 2     # all 18 projects + robustness table, ~5 minutes
+python -m mcp_server.server       # MCP server on stdio
+```
+
+Every project runs with no data downloaded, on synthetic scenes with exact ground truth. Real data, when present
+under `data/`, is used instead (see [`data/README.md`](data/README.md)).
+
+### Use it from Claude (MCP)
+
+```json
+{ "mcpServers": { "egypt-vision-lab": {
+    "command": "python", "args": ["-m", "mcp_server.server"], "cwd": "/path/to/cv-project-port" } } }
+```
+
+That gives an assistant 20 tools: `cv_document_scanner` ... `cv_medical_screening`, plus `cv_list_projects` and
+`cv_robustness`. Tool schemas are generated from the project registry, so they cannot drift from the code.
+
+## The central experiment: does one enhancement stage help everything?
+
+Projects 9, 10 and 11 are about repairing bad light (white balance, CLAHE, HDR, ISP). Rather than leaving them as
+isolated demos, `cvkit.harsh.enhance` is a preprocessing stage **every** project can switch on, and `cvkit.harsh.degrade`
+simulates sun glare, night, hard shadow and low contrast. The benchmark runs each project under each condition with
+and without the stage and reports both. It does not always help (it hurts the document scanner under harsh sun), and
+the table says so. See [`reports/SCOREBOARD.md`](reports/SCOREBOARD.md).
+
+## Read this before quoting any number
+
+- **Most results here are on synthetic scenes.** They are useful because ground truth is exact (a generated coin scene
+  *knows* it holds EGP 5.50) and because CI can run with no data. They are not evidence about real photographs.
+- **Projects 13, 14, 15 and 18 are smoke tests until you add real data.** Their synthetic stand-ins are easy to separate
+  (project 15 scores 100%), so their summaries are prefixed `[SMOKE TEST on synthetic data, not a result]` and their
+  metrics carry `is_real_data: false`. Drop the real datasets in `data/` and re-run to get real numbers.
+- **The "learned" arm uses classical colour+LBP+HOG features unless torch is installed.** `pip install -r
+  requirements-torch.txt` and set `CVKIT_BACKBONE=torch` to use a frozen ImageNet MobileNetV3 instead. Each result names
+  the backbone that produced it. No network is fine-tuned anywhere in this repo; the briefs ask for a frozen backbone and a new head.
+- **Known weak spot:** project 16's classifier mislabels cars on the synthetic junction (MOG2 merges adjacent vehicles
+  into one blob); counting is right, per-class accuracy is about 70%.
+- Project 11's PSNR against the reference is low (about 18 dB) because bilinear demosaicing smears the synthetic
+  scene's hard coloured edges; SSIM is 0.91.
+
+## Layout
+
+```
+cvkit/            shared library: classical ops, geometry, imaging (ISP/HDR), learning, metrics, viz, synthetic scenes
+projects/         the 18 projects, one module each, grouped by milestone
+mcp_server/       MCP server generated from the project registry
+reports/          benchmark + generated SCOREBOARD.md
+tests/            registry, per-project, and MCP tests
+app.py            Gradio demo, one tab per project
+.github/workflows CI: tests, run-all, robustness benchmark, scoreboard
+```
+
+## What I learned
+
+<!-- TODO: two sentences in your own words, as the portfolio guide asks. -->
+
+## Built with
+
+Python · OpenCV · NumPy · scikit-learn · scikit-image · Gradio · MCP. CSE381 Computer Vision, MSA University. MIT licence.

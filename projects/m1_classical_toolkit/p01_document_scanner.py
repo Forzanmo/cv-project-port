@@ -133,7 +133,9 @@ def run(image: str | np.ndarray | None = None, use_hough: bool = False,
     # thresholded ink against the same page scanned under clean light. This is
     # the number the robustness benchmark reports, because a page can be located
     # perfectly and still come out unreadable.
-    if condition != "clean":
+    if condition == "clean":
+        metrics["ink_iou_vs_clean"] = 1.0       # identical to its own reference by definition
+    else:
         _, _, reference, _ = scan(pristine, use_hough)
         if reference is not None:
             ref = cv2.resize(reference, (scanned.shape[1], scanned.shape[0]),

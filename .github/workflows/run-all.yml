@@ -1,0 +1,56 @@
+name: run-all
+
+# Every push re-runs all 18 projects from scratch on synthetic scenes (no data is
+# checked in), re-measures the robustness table, and publishes the numbers.
+# README results are therefore machine-written, never copied by hand.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Tests
+        run: pytest -q
+
+      - name: Run all 18 projects + robustness benchmark
+        run: python -m reports.benchmark 2
+
+      - name: Publish scoreboard to the job summary
+        if: always()
+        run: cat reports/SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scoreboard
+          path: |
+            reports/SCOREBOARD.md
+            reports/runs/results.json
+
+      - name: Commit the regenerated scoreboard
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/SCOREBOARD.md
+          git diff --cached --quiet || git commit -m "ci: regenerate scoreboard [skip ci]"
+          git push
