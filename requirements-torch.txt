@@ -3,3 +3,6 @@
 # metric says which one produced it. Set CVKIT_BACKBONE=torch to use them.
 torch
 timm
+
+# Optional: real medical data for project 18 (auto-downloads MedMNIST from Zenodo)
+medmnist

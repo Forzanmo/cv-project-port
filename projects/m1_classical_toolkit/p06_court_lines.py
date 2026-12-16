@@ -51,13 +51,14 @@ def find_court_quad(img):
     stretch="Project a clicked player position onto the diagram",
     harsh_aware=True,
     params=[Param("image", "image", "Court photo (omit for synthetic)"),
+            Param("corners", "string", "Four court corners 'x,y;x,y;x,y;x,y' (top-left, top-right, bottom-right, bottom-left); skips colour segmentation, needed for real courts"),
             Param("player_x", "number", "Clicked player x (px)"),
             Param("player_y", "number", "Clicked player y (px)"),
             Param("condition", "string", "clean|harsh_sun|night|shadow", default="clean"),
             Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(image=None, player_x=None, player_y=None, condition="clean", enhance=False, seed=0) -> Result:
+def run(image=None, corners=None, player_x=None, player_y=None, condition="clean", enhance=False, seed=0) -> Result:
     truth_quad, player = None, None
     if image:
         img = cv2.imread(image)
@@ -69,6 +70,8 @@ def run(image=None, player_x=None, player_y=None, condition="clean", enhance=Fal
     work = harsh.enhance(img) if enhance else img
 
     quad, white = find_court_quad(work)
+    if corners:
+        quad = geometry.order_corners(np.float32([[float(v) for v in c.split(",")] for c in corners.split(";")]))
     segs = classical.hough_segments(cv2.Canny(white, 50, 150), 40, 12, 40)
     metrics = {"court_found": quad is not None, "hough_segments": int(len(segs)),
                "condition": condition, "enhanced": enhance}

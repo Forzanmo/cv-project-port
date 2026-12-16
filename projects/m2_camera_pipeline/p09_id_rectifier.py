@@ -65,11 +65,12 @@ def rectify_id(img):
     params=[Param("image", "image", "ID/tag photo (omit for synthetic)"),
             Param("condition", "string", "clean|harsh_sun|night|shadow", default="shadow"),
             Param("enhance", "boolean", "Apply the correction stage", default=True),
+            Param("expected_text", "string", "The text actually printed on the card, to score OCR against (required with run_ocr on a real photo)"),
             Param("run_ocr", "boolean", "Run OCR on the result (needs tesseract or easyocr)", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(image=None, condition="shadow", enhance=True, run_ocr=False, seed=0) -> Result:
-    truth_text = "PILGRIM ID"
+def run(image=None, condition="shadow", enhance=True, expected_text=None, run_ocr=False, seed=0) -> Result:
+    truth_text = expected_text or "PILGRIM ID"
     if image:
         img = cv2.imread(image)
     else:

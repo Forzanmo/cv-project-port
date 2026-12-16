@@ -90,18 +90,28 @@ def score(answers, key):
     pipeline="corner-marker homography -> adaptive threshold -> fill ratio -> answer key -> score + facility",
     stretch="Flag multiple/ambiguous marks for manual review",
     harsh_aware=True,
-    params=[Param("image", "image", "Photo of a filled sheet (omit for synthetic)"),
+    params=[Param("image", "image", "Photo of a filled sheet printed from scripts/make_bubble_sheet.py (omit for synthetic)"),
+            Param("folder", "string", "Folder of sheet photos to grade together"),
+            Param("answer_key", "string", "Correct answers as comma-separated 0-based choice indices, e.g. 0,2,1,3,... (required for real sheets)"),
             Param("n_sheets", "integer", "Synthetic sheets to grade for item analysis", default=12),
             Param("condition", "string", "clean|harsh_sun|night|shadow", default="clean"),
             Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(image=None, n_sheets=12, condition="clean", enhance=False, seed=0) -> Result:
+def run(image=None, folder=None, answer_key=None, n_sheets=12, condition="clean", enhance=False, seed=0) -> Result:
     rng = np.random.default_rng(seed)
-    key = [int(k) for k in rng.integers(0, 4, 10)]
+    key = [int(k) for k in str(answer_key).split(",")] if answer_key else [int(k) for k in rng.integers(0, 4, 10)]
     sheets = []
-    if image:
-        sheets.append((cv2.imread(image), None))
+    if image or folder:
+        if not answer_key:
+            raise ValueError("answer_key is required when grading real sheets, e.g. answer_key='0,2,1,3,0,1,2,3,0,1'")
+        import glob, os
+        paths = [image] if image else sorted(p for e in ("jpg", "jpeg", "png") for p in glob.glob(os.path.join(folder, f"*.{e}")))
+        for pth in paths:
+            im = cv2.imread(pth)
+            if im is None:
+                raise FileNotFoundError(pth)
+            sheets.append((im, None))
     else:
         for i in range(n_sheets):
             scene, marks, _, _ = synth.bubble_sheet(seed * 100 + i, answer_key=key)

@@ -41,11 +41,29 @@ def detail_score(img, mask):
     pipeline="bracket -> linearise -> Gaussian-hat weights -> merge -> tone map",
     stretch="Ghost removal under motion between exposures",
     harsh_aware=True,
-    params=[Param("folder", "string", "Folder of bracketed exposures (omit for synthetic)"),
+    params=[Param("folder", "string", "Folder of bracketed exposures, darkest to brightest by filename (omit for synthetic)"),
+            Param("stops", "string", "Exposure of each file in EV, e.g. '-2,0,2' (default evenly spaced -2..2)"),
             Param("ghost", "boolean", "Simulate and remove motion ghosting", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(folder=None, ghost=False, seed=0) -> Result:
+def run(folder=None, stops=None, ghost=False, seed=0) -> Result:
+    if folder:
+        import glob, os
+        paths = sorted(p for e in ("jpg", "jpeg", "png") for p in glob.glob(os.path.join(folder, f"*.{e}")))
+        bracket = [cv2.imread(p) for p in paths]
+        if len(bracket) < 2 or any(b is None for b in bracket):
+            raise ValueError("need at least 2 readable exposures in the folder")
+        ev = [float(v) for v in stops.split(",")] if stops else list(np.linspace(-2, 2, len(bracket)))
+        if len(ev) != len(bracket):
+            raise ValueError(f"{len(bracket)} images but {len(ev)} stops")
+        used = imaging.deghost(bracket, reference=len(bracket) // 2) if ghost else bracket
+        ldr, _ = imaging.merge_hdr(used, exposure_times=[2.0 ** v for v in ev], align=True)
+        mid = bracket[len(bracket) // 2]
+        metrics = {"exposures": len(bracket), "clipped_pct_single": round(100 * float(((mid < 3) | (mid > 252)).mean()), 2),
+                   "clipped_pct_hdr": round(100 * float(((ldr < 3) | (ldr > 252)).mean()), 2), "ghost_removal": ghost}
+        return Result(metrics=metrics, images={"hdr": ldr, "single": mid},
+                      frames=[viz.label(b, f"{v:+.1f} EV") for b, v in zip(bracket, ev)] + [viz.label(ldr, "HDR")],
+                      summary=f"Clipped pixels {metrics['clipped_pct_single']}% -> {metrics['clipped_pct_hdr']}%.")
     base = scene(seed)
     bracket = imaging.make_bracket(base, stops=(-2.5, 0.0, 2.5), seed=seed)
     if ghost:  # a bright blob moves between exposures

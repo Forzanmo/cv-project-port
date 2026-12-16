@@ -56,11 +56,12 @@ def ripeness(img, mask):
     harsh_aware=True,
     params=[Param("image", "image", "Photo of produce next to an 85.6 mm card (omit for synthetic)"),
             Param("reference_mm", "number", "Real length of the reference card edge", default=85.6),
+            Param("mm_per_px", "number", "Scale in mm per pixel (skips card detection; needed for real photos)"),
             Param("condition", "string", "clean|harsh_sun|night|shadow", default="clean"),
             Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(image=None, reference_mm=85.6, condition="clean", enhance=False, seed=0) -> Result:
+def run(image=None, reference_mm=85.6, mm_per_px=None, condition="clean", enhance=False, seed=0) -> Result:
     truth = None
     if image:
         img = cv2.imread(image)
@@ -70,11 +71,12 @@ def run(image=None, reference_mm=85.6, condition="clean", enhance=False, seed=0)
     img = harsh.degrade(img, condition, seed)
     work = harsh.enhance(img, "light") if enhance else img
 
-    ref_px = find_card(work)
+    ref_px = find_card(work) if mm_per_px is None else 1.0
     mask = segment_produce(work)
     if ref_px is None or mask is None:
-        return Result(metrics={"measured": False}, images={"result": work}, summary="Could not measure.")
-    scale = geometry.scale_from_reference(ref_px, reference_mm)
+        return Result(metrics={"measured": False}, images={"result": work},
+                      summary="Could not measure (card or fruit not found; pass mm_per_px for real photos).")
+    scale = float(mm_per_px) if mm_per_px is not None else geometry.scale_from_reference(ref_px, reference_mm)
     cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     c = max(cnts, key=cv2.contourArea)
     (_, _), (rw, rh), _ = cv2.minAreaRect(c)

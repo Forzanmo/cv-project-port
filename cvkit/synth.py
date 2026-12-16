@@ -87,7 +87,7 @@ def id_card_photo(seed: int = 0, size=(600, 900)):
 
 
 def bubble_sheet(seed: int = 0, questions: int = 10, choices: int = 4,
-                 answer_key=None, photograph: bool = True):
+                 answer_key=None, photograph: bool = True, blank: bool = False):
     """A filled answer sheet. Returns ``(scene, true_marks, answer_key, corners)``."""
     rng = np.random.default_rng(seed)
     pad, step, r = 70, 56, 17
@@ -107,7 +107,7 @@ def bubble_sheet(seed: int = 0, questions: int = 10, choices: int = 4,
         for c in range(choices):
             x = 110 + c * 70
             cv2.circle(sheet, (x, y), r, (70, 70, 70), 2)
-            if c == marks[q]:
+            if c == marks[q] and not blank:
                 cv2.circle(sheet, (x, y), r - 3, (35, 35, 35), -1)
     if not photograph:
         corners = np.array([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], np.float32)

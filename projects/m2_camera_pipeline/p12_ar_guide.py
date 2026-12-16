@@ -48,16 +48,34 @@ def overlay(frame, corners, mid, rvec, tvec, K, marker_mm):
     pipeline="calibration -> ArUco detect -> solvePnP pose -> anchored overlay",
     stretch="Multiple markers each triggering different content",
     harsh_aware=True,
-    params=[Param("video", "string", "Clip of printed markers (omit for synthetic)"),
+    params=[Param("video", "string", "Clip of printed ArUco 4x4 markers (omit for synthetic)"),
+            Param("calibration", "string", "Path to calibration.npz from scripts/calibrate_camera.py (else assumed intrinsics)"),
             Param("n_markers", "integer", "Synthetic markers in scene", default=2),
             Param("marker_mm", "number", "Printed marker side in mm", default=60.0),
             Param("condition", "string", "clean|harsh_sun|night|shadow", default="clean"),
             Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(video=None, n_markers=2, marker_mm=60.0, condition="clean", enhance=False, seed=0) -> Result:
-    frames, ids_truth, _ = synth.aruco_scene(n_markers, seed, marker_mm=marker_mm)
-    K = geometry.default_intrinsics(frames[0].shape)
+def run(video=None, calibration=None, n_markers=2, marker_mm=60.0, condition="clean", enhance=False, seed=0) -> Result:
+    if video:
+        cap, frames = cv2.VideoCapture(video), []
+        while len(frames) < 120:
+            ok, f = cap.read()
+            if not ok:
+                break
+            frames.append(f)
+        cap.release()
+        if not frames:
+            raise FileNotFoundError(video)
+        ids_truth = []
+    else:
+        frames, ids_truth, _ = synth.aruco_scene(n_markers, seed, marker_mm=marker_mm)
+    dist = None
+    if calibration:
+        cal = np.load(calibration, allow_pickle=False)
+        K, dist = cal["K"], cal["dist"]
+    else:
+        K = geometry.default_intrinsics(frames[0].shape)
     half = marker_mm / 2.0
     obj = np.float32([[-half, half, 0], [half, half, 0], [half, -half, 0], [-half, -half, 0]])
     out, found, expected, dists = [], 0, 0, []
@@ -69,14 +87,17 @@ def run(video=None, n_markers=2, marker_mm=60.0, condition="clean", enhance=Fals
         expected += len(ids_truth)
         for c, mid in zip(corners, ids):
             found += 1
-            rvec, tvec, ok = geometry.pose_from_planar_points(obj, c.reshape(4, 2), K)
+            rvec, tvec, ok = geometry.pose_from_planar_points(obj, c.reshape(4, 2), K, dist)
             if ok:
                 dists.append(float(np.linalg.norm(tvec)))
                 overlay(vis, c.reshape(4, 2), mid, rvec, tvec, K, marker_mm)
         out.append(vis)
-    metrics = {"markers_in_scene": len(ids_truth), "detection_rate_pct": round(100 * found / max(expected, 1), 1),
+    metrics = {"markers_in_scene": len(ids_truth), "markers_detected_total": found,
+               "calibrated": bool(calibration),
+               "detection_rate_pct": round(100 * found / max(expected, 1), 1) if ids_truth else None,
                "distinct_content_triggered": len(set(ids_truth) & set(CONTENT)),
                "mean_distance_mm": round(float(np.mean(dists)), 1) if dists else None,
                "condition": condition, "enhanced": enhance}
     return Result(metrics=metrics, images={"result": out[len(out) // 2]}, frames=out,
-                  summary=f"Detected {metrics['detection_rate_pct']}% of markers; pose recovered with solvePnP.")
+                  summary=(f"Detected {metrics['detection_rate_pct']}% of markers; pose recovered with solvePnP." if ids_truth
+                           else f"{found} marker detections across {len(frames)} frames; pose via solvePnP."))

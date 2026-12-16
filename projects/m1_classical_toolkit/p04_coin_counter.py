@@ -52,12 +52,13 @@ def classify(circles, mm_per_px, img, use_colour=False):
     stretch="Colour check for similar-size denominations",
     harsh_aware=True,
     params=[Param("image", "image", "Overhead coin photo (omit for synthetic)"),
+            Param("mm_per_px", "number", "Scale in mm per pixel; measure your reference object's pixel width and divide (skips reference detection, needed for real photos)"),
             Param("use_colour", "boolean", "Colour tie-break for near-equal sizes", default=False),
             Param("condition", "string", "clean|harsh_sun|night|shadow", default="clean"),
             Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(image=None, use_colour=False, condition="clean", enhance=False, seed=0) -> Result:
+def run(image=None, mm_per_px=None, use_colour=False, condition="clean", enhance=False, seed=0) -> Result:
     truth = None
     if image is not None and not isinstance(image, str):
         img = image
@@ -68,11 +69,13 @@ def run(image=None, use_colour=False, condition="clean", enhance=False, seed=0) 
     img = harsh.degrade(img, condition, seed)
     work = harsh.enhance(img) if enhance else img
 
-    ref_px = find_reference(work)
-    if ref_px is None:
-        return Result(metrics={"reference_found": False}, images={"result": work},
-                      summary="Reference card not found; cannot calibrate size.")
-    mm_per_px = geometry.scale_from_reference(ref_px, 85.6)
+    if mm_per_px is None:
+        ref_px = find_reference(work)
+        if ref_px is None:
+            return Result(metrics={"reference_found": False}, images={"result": work},
+                          summary="Reference card not found; pass mm_per_px for real photos.")
+        mm_per_px = geometry.scale_from_reference(ref_px, 85.6)
+    mm_per_px = float(mm_per_px)
     circles = classical.hough_circles(work, min_r=int(8 / mm_per_px), max_r=int(16 / mm_per_px))
     coins = classify(circles, mm_per_px, work, use_colour)
 
