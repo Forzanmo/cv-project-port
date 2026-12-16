@@ -101,7 +101,18 @@ app.py            Gradio demo, one tab per project
 
 ## What I learned
 
-<!-- TODO: two sentences in your own words, as the portfolio guide asks. -->
+<!-- Drafted from the build and the measured results; edit into your own voice. -->
+The most useful thing this project taught me is how easily a good-looking number can be meaningless. On my synthetic
+deepfake set a simple classifier scored 100%; on the real faces the same code scored about 58%, barely above a coin flip,
+so the synthetic number had only proved that my generator was easy. The Arabic OCR result taught the same lesson from the
+other side: 86% accuracy per character sounds strong, but reading whole words came out at 22%, because every letter
+must be segmented and classified correctly and the errors multiply. I also went in assuming one shared enhancement stage
+(white balance plus CLAHE) would make every project more robust, and the benchmark said otherwise: it rescued the
+bubble-sheet grader at night but wrecked the parking counter, because it amplified sensor noise that project depended on.
+Writing that down honestly, rather than keeping only the cases where it worked, felt more like engineering than the
+tidier story would have. Finally, building the tool layer for an AI assistant (the MCP server) showed me that a clean
+shared registry, where each project declares its inputs once, is what lets one codebase feed a demo app, an agent
+interface and the tests without drifting apart.
 
 ## Built with
 

@@ -21,7 +21,7 @@ DATA = Path(os.environ.get("CVKIT_DATA", Path(__file__).resolve().parent.parent 
 IMG_EXT = ("jpg", "jpeg", "png", "bmp")
 
 
-def image_folder(name: str, max_per_class: int = 120, size=(96, 96)):
+def image_folder(name: str, max_per_class: int = 120, size=(96, 96), return_paths: bool = False):
     """``data/<name>/<class>/*.jpg`` -> (images, labels, class_names) or None."""
     root = DATA / name
     if not root.is_dir():
@@ -35,15 +35,36 @@ def image_folder(name: str, max_per_class: int = 120, size=(96, 96)):
             classes = sorted(d.name for d in root.iterdir() if d.is_dir())
     if len(classes) < 2:
         return None
-    images, labels = [], []
+    images, labels, kept = [], [], []
     for ci, cname in enumerate(classes):
         paths = sorted(p for e in IMG_EXT for p in glob.glob(str(root / cname / f"*.{e}")))
         for p in paths[:max_per_class]:
             im = cv2.imread(p)
             if im is not None:
-                images.append(cv2.resize(im, size))
+                images.append(cv2.resize(im, size, interpolation=cv2.INTER_AREA))
                 labels.append(ci)
-    return (images, labels, classes) if len(set(labels)) > 1 else None
+                kept.append(p)
+    if len(set(labels)) < 2:
+        return None
+    names = [c.split("_", 1)[-1] if c[:1].isdigit() else c for c in classes]
+    return (images, labels, names, kept) if return_paths else (images, labels, names)
+
+
+def plant32(per_class: int = 40, seed: int = 0):
+    """Downsampled PlantVillage (32x32, 38 classes) from ``data/plant32.npz``. None if absent.
+
+    Class names are not stored in the file, so classes are reported as indices.
+    Assumes RGB channel order (the usual for numpy exports) and converts to BGR.
+    """
+    path = DATA / "plant32.npz"
+    if not path.exists():
+        return None
+    z = np.load(path, allow_pickle=False)           # never unpickle an untrusted file
+    x, y = z["train_images"], z["train_labels"].astype(int)
+    rng = np.random.default_rng(seed)
+    keep = np.concatenate([rng.permutation(np.where(y == c)[0])[:per_class] for c in np.unique(y)])
+    images = [cv2.cvtColor(np.clip(i, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR) for i in x[keep]]
+    return images, [int(v) for v in y[keep]], [f"class_{int(c)}" for c in np.unique(y)]
 
 
 def medmnist_set(flag: str = "pneumoniamnist", max_n: int = 600):

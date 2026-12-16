@@ -145,8 +145,7 @@ def load_all() -> dict[int, Project]:
 
 
 def get(project_id: int) -> Project:
-    if not _REGISTRY:
-        load_all()
+    load_all()          # idempotent; a partly-populated registry must not hide the rest
     return _REGISTRY[project_id]
 
 

@@ -12,3 +12,14 @@ Projects 1-6. Each module's docstring states the pipeline from the course brief 
 | 6 | Court lines | court corners within ~5.5 px; player position projected to metres |
 
 Known limit: project 1's adaptive threshold hollows out very thick solid bars (visible on the synthetic title bar).
+
+## What I learned
+<!-- Drafted from the build and the measured results; edit into your own voice. -->
+The classical pipelines were the easy part to get running and the hardest to make trustworthy. The Hough-line fallback
+for finding a page's corners looked fine until I measured it against known ground truth and found it was off by about
+50 pixels on two of six test pages, while the contour method was within two pixels every time. Parameters that worked on
+one image quietly failed on the next, which is why I stopped judging by eye and started scoring corner error, coin value
+error and bubble-reading accuracy. The bubble grader taught me to treat "I could not read this sheet" as a result worth
+reporting rather than a bug to hide: one of twelve sheets was not located and is flagged for review instead of being
+graded wrongly. I also learned how little separates two coins by size alone: a 25 and a 50 piastre coin are about two
+millimetres apart, so the colour check from the stretch goal is not a nicety, it is what makes the count right.
