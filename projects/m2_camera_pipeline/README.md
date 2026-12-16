@@ -1,6 +1,8 @@
 # Milestone 2: Camera & Image Pipeline Suite
 
-![Milestone demo](../../assets/p11_isp_demo.gif)
+![Synthetic milestone demo](../../assets/p11_isp_demo.gif)
+
+*Illustration from a synthetic smoke-test scene, not the accompanying real-data result.*
 
 [All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
 

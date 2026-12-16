@@ -1,6 +1,8 @@
 # Milestone 3: Deep Vision — CNN + Transfer Learning
 
-![Milestone demo](../../assets/p13_leaf_disease.gif)
+![Synthetic milestone demo](../../assets/p13_leaf_disease.gif)
+
+*Illustration from a synthetic smoke-test scene, not the accompanying real-data result.*
 
 [All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
 

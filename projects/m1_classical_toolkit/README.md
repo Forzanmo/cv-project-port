@@ -1,6 +1,8 @@
 # Milestone 1: Classical Vision Toolkit
 
-![Milestone demo](../../assets/p03_panorama_stitcher.gif)
+![Synthetic milestone demo](../../assets/p03_panorama_stitcher.gif)
+
+*Illustration from a synthetic smoke-test scene, not the accompanying real-data result.*
 
 [All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
 

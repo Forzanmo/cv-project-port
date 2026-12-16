@@ -49,7 +49,7 @@ def classify(image):
 
 def build():
     manifest_path = ARTIFACTS / "flower_manifest.json"
-    info = ("Model artifact not yet available." if not manifest_path.is_file() else
+    info = ({"status": "Model artifact not yet available."} if not manifest_path.is_file() else
             json.loads(manifest_path.read_text()))
     with gr.Blocks(title="Egypt Vision Lab", delete_cache=(600, 3600),
                    analytics_enabled=False) as app:

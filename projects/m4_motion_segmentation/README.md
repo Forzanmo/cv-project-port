@@ -1,6 +1,8 @@
 # Milestone 4: Motion & Segmentation Toolkit
 
-![Milestone demo](../../assets/p17_crowd_density.gif)
+![Synthetic milestone demo](../../assets/p17_crowd_density.gif)
+
+*Illustration from a synthetic smoke-test scene, not the accompanying real-data result.*
 
 [All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
 
