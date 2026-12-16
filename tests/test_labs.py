@@ -73,3 +73,43 @@ def test_background_subtraction_loses_the_parked_object():
     for name, row in m["by_method"].items():
         assert row["stopped_object_recall_final_frame"] is not None
     assert m["best_iou"] > 0.3
+
+
+def test_skipped_heavy_labs_keep_their_last_reported_section(tmp_path):
+    """CI has no torch, so it skips labs 10 and 11. A plain regeneration deleted
+    their results from the report on every push -- the Milestone 3 evidence
+    vanished the first time CI ran. They must be carried forward instead, and
+    carrying them must be idempotent rather than stacking a marker per run."""
+    from labs.run_all import CARRIED, previous_sections
+
+    report = tmp_path / "LABS.md"
+    report.write_text(
+        "# Lab results\n\n"
+        "## Deep Vision: CNN + Transfer Learning (Labs 10-11)\n\n"
+        "### Lab 10 -- CNN from scratch\n\n"
+        "**Result.** CNN 69.5% vs MLP 39.8%.\n\n"
+        "## Motion & Segmentation Toolkit (Labs 12-13)\n\n"
+        "### Lab 13 -- Segmentation\n\n"
+        "**Result.** kmeans 0.979.\n",
+        encoding="utf-8")
+
+    found = previous_sections(str(report))
+    assert set(found) == {10, 13}
+    assert "69.5%" in found[10]
+    # The next milestone's heading must not be swept into the section.
+    assert "Motion & Segmentation" not in found[10]
+
+    # A section already carried once comes back unchanged, not with a second marker.
+    carried_once = tmp_path / "again.md"
+    carried_once.write_text("# Lab results\n\n### Lab 10 -- CNN from scratch\n\n"
+                            "**Result.** CNN 69.5% vs MLP 39.8%.\n\n" + CARRIED + "\n",
+                            encoding="utf-8")
+    again = previous_sections(str(carried_once))
+    assert CARRIED not in again[10]
+    assert "69.5%" in again[10]
+
+
+def test_previous_sections_tolerates_a_missing_report():
+    """First ever run: there is nothing to carry, and that is not an error."""
+    from labs.run_all import previous_sections
+    assert previous_sections("reports/does-not-exist.md") == {}

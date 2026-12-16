@@ -7,12 +7,22 @@
 Figures go to ``assets/labs/`` and are linked from the report. The report is
 regenerated, never hand-edited: a number in it always came from the run that
 produced the file next to it.
+
+Skipped labs keep their last reported section
+--------------------------------------------
+CI runs without torch, so it skips labs 10 and 11 -- and a plain regeneration
+would delete their results from the report on every push, which is what happened
+the first time this ran in CI. A skipped lab's existing section is therefore
+carried forward from the current report and marked as being from an earlier run,
+rather than dropped. Carried-forward sections are the one place in this file whose
+numbers did not come from the run that wrote it, so they say so in the text.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -23,6 +33,29 @@ from cvkit import viz
 from labs import MILESTONES, discover
 
 ASSETS = "assets/labs"
+
+
+CARRIED = "_Carried forward from an earlier run: this lab was skipped this time._"
+
+
+def previous_sections(path: str) -> dict:
+    """``{lab number: section text}`` from an existing report, for carry-forward."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    out = {}
+    # Split on the lab headings; each section runs to the next heading of any level.
+    parts = re.split(r"^(### Lab (\d+) -- .*)$", text, flags=re.M)
+    for i in range(1, len(parts) - 2, 3):
+        heading, number, body = parts[i], int(parts[i + 1]), parts[i + 2]
+        body = re.split(r"^## ", body, maxsplit=1, flags=re.M)[0]
+        # Drop a marker this function added on an earlier pass, so carrying a
+        # section forward repeatedly is idempotent instead of stacking markers and
+        # blank lines every time CI runs.
+        body = body.replace(CARRIED, "").strip("\n")
+        out[number] = heading.rstrip() + "\n\n" + body
+    return out
 
 
 def main() -> int:
@@ -37,6 +70,7 @@ def main() -> int:
     labs = [l for l in discover() if args.only in l.slug]
     skipped = [l for l in labs if l.heavy and not args.heavy]
     to_run = [l for l in labs if l not in skipped]
+    carried = previous_sections(args.out)
 
     results, failures = {}, {}
     for lab in to_run:
@@ -59,18 +93,27 @@ def main() -> int:
         "this file. The four groups are the portfolio guide's four milestones.", "",
     ]
     if skipped:
-        lines += ["> Labs " + ", ".join(str(l.number) for l in skipped) +
-                  " were skipped: they need torch and a dataset download. "
-                  "Run `python -m labs.run_all --heavy` to include them.", ""]
+        have = [l for l in skipped if l.number in carried]
+        note = ("> Labs " + ", ".join(str(l.number) for l in skipped) +
+                " were skipped: they need torch and a dataset download. "
+                "Run `python -m labs.run_all --heavy` to include them.")
+        if have:
+            note += (" Their sections below (" + ", ".join(str(l.number) for l in have) +
+                     ") are carried forward from the last run that did include them, and are"
+                     " marked as such.")
+        lines += [note, ""]
     if failures:
         lines += ["> **Failed this run:** " +
                   "; ".join(f"lab {l.number} ({msg})" for l, msg in failures.values()), ""]
 
     for milestone, title in MILESTONES.items():
         in_group = [v for v in results.values() if v[0].milestone == milestone]
-        if not in_group:
+        carried_here = [l for l in skipped if l.milestone == milestone and l.number in carried]
+        if not in_group and not carried_here:
             continue
         lines += [f"## {title}", ""]
+        for lab in sorted(carried_here, key=lambda l: l.number):
+            lines += [carried[lab.number], "", CARRIED, ""]
         for lab, res, secs in sorted(in_group, key=lambda v: v[0].number):
             lines += [
                 f"### Lab {lab.number} -- {lab.title}", "",

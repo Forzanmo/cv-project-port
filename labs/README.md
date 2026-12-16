@@ -16,9 +16,15 @@ python -m labs.run_all --heavy         # adds labs 10 and 11 (torch + ~520 MB of
 python -m labs.run_all --only harris   # one lab, matched by slug
 ```
 
-Results are written to [`reports/LABS.md`](../reports/LABS.md) and figures to `assets/labs/`. The report
-is generated, never hand-edited, so every number in it came from the run that wrote it. `pytest
-tests/test_labs.py` runs the light labs and asserts their headline claims.
+Results are written to [`reports/LABS.md`](../reports/LABS.md) and figures to `assets/labs/`. The report is
+generated, never hand-edited, so every number in it came from the run that wrote it — with one documented
+exception. CI has no torch, so it skips labs 10 and 11, and a plain regeneration deleted their results from the
+report on every push. A skipped lab's section is therefore carried forward from the last run that did include it
+and marked `_Carried forward from an earlier run_`. Those are the only numbers in the file that did not come from
+the run that wrote it, and they say so where they appear.
+
+`pytest tests/test_labs.py` runs the light labs, asserts their headline claims, and checks the carry-forward is
+idempotent.
 
 Each lab module exposes `LAB` (its metadata) and `run()` returning a `cvkit.registry.Result` — the same
 metrics/images contract the projects use, so the same plotting and reporting code works on both.
