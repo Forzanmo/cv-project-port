@@ -27,7 +27,7 @@ pipeline and which stretch goal from the brief it implements.
 ```bash
 git clone https://github.com/Forzanmo/cv-project-port
 cd cv-project-port
-pip install -r requirements.txt
+pip install -r requirements.txt   # Python 3.13, the version the pins were tested on
 
 python app.py                     # one Gradio app, 18 tabs
 pytest                            # 34 tests, ~1 minute
