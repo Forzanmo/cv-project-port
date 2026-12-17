@@ -13,7 +13,7 @@ the grade.
 | 4 | Write or approve the five "What I learned" sections | The guide asks for a personal reflection; it cannot be written for you | Replace the "Pending owner review" blocks in `README.md` and the four milestone READMEs | G-05 |
 | 5 | Ask the TA whether one monorepo with four milestone folders is accepted | Instructor decision. The README says the owner approved the monorepo; confirm that sentence is yours | Message the TA; record the answer in `docs/COMPLIANCE.md` | G-12 |
 | 6 | Confirm which topics labs 5, 7, 8 and 9 cover | Two of them are not named in the guide | Check the syllabus and update [`LAB_MAPPING.md`](LAB_MAPPING.md) | G-18 |
-| 7 | Let the deepfake result (project 15) be rerun | The Yonsei dataset is only on Kaggle, which needs your account | Add `KAGGLE_USERNAME` and `KAGGLE_KEY` as repository Actions secrets (Settings > Secrets and variables > Actions), then run the "Real-data results" workflow from the Actions tab. Never commit `kaggle.json` | P15 data row |
+| 7 | Let the deepfake result (project 15) be rerun **on a runner** | Already rerun locally with provenance (56.1% classical, 54.9% frozen backbone, difficulty tiers verified); only CI repeatability is left, and the Yonsei dataset is only on Kaggle, which needs your account | Add `KAGGLE_USERNAME` and `KAGGLE_KEY` as repository Actions secrets (Settings > Secrets and variables > Actions), then run the "Real-data results" workflow from the Actions tab. Never commit `kaggle.json` | P15 data row |
 | 8 | Publish the online demo | Needs your Hugging Face token and your decision to publish | Create the private Static Space, add the `HF_TOKEN` Actions secret, run "Deploy free private Static Space" (see `space-static/DEPLOYMENT.md`) | G-16 |
 | 9 | Merge pull request #3 and tag the release | Changes `main` and publishes a release | Mark PR #3 ready, merge after CI passes on it, close PRs #1 and #2 (their content is in this branch), then `git tag v1.0.0-submission && git push origin v1.0.0-submission` | Release gate |
 | 10 | Give the instructor access | The repository is private | Add the instructor/TA as collaborators, or change visibility yourself | Delivery |
@@ -22,7 +22,9 @@ the grade.
 
 Done since the first version of this list, so no longer owner actions: the real-data results for projects 13, 14, 17
 and 18 and labs 10 and 11 were rerun on 17 December 2026 on a GitHub Actions runner from public sources
-(`.github/workflows/real-data.yml`), with commit, backbone and dataset hashes recorded.
+(`.github/workflows/real-data.yml`), with commit, backbone and dataset hashes recorded. Projects 7 and 15 were
+rerun later the same day on the owner's machine, which has the hand-imported car parks and the Kaggle-only Yonsei
+set, with the same provenance plus the compute device. Project 16 is now the only project with no real data.
 
 Rules that hold while doing these: never commit tokens (the `HF_TOKEN` and Kaggle key go only in GitHub Actions
 secrets), never commit photos of real ID cards or faces of people who did not agree, and strip GPS from photo
