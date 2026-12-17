@@ -128,20 +128,20 @@ Five Tier-3 projects run on real datasets with a **frozen ImageNet MobileNetV3**
 Nothing anywhere in this repo is fine-tuned; the briefs ask for a frozen backbone plus a new head, and every metric
 names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md),
 rerun on 17 December 2026 on a GitHub Actions runner from public sources, with the commit, backbone and dataset hashes
-recorded. Projects 13, 14 and 17 reproduced their earlier numbers exactly.
+recorded. Projects 13, 14 and 17 reproduced their earlier numbers exactly. Projects 7 and 15 joined later, in a local run with the same provenance recorded (commit, dataset hashes, torch build and compute device): project 15's data is on Kaggle only, so no GitHub runner can fetch it, and project 7's annotated car parks were imported on the same machine. Their numbers are therefore reproduced and provenanced, but not independently repeatable in CI.
 
 | # | Project | Dataset | Classical baseline | Frozen MobileNetV3 |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32x32, 38 classes | 41.1% | **85.3%** |
 | 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 25.0% per word |
-| 15 | Deepfake detector | Yonsei real-and-fake faces | 54.4% | 53.6% (earlier run, not reproduced: [why](reports/REAL_DATA_RESULTS_EARLIER.md)) |
+| 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 54.9% (rerun locally, not on the runner: [why](reports/REAL_DATA_RESULTS.md)) |
 | 17 | Crowd density | ShanghaiTech Part B | MAE 68.5 | **MAE 30.8** |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
 
 **The two rows that did not improve are the most useful ones.** A pretrained ImageNet backbone made the deepfake
 detector slightly *worse* than its own classical baseline, and both are barely above chance. ImageNet features describe
 what an image is *of*, and are trained to be invariant to exactly the compression and blending artefacts a face swap
-leaves behind. A Haar face-crop stage reports an 86.1% detection rate on already-cropped real/fake faces; it is not an in-the-wild detection benchmark. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
+leaves behind. A Haar face-crop stage reports an 86.1% detection rate on already-cropped real/fake faces; it is not an in-the-wild detection benchmark. Fake recall by the dataset's own difficulty tiers is easy 0.50, mid 0.47, hard 0.65 -- the tiers do not order the way the names suggest, which is itself a sign the features are not reading the artefacts. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
 
 On RetinaMNIST the rerun uses 1,020 images (306 held out). The frozen backbone scores 70.9%, a little **below** its
 own classical baseline (72.2%) and only just above always predicting "normal" on the same test set (209 of 306 are

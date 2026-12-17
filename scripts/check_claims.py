@@ -29,6 +29,13 @@ if __name__ == "__main__":
     claims, problems = check()
     for p in problems:
         print("MISMATCH", p)
-    stale = [c["id"] for c in claims if c["status"] != "verified"]
-    print(f"{len(claims)} claims checked, {len(problems)} mismatches; not fully current: {', '.join(stale) or 'none'}")
+    # "verified_local" is reproduced and provenanced but on a machine rather than a
+    # runner, because the data is account-gated or imported by hand. That is a
+    # different thing from a number nobody has reproduced, so it is reported apart
+    # from the stale ones rather than lumped in with them.
+    local = [c["id"] for c in claims if c["status"] == "verified_local"]
+    stale = [c["id"] for c in claims if c["status"] not in ("verified", "verified_local")]
+    print(f"{len(claims)} claims checked, {len(problems)} mismatches; "
+          f"not fully current: {', '.join(stale) or 'none'}; "
+          f"reproduced locally, not repeatable in CI: {', '.join(local) or 'none'}")
     sys.exit(1 if problems else 0)

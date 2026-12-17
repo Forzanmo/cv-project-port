@@ -13,11 +13,12 @@ and the project catalog; the full list with IDs is [`SUBMISSION_TRACEABILITY.csv
 - [x] No keys or personal data (`python scripts/scan_secrets.py`: 0 findings; asset PNG/GIFs carry no EXIF)
 - [x] All 18 projects run end to end from a fresh clone (`python -m reports.benchmark 2`)
 - [x] Eight classical labs run (`python -m labs.run_all`)
-- [x] Test suite passes (69 tests, `pytest`)
+- [x] Test suite passes (96 tests, `pytest`). All 96 pass locally; on CI 95 pass and one skips by design -- `test_real_dataset_labels_are_self_consistent` needs the imported car-park dataset, which is not committed
 - [x] README numbers match their source reports (`python scripts/check_claims.py`: 18 claims, 0 mismatches)
 - [x] No broken relative links (`python scripts/check_links.py`)
 - [x] Demo app starts and serves HTTP 200 (`python app.py`)
 - [x] Lab 13 IoU table kept in the Milestone 4 README
+- [x] Lab 12b's nondeterminism is measured, not hidden: three of its four subtractors are bit-reproducible, KNN is not, and the report carries the spread over five runs with the headline set to their mean (`reports/LABS.md`, lab 12 repeatability block)
 - [x] Real-data results for projects 13, 14, 17, 18 and labs 10-11 rerun with torch from public sources, with provenance (`reports/REAL_DATA_RESULTS.md`, `reports/LABS.md`)
 - [x] Dataset register with licences and capture checklists ([`DATASET_REGISTER.md`](DATASET_REGISTER.md), [`CAPTURE_CHECKLISTS.md`](CAPTURE_CHECKLISTS.md))
 
