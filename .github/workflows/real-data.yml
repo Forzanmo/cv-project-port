@@ -63,9 +63,16 @@ jobs:
           if curl -fsSL --retry 3 -o /tmp/dl/shanghaitech.zip \
                "https://www.dropbox.com/scl/fi/dkj5kulc9zj0rzesslck8/ShanghaiTech_Crowd_Counting_Dataset.zip?rlkey=ymbcj50ac04uvqn8p49j9af5f&dl=1"; then
             mkdir -p /tmp/dl/st && unzip -q -o /tmp/dl/shanghaitech.zip -d /tmp/dl/st
-            partb=$(find /tmp/dl/st -type d -name part_B | head -1)
+            # the authors' archive names it part_B_final; other copies use part_B
+            partb=$(find /tmp/dl/st -type d \( -name part_B -o -name part_B_final \) | head -1)
             if [ -n "$partb" ]; then
               mkdir -p data/shanghaitech/ShanghaiTech && mv "$partb" data/shanghaitech/ShanghaiTech/part_B
+              # the authors' archive spells it ground_truth; the loader reads ground-truth
+              for s in train_data test_data; do
+                d=data/shanghaitech/ShanghaiTech/part_B/$s
+                [ -d "$d/ground_truth" ] && mv "$d/ground_truth" "$d/ground-truth"
+              done
+              ls data/shanghaitech/ShanghaiTech/part_B/train_data/ground-truth | head -3
               log "shanghaitech ok $(sha256sum /tmp/dl/shanghaitech.zip | cut -c1-64)"
             else log "shanghaitech FAILED (no part_B in archive)"; find /tmp/dl/st -maxdepth 3 -type d | head -20; fi
           else log "shanghaitech FAILED"; fi
@@ -83,8 +90,23 @@ jobs:
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
       - name: Real-data results (frozen MobileNetV3)
         run: python scripts/real_data_results.py
-      - name: PyTorch labs 10 and 11
-        run: python -m labs.run_all --heavy
+      - name: Commit real-data results
+        run: |
+          cp /tmp/ml-environment.lock.txt reports/ml-environment.lock.txt
+          cp /tmp/datasets.log reports/real_data_downloads.log
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/REAL_DATA_RESULTS.md reports/real_data_results.json \
+                     reports/ml-environment.lock.txt reports/real_data_downloads.log
+          git diff --cached --quiet || git commit -m "Real-data rerun with frozen backbone [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: PyTorch labs 10 and 11 (when the request file says with-labs)
+        id: labs
+        run: |
+          if grep -q "with-labs" .github/real-data-request.txt 2>/dev/null; then
+            python -m labs.run_all --heavy && echo "ran=yes" >> "$GITHUB_OUTPUT"
+          else echo "skipped (request file does not say with-labs)"; fi
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -96,14 +118,10 @@ jobs:
             reports/REAL_DATA_RESULTS.md
             reports/real_data_results.json
             reports/LABS.md
-      - name: Commit regenerated results
+      - name: Commit lab results
+        if: steps.labs.outputs.ran == 'yes'
         run: |
-          cp /tmp/ml-environment.lock.txt reports/ml-environment.lock.txt
-          cp /tmp/datasets.log reports/real_data_downloads.log
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f reports/REAL_DATA_RESULTS.md reports/real_data_results.json reports/LABS.md \
-                     reports/ml-environment.lock.txt reports/real_data_downloads.log assets/labs
-          git diff --cached --quiet || git commit -m "Real-data rerun with frozen backbone and PyTorch labs [skip ci]"
+          git add -f reports/LABS.md assets/labs/lab10_*.png assets/labs/lab11_*.png
+          git diff --cached --quiet || git commit -m "PyTorch labs 10 and 11 rerun [skip ci]"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
