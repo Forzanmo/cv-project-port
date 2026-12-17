@@ -133,3 +133,39 @@ def test_split3_leaves_the_test_block_untouched(n, seed):
     assert set(tr1) | set(va1) == set(tr), "validation was not carved out of train"
     assert not (set(va1) & set(te1)) and not (set(tr1) & set(te1))
     assert len(va1) > 0
+
+
+# --------------------------------------------------------------------------- #
+# lab 12b reproducibility
+# --------------------------------------------------------------------------- #
+
+def test_lab12b_reports_its_own_repeatability():
+    """The lab must measure its nondeterminism rather than quote one lucky run."""
+    from labs.m4_motion_segmentation import lab12b_background_subtraction as lab
+
+    m = lab.run(n_frames=24, repeats=3).metrics
+    rep = m["repeatability"]
+    assert set(rep) == set(lab.METHODS)
+    for method, r in rep.items():
+        assert r["runs"] == 3
+        assert len(r["per_run_mean_iou"]) == 3
+        assert r["mean_iou_spread"] >= 0
+        assert r["bit_reproducible"] == (r["mean_iou_spread"] == 0.0)
+        # whatever the spread, it must stay inside the tolerance the lab publishes
+        assert r["mean_iou_spread"] <= lab.IOU_TOLERANCE, (
+            f"{method} varies by more than the tolerance the report claims")
+    assert m["worst_spread_observed"] <= lab.IOU_TOLERANCE
+    assert "never the best" in m["reproducibility_note"]
+
+
+def test_lab12b_headline_is_the_mean_not_the_best_run():
+    """Guards against quietly reporting max() over repeats."""
+    from labs.m4_motion_segmentation import lab12b_background_subtraction as lab
+
+    m = lab.run(n_frames=24, repeats=4).metrics
+    for method, r in m["repeatability"].items():
+        headline = m["by_method"][method]["mean_iou"]
+        runs = r["per_run_mean_iou"]
+        assert headline == pytest.approx(float(np.mean(runs)), abs=1e-4)
+        if r["distinct_values"] > 1:
+            assert headline <= max(runs) + 1e-9
