@@ -6,6 +6,20 @@
 
 [All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
 
+## Result
+
+Camera calibration: RMS reprojection error 0.415 px, focal length recovered to within 0.29% (synthetic checkerboard, known camera) · Parking: 99.17% per-bay accuracy (synthetic)
+
+## How to run
+
+```bash
+git clone https://github.com/Forzanmo/cv-project-port
+cd cv-project-port
+pip install -r requirements.txt
+python -c "from cvkit import registry; [print(i, registry.get(i).run().summary) for i in (7, 8, 9, 10, 11, 12,)]"
+python app.py    # the same projects, one tab each
+```
+
 Projects 7–12. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md).
@@ -18,7 +32,7 @@ projects 3 and 11.
 | # | Project | Key result (synthetic scenes) |
 |---|---|---|
 | 7 | Parking occupancy | ~98–99% per-bay accuracy, from **two cues** (edge density + MOG2), each measured separately |
-| 8 | Produce sizer | ~1% diameter error against a reference card |
+| 8 | Produce sizer | ~2% diameter error against a validated ID-1 reference card; refuses to measure when the card cannot be validated (harsh sun, night, shadow, low contrast) |
 | 9 | ID rectifier | OCR character accuracy (Tesseract, synthetic cards): 100% → 99.5% clean, 34.9% → 22.0% shadow, 86.9% → 31.6% night with the correction stage on; see below |
 | 10 | HDR fusion | clipped pixels fall from ~6.7% to ~0.2% |
 | 11 | ISP demo | 5 stages, now behind a **slider** in the app; SSIM 0.93 vs reference, PSNR ~28.9 dB (see below); takes real RAW via `raw=` |
@@ -89,3 +103,6 @@ offset-named code, which swapped red and blue; a regression test now checks ever
 
 Camera geometry, lighting and image formation are related but not interchangeable. The calibration experiment recovered a known focal length to within about 0.3%, while the ISP demo exposes each transformation from simulated Bayer data to RGB. The lighting benchmark also shows that contrast enhancement can help OCR while hurting parking occupancy; an enhancement should be chosen from measured task-specific results.
 
+## Built with
+
+Python · OpenCV · NumPy · Tesseract. CSE381 Computer Vision, MSA University. MIT licence.

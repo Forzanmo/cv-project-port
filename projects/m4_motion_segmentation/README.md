@@ -6,6 +6,20 @@
 
 [All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
 
+## Result
+
+Crowd count: MAE 30.8 with frozen-backbone cell features vs 68.5 baseline (real ShanghaiTech Part B) · Segmentation under shadow: GrabCut IoU 0.982 (Lab 13)
+
+## How to run
+
+```bash
+git clone https://github.com/Forzanmo/cv-project-port
+cd cv-project-port
+pip install -r requirements.txt
+python -c "from cvkit import registry; [print(i, registry.get(i).run().summary) for i in (16, 17,)]"
+python app.py    # the same projects, one tab each
+```
+
 Projects 16–17. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md) and
@@ -79,3 +93,6 @@ ranking that changes when you re-run it is not a ranking.
 
 The motion and segmentation comparisons show that the preferred method depends on the objective: strong overall foreground IoU did not guarantee retention of a stationary object. GrabCut's synthetic shadow performance remained considerably stronger than the other tested segmentation methods. On ShanghaiTech Part B, learned cell features reduced crowd-count MAE from 68.51 to 30.76, while the rate-of-increase estimate still requires genuine temporal validation.
 
+## Built with
+
+Python · OpenCV · NumPy · scikit-learn. CSE381 Computer Vision, MSA University. MIT licence.

@@ -6,6 +6,20 @@
 
 [All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
 
+## Result
+
+Document scanner: page corners within 3.2 px on all 6 synthetic scenes (mean 1.9 px) · Bubble grader: 100% mark-reading accuracy on the sheets it locates (synthetic)
+
+## How to run
+
+```bash
+git clone https://github.com/Forzanmo/cv-project-port
+cd cv-project-port
+pip install -r requirements.txt
+python -c "from cvkit import registry; [print(i, registry.get(i).run().summary) for i in (1, 2, 3, 4, 5, 6,)]"
+python app.py    # the same projects, one tab each
+```
+
 Projects 1–6. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md).
@@ -62,3 +76,6 @@ arm still finds the court**, which is the failure the old version could not surv
 
 The classical pipelines demonstrate the value of geometry, interpretable features and candidate scoring. Scoring Hough-based page-corner candidates reduced the reported worst-case synthetic corner error from 57.2 to 3.2 pixels. The SIFT/ORB ablation illustrates how match filtering affects correspondence precision. Real photographs remain necessary to establish robustness outside generated scenes.
 
+## Built with
+
+Python · OpenCV · NumPy · scikit-image. CSE381 Computer Vision, MSA University. MIT licence.

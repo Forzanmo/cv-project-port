@@ -75,3 +75,6 @@ an occlusion map showing where the model is looking.
 
 The real-data results show that a frozen ImageNet backbone is not universally better: the plant classifier rose from 41.1% to 85.3%, while the deepfake result remained near chance. Character accuracy also does not establish word accuracy, and the OCR word experiment uses constructed words. For medical screening, the held-out always-normal baseline is 56/75 (74.7%), exceeding the model's 72.0% accuracy; sensitivity and precision provide important complementary information. A separate hosted Flowers-102 demo will report its own validation result rather than reusing the lab's earlier score.
 
+## Built with
+
+Python · OpenCV · NumPy · scikit-learn · PyTorch (frozen MobileNetV3) · Gradio. CSE381 Computer Vision, MSA University. MIT licence.

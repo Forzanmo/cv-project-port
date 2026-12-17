@@ -70,8 +70,11 @@ silent version of that fallback is how this repo once reported "learned" numbers
 ### Online demo
 
 Not live yet. Deploying `app.py` as a Hugging Face Gradio Space was tried on 16 December 2026 and failed: Hugging Face
-now requires a paid PRO plan to host Gradio Spaces on its free CPU tier (Static Spaces are still free). Until a hosted
-demo exists, run it locally with `python app.py`.
+now requires a paid PRO plan to host Gradio Spaces on its free CPU tier. Static Spaces are still free, so a
+browser-only demo is prepared in [`space-static/`](space-static) (ISP preview plus a 20-class flower classifier, a frozen
+MobileNetV2 with an exported head, run with ONNX Runtime Web; the uploaded image never leaves the browser). Its
+workflow, `Deploy free private Static Space`, needs an `HF_TOKEN` Actions secret and the owner's decision to publish;
+see [`space-static/DEPLOYMENT.md`](space-static/DEPLOYMENT.md). Until then, run the full demo locally with `python app.py`.
 
 Every project runs with no data downloaded, on synthetic scenes with exact ground truth. Real data, when present
 under `data/`, is used instead (see [`data/README.md`](data/README.md)).
