@@ -1,36 +1,57 @@
 {
  "provenance": {
-  "generated_utc": "2026-12-17 19:05 UTC",
-  "commit": "000f0e5fdc5ffe2ea5ad5f9c07d02b92ab4327a6",
+  "generated_utc": "2026-12-17 19:36 UTC",
+  "commit": "ed0a8d8e9d82dff2c3675eafbaf317f9eea02b55",
   "working_tree_clean": true,
-  "python": "3.13.18",
-  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.13.5",
+  "platform": "Windows-11-10.0.26300-SP0",
   "CVKIT_BACKBONE": "torch",
   "CVKIT_BACKBONE_STRICT": "1",
   "seed": 0,
   "compute": {
-   "torch": "2.13.0+cpu",
-   "device": "cpu",
-   "gpu": null,
+   "torch": "2.15.0+cu132",
+   "device": "cuda",
+   "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
    "tf32": false,
    "CVKIT_TF32": "(unset: off)",
-   "CVKIT_DEVICE": "(unset: auto)"
+   "CVKIT_DEVICE": "(unset: auto)",
+   "cuda": "13.2"
   },
   "datasets": {
    ".gitkeep": {
     "sha256": "9a9f5dbb9a05fcdb3e1b66a350eb44d6173c38fd85a041e43ce48bac11199b8b",
     "files": 1
    },
-   "README.md": {
-    "sha256": "ae54148ce0831a27a93d2b23362d47d4118bdc84df8230535265e389b59f0a9a",
-    "files": 1
-   },
    "ahcd": {
-    "sha256": "0a7f3bd1ec15a3926d4511ca6975cc73fb1900073435f86b4de51cdaa7f8a00f",
-    "files": 4
+    "sha256": "c36d8999f0bb70767ae674394b955505440f98c325dbaceca83ebe57daea7741",
+    "files": 16809
+   },
+   "cifar10": {
+    "sha256": "bec961f336a2fa15ac5a6fb63cc7a15c86485e2e4ec49b974717fb3fcabd7326",
+    "files": 9
+   },
+   "deepfake": {
+    "sha256": "b1d68b146e0224b40b48ccea5d887c2928716a1e9c45396727d5cca9868157d3",
+    "files": 2041
+   },
+   "flowers102": {
+    "sha256": "b16735bdfeb9efad7b108e0a2d6a8baab40ac11d4e9ef4363baa0ded8e44e5a6",
+    "files": 8192
+   },
+   "parking": {
+    "sha256": "10ea768fe6e86f4151fa54cd4b22722a835c0a7275da5c8e590818b1fed19e17",
+    "files": 31
    },
    "plant32.npz": {
     "sha256": "3695c5c1c9dbeaf4e54b0ad380edf0b59ac03400c4f9b4d52d40a92880f1c771",
+    "files": 1
+   },
+   "pneumoniamnist.npz": {
+    "sha256": "eecbdbcecd7303790ac79d14246db7bd8464b73f04649926f8c70cbabe944e74",
+    "files": 1
+   },
+   "README.md": {
+    "sha256": "70d11429fb9b786fc8aa778d791770c3ed2d04fda0cc05297e6d899e5799cd8c",
     "files": 1
    },
    "retinamnist.npz": {
@@ -38,18 +59,167 @@
     "files": 1
    },
    "shanghaitech": {
-    "sha256": "9ca4e2553ffc91c79ecd8080206d9489612be819e06e5d43a3f3c3f24a04ed53",
-    "files": 1432
+    "sha256": "dc01a048120c38af23d888d152c293b4cd9127d0710fade53eaa16d1d2a68939",
+    "files": 4792
    }
   },
-  "runner": "GitHub Actions run 50133138382",
+  "runner": "local",
   "not_found": [
-   "7 Smart Parking Occupancy Counter",
-   "15 Deepfake / Face-Swap Frame Detector",
    "16 Cairo Junction Vehicle Counter & Classifier"
+  ],
+  "carried_forward": [],
+  "current_this_run": [
+   "7 Smart Parking Occupancy Counter",
+   "13 Egyptian Crop Leaf-Disease Classifier",
+   "14 Arabic OCR Character/Word Classifier",
+   "15 Deepfake / Face-Swap Frame Detector",
+   "17 Hajj/Umrah Crowd Density Estimator",
+   "18 Medical Imaging Screening Classifier"
   ]
  },
  "results": [
+  {
+   "id": 7,
+   "title": "Smart Parking Occupancy Counter",
+   "summary": "Per-bay accuracy 99.17%. Stills: 891 annotated bays over 30 car parks, edge cue 80.5% (sens 0.76 / spec 0.92), count MAE 4.867.",
+   "metrics": {
+    "bays": 8,
+    "final_occupied": 4,
+    "mean_occupancy_pct": 42.9,
+    "cue": "both",
+    "cues_available": [
+     "edge density",
+     "MOG2 background subtraction"
+    ],
+    "calibrated": false,
+    "calibration_rms_px": null,
+    "condition": "clean",
+    "enhanced": false,
+    "per_bay_accuracy_pct": 99.17,
+    "true_final_occupied": 4,
+    "accuracy_pct_by_cue": {
+     "edge": 99.17,
+     "mog2": 94.58,
+     "both": 99.17
+    },
+    "stills_evaluation": {
+     "mode": "annotated stills",
+     "source": "aerial car park, 30 annotated frames",
+     "frames_scored": 30,
+     "bays_scored": 891,
+     "cue": "edge density (static)",
+     "temporal_cues_applicable": false,
+     "temporal_cues_note": "MOG2 and temporal smoothing need one persistent scene; these frames are 30 unrelated car parks, so neither is scored here",
+     "per_bay": {
+      "positive_class": 1,
+      "tp": 476,
+      "tn": 241,
+      "fp": 22,
+      "fn": 152,
+      "accuracy": 0.8047,
+      "sensitivity_recall": 0.758,
+      "specificity": 0.9163,
+      "precision_ppv": 0.9558,
+      "npv": 0.6132,
+      "f1": 0.8455,
+      "balanced_accuracy": 0.8372
+     },
+     "occupancy_count_mae": 4.867,
+     "occupancy_count_rmse": 6.613,
+     "mean_true_occupancy_rate": 0.757,
+     "global_threshold_comparison": {
+      "method": "one edge-density threshold for every scene",
+      "fitted_on": "15 frames (even index)",
+      "scored_on": "15 held-out frames (odd index)",
+      "threshold": 0.05594,
+      "held_out": {
+       "positive_class": 1,
+       "tp": 288,
+       "tn": 82,
+       "fp": 53,
+       "fn": 25,
+       "accuracy": 0.8259,
+       "sensitivity_recall": 0.9201,
+       "specificity": 0.6074,
+       "precision_ppv": 0.8446,
+       "npv": 0.7664,
+       "f1": 0.8807,
+       "balanced_accuracy": 0.7638,
+       "roc_auc": 0.8938
+      },
+      "per_frame_adaptive_on_same_frames": {
+       "positive_class": 1,
+       "tp": 238,
+       "tn": 123,
+       "fp": 12,
+       "fn": 75,
+       "accuracy": 0.8058,
+       "sensitivity_recall": 0.7604,
+       "specificity": 0.9111,
+       "precision_ppv": 0.952,
+       "npv": 0.6212,
+       "f1": 0.8455,
+       "balanced_accuracy": 0.8357
+      },
+      "accuracy_delta_global_minus_adaptive": 0.0201,
+      "balanced_accuracy_delta_global_minus_adaptive": -0.0719,
+      "reading": "a single fixed threshold is better on plain accuracy (+0.020) and worse on balanced accuracy (-0.072). The cue separates the classes well either way (held-out ROC-AUC 0.8938); what limits this project is where the cut point is put, not the feature."
+     },
+     "worst_frames": [
+      {
+       "image": "images/2.png",
+       "bays": 15,
+       "true_occupied": 14,
+       "pred_occupied": 5,
+       "accuracy": 0.4
+      },
+      {
+       "image": "images/14.png",
+       "bays": 6,
+       "true_occupied": 6,
+       "pred_occupied": 3,
+       "accuracy": 0.5
+      },
+      {
+       "image": "images/13.png",
+       "bays": 33,
+       "true_occupied": 31,
+       "pred_occupied": 15,
+       "accuracy": 0.5152
+      },
+      {
+       "image": "images/22.png",
+       "bays": 25,
+       "true_occupied": 24,
+       "pred_occupied": 12,
+       "accuracy": 0.52
+      },
+      {
+       "image": "images/28.png",
+       "bays": 21,
+       "true_occupied": 20,
+       "pred_occupied": 11,
+       "accuracy": 0.5714
+      }
+     ]
+    },
+    "clip_evaluation": {
+     "mode": "synthetic clip",
+     "cue": "both",
+     "frames": 30,
+     "bays": 8,
+     "per_bay_accuracy_pct": 99.17,
+     "accuracy_pct_by_cue": {
+      "edge": 99.17,
+      "mog2": 94.58,
+      "both": 99.17
+     },
+     "temporal_cues_applicable": true
+    },
+    "is_real_data": true,
+    "data_source": "aerial car park stills, 891 annotated bays over 30 scenes (real); clip arm synthetic"
+   }
+  },
   {
    "id": 13,
    "title": "Egyptian Crop Leaf-Disease Classifier",
@@ -1726,6 +1896,127 @@
     "segmentation_exact_pct": 92.5,
     "n_classes": 28,
     "backbone": "mobilenetv3_small_100 (frozen, ImageNet)"
+   }
+  },
+  {
+   "id": 15,
+   "title": "Deepfake / Face-Swap Frame Detector",
+   "summary": "classical features + kNN: 56.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 54.9% (delta -1.2%); data: real/fake faces (real). Pseudo-video vote accuracy 0.6094.",
+   "metrics": {
+    "data_source": "real/fake faces (real)",
+    "n_images": 1959,
+    "classes": [
+     "fake",
+     "real"
+    ],
+    "class_counts": [
+     959,
+     1000
+    ],
+    "baseline_method": "classical features + kNN",
+    "baseline_accuracy": 0.5612,
+    "learned_method": "mobilenetv3_small_100 (frozen, ImageNet) + linear head",
+    "learned_accuracy": 0.5493,
+    "accuracy_delta": -0.0119,
+    "macro_precision": 0.5496,
+    "macro_recall": 0.5494,
+    "macro_f1": 0.5489,
+    "per_class_recall": [
+     0.5186,
+     0.5802
+    ],
+    "confusion_matrix": [
+     [
+      153,
+      142
+     ],
+     [
+      123,
+      170
+     ]
+    ],
+    "n_train": 1097,
+    "n_test": 588,
+    "n_val": 274,
+    "split_note": "validation carved out of the training block; the test block is the same images as a run without validation",
+    "is_real_data": true,
+    "duplicate_removal": {
+     "scope": "within class",
+     "max_distance": 3,
+     "n_input": 1960,
+     "n_unique": 1959,
+     "n_duplicates": 1,
+     "dropped_by_class": {
+      "0": 1
+     },
+     "method": "64-bit dHash, Hamming distance",
+     "dropped_examples": [
+      "C:\\Users\\Anmo2\\Desktop\\cv\\cv-project-port\\data\\deepfake\\fake\\hard_84_0011.jpg"
+     ]
+    },
+    "cross_class_near_identical": {
+     "pairs": 3,
+     "images_involved": 6,
+     "max_distance": 3,
+     "note": "different labels, near-identical thumbnails; kept on purpose"
+    },
+    "fake_recall_by_difficulty": {
+     "easy": 0.5,
+     "hard": 0.652,
+     "mid": 0.467
+    },
+    "binary_fake_vs_real": {
+     "positive_class": 0,
+     "tp": 153,
+     "tn": 170,
+     "fp": 123,
+     "fn": 142,
+     "accuracy": 0.5493,
+     "sensitivity_recall": 0.5186,
+     "specificity": 0.5802,
+     "precision_ppv": 0.5543,
+     "npv": 0.5449,
+     "f1": 0.5359,
+     "balanced_accuracy": 0.5494,
+     "roc_auc": 0.5603,
+     "positive_class_name": "fake"
+    },
+    "validation_diagnosis": {
+     "n_val": 274,
+     "val_report": {
+      "positive_class": 0,
+      "tp": 65,
+      "tn": 87,
+      "fp": 51,
+      "fn": 71,
+      "accuracy": 0.5547,
+      "sensitivity_recall": 0.4779,
+      "specificity": 0.6304,
+      "precision_ppv": 0.5603,
+      "npv": 0.5506,
+      "f1": 0.5159,
+      "balanced_accuracy": 0.5542,
+      "roc_auc": 0.5965
+     },
+     "best_threshold_on_val": 0.95,
+     "balanced_accuracy_at_best_threshold": 0.5784,
+     "threshold_headroom": 0.0242,
+     "val_fake_recall_by_difficulty": {
+      "easy": 0.412,
+      "hard": 0.636,
+      "mid": 0.435
+     },
+     "reading": "a large headroom means the fitted threshold is off, not the features"
+    },
+    "fake_class_index": 0,
+    "real_class_index": 1,
+    "face_crop_stage": "Haar frontal-face cascade",
+    "face_detection_rate": 0.8612,
+    "dataset_pre_cropped": true,
+    "frame_accuracy": 0.5493,
+    "video_level_accuracy": 0.6094,
+    "videos_voted": 64,
+    "video_level_definition": "majority vote over groups of 9 held-out frames of the same class; the groups are pseudo-videos, not frames from real video clips"
    }
   },
   {
