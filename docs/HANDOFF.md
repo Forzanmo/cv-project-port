@@ -1,5 +1,9 @@
 # Handoff: what is done, and what is still left
 
+> Picking up after 17 December 2026: start from [`HANDOFF_SESSION_2026-12-17.md`](HANDOFF_SESSION_2026-12-17.md),
+> which lists what that session finished, the one task it left unfinished (`reports/LABS.md` still lacks the
+> lab 12b variability evidence), and the traps it hit.
+
 > Portfolio preparation update: the owner has confirmed a private monorepo, evidence-based reflections, and a private Hugging Face staging target. For the new staged model-training and deployment workflow and current checklist see [PORTFOLIO_READINESS.md](PORTFOLIO_READINESS.md); the historical handoff below predates these changes. Do not use its old one-command deployment sequence.
 
 Updated after a working session that cleared most of Part C. Repo:
