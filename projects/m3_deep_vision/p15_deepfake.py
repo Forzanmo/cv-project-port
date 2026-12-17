@@ -17,6 +17,10 @@ from cvkit.registry import Param, Result, register
 from ._common import classifier_result
 
 
+# The Yonsei real/fake set names each fake by how hard it is to spot.
+DIFFICULTY_TIERS = ("easy", "mid", "hard")
+
+
 @register(
     id=15, slug="deepfake_detector", title="Deepfake / Face-Swap Frame Detector", tier=3,
     milestone="m3_deep_vision",
@@ -83,7 +87,11 @@ def run(max_per_class: int = 1000, frames_per_video: int = 9, detect_faces: bool
         tiers = {}
         for k, t in enumerate(te):
             if labels[t] == fake_class:
-                tier = os.path.basename(paths[t]).split("_")[0]
+                tier = os.path.basename(paths[t]).split("_")[0].lower()
+                # Only the three tiers the dataset defines count; anything else
+                # (a renamed file, a different dataset) is reported as unknown
+                # rather than turned into a fake tier name.
+                tier = tier if tier in DIFFICULTY_TIERS else "unknown"
                 tiers.setdefault(tier, []).append(int(preds[k] == fake_class))
         res.metrics["fake_recall_by_difficulty"] = {k: round(float(np.mean(v)), 3)
                                                     for k, v in sorted(tiers.items())}
@@ -98,5 +106,8 @@ def run(max_per_class: int = 1000, frames_per_video: int = 9, detect_faces: bool
     res.metrics["frame_accuracy"] = res.metrics["learned_accuracy"]
     res.metrics["video_level_accuracy"] = round(correct_v / n_v, 4) if n_v else None
     res.metrics["videos_voted"] = n_v
-    res.summary += f" Video-level vote accuracy {res.metrics['video_level_accuracy']}."
+    res.metrics["video_level_definition"] = (
+        f"majority vote over groups of {frames_per_video} held-out frames of the same class; "
+        "the groups are pseudo-videos, not frames from real video clips")
+    res.summary += f" Pseudo-video vote accuracy {res.metrics['video_level_accuracy']}."
     return res

@@ -2,6 +2,13 @@
 
 Generated locally by `scripts/real_data_results.py` (CI has no datasets). Projects not listed have no real data yet.
 
+> **Stale in part (17 Dec 2026).** This file was generated before four fixes and has not been regenerated,
+> because the datasets are not in the repository. Until it is rerun with
+> `CVKIT_BACKBONE=torch CVKIT_BACKBONE_STRICT=1 python scripts/real_data_results.py`:
+> project 15's `fake_recall_by_difficulty` key `"real"` is from a run that scored the wrong class, project 18's
+> `always_predict_normal_accuracy` (0.7016) is the whole-pool share, not the test-set baseline (74.7%, 56 of 75),
+> and the file records no commit, backbone setting or dataset hash. See `docs/FINAL_SUBMISSION_AUDIT.md`.
+
 ## 13. Egyptian Crop Leaf-Disease Classifier
 
 - Data: PlantVillage 32x32, 38 classes (real)

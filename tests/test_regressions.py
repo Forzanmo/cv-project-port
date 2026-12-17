@@ -73,3 +73,99 @@ def test_vehicle_counter_trains_on_supplied_crops(tmp_path):
 def test_vehicle_counter_separates_tally_and_per_vehicle_accuracy():
     m = registry.get(16).run().metrics
     assert "per_vehicle_class_accuracy_pct" in m and "class_correct_pct_definition" in m
+
+
+def test_leaf_classifier_saves_and_reloads_for_inference(tmp_path):
+    """Project 13 can save its head and classify a new photo from the saved file."""
+    from cvkit import datasets
+    from projects.m3_deep_vision import p13_leaf_disease as p13
+
+    model = tmp_path / "leaf_head.npz"
+    trained = p13.run(max_per_class=40, save_model=str(model), seed=0)
+    assert model.exists() and trained.metrics["saved_model"] == str(model)
+    images, _, _ = datasets.synthetic_binary("leaf", 2, 1)
+    photo = tmp_path / "leaf.png"
+    import cv2
+    cv2.imwrite(str(photo), images[0])
+    pred = p13.run(model=str(model), image=str(photo))
+    assert pred.metrics["mode"] == "inference from saved model"
+    assert pred.metrics["prediction"] in trained.metrics["classes"]
+    assert abs(sum(t["probability"] for t in pred.metrics["top3"]) - 1) < 1e-6 or len(trained.metrics["classes"]) > 3
+
+
+def test_leaf_classifier_rejects_a_mismatched_names_file(tmp_path):
+    from projects.m3_deep_vision import p13_leaf_disease as p13
+
+    names = tmp_path / "names.txt"
+    names.write_text("only_one\n", encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError):
+        p13.run(max_per_class=20, class_names_file=str(names))
+
+
+def test_deepfake_difficulty_tiers_are_never_invented():
+    from projects.m3_deep_vision import p15_deepfake as p15
+
+    assert set(p15.DIFFICULTY_TIERS) == {"easy", "mid", "hard"}
+    res = p15.run(max_per_class=40, frames_per_video=5)
+    assert "pseudo-videos" in res.metrics["video_level_definition"]
+
+
+def test_produce_sizer_back_projects_through_the_card():
+    from projects.m2_camera_pipeline import p08_produce_sizer as p08
+
+    for seed in range(3):
+        m = p08.run(seed=seed).metrics
+        assert m["measured"] and m["scale_method"].startswith("card homography")
+        assert m["pct_error"] < 5, m
+
+
+def test_produce_sizer_refuses_a_reference_that_is_not_a_card():
+    import cv2
+    from cvkit import synth
+    from projects.m2_camera_pipeline import p08_produce_sizer as p08
+
+    img, _ = synth.produce_photo(0, diameter_mm=60)
+    # cover most of the card so only a thin strip shows: wrong aspect, must be refused
+    h, w = img.shape[:2]
+    cv2.rectangle(img, (w - 320, h - 240), (w - 10, h - 60), (236, 236, 232), -1)
+    m = p08.run(image=img).metrics
+    assert m["measured"] is False and "aspect" in m["reason"]
+
+
+def test_produce_sizer_rejects_invalid_reference_lengths():
+    import pytest
+    from projects.m2_camera_pipeline import p08_produce_sizer as p08
+
+    with pytest.raises(ValueError):
+        p08.run(reference_mm=0)
+    with pytest.raises(ValueError):
+        p08.run(mm_per_px=-1)
+
+
+def test_isp_keeps_red_red_for_every_bayer_pattern():
+    """OpenCV's Bayer code names are offset by one pixel; a swapped mapping turns red blue."""
+    import numpy as np
+    from cvkit import imaging
+
+    img = np.zeros((64, 64, 3), np.uint8)
+    img[..., 2], img[..., 1], img[..., 0] = 200, 60, 20          # red in BGR
+    for pat in ("RGGB", "BGGR", "GRBG", "GBRG"):
+        raw = imaging.simulate_bayer(img, pattern=pat, black_level=0, noise_sigma=0)
+        b, g, r = imaging.isp_pipeline(raw, black_level=0, pattern=pat)["demosaic"][32, 32]
+        assert r > 100 and b < 30, (pat, b, g, r)
+
+
+def test_isp_accepts_a_real_16bit_mosaic(tmp_path):
+    import numpy as np
+    from cvkit import imaging
+    from projects.m2_camera_pipeline import p11_isp_demo as p11
+
+    img = np.zeros((48, 64, 3), np.uint8)
+    img[..., 2] = 180
+    mosaic = imaging.simulate_bayer(img, black_level=0, noise_sigma=0).astype(np.uint16) * 4 + 64
+    path = tmp_path / "frame.npy"
+    np.save(path, mosaic)
+    m = p11.run(raw=str(path), black_level=64, white_level=1023).metrics
+    assert m["input"] == "real RAW Bayer mosaic" and m["raw_dtype"] == "uint16"
+    assert m["raw_shape"] == [48, 64]

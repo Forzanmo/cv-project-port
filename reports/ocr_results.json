@@ -1,0 +1,130 @@
+{
+ "generated_utc": "2026-12-17 06:37 UTC",
+ "commit": "eaac7f592c340d38fe6eb0bcc815f015608f5f5b",
+ "python": "3.13.18",
+ "data": "seeded synthetic ID cards (not real photos)",
+ "summary": {
+  "clean": {
+   "n_ok": 3,
+   "n_failed": 0,
+   "mean_before": 1.0,
+   "mean_after": 0.9953
+  },
+  "shadow": {
+   "n_ok": 3,
+   "n_failed": 0,
+   "mean_before": 0.3493,
+   "mean_after": 0.2197
+  },
+  "night": {
+   "n_ok": 3,
+   "n_failed": 0,
+   "mean_before": 0.869,
+   "mean_after": 0.3157
+  },
+  "harsh_sun": {
+   "n_ok": 1,
+   "n_failed": 2,
+   "mean_before": 0.754,
+   "mean_after": 0.693
+  }
+ },
+ "runs": [
+  {
+   "condition": "clean",
+   "seed": 0,
+   "before": 1.0,
+   "after": 0.993,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "clean",
+   "seed": 1,
+   "before": 1.0,
+   "after": 1.0,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "clean",
+   "seed": 2,
+   "before": 1.0,
+   "after": 0.993,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "shadow",
+   "seed": 0,
+   "before": 0.341,
+   "after": 0.077,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "shadow",
+   "seed": 1,
+   "before": 0.49,
+   "after": 0.582,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "shadow",
+   "seed": 2,
+   "before": 0.217,
+   "after": 0.0,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "night",
+   "seed": 0,
+   "before": 0.89,
+   "after": 0.337,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "night",
+   "seed": 1,
+   "before": 0.834,
+   "after": 0.22,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "night",
+   "seed": 2,
+   "before": 0.883,
+   "after": 0.39,
+   "engine": "pytesseract",
+   "ocr_available": true
+  },
+  {
+   "condition": "harsh_sun",
+   "seed": 0,
+   "before": null,
+   "after": null,
+   "engine": null,
+   "ocr_available": null
+  },
+  {
+   "condition": "harsh_sun",
+   "seed": 1,
+   "before": null,
+   "after": null,
+   "engine": null,
+   "ocr_available": null
+  },
+  {
+   "condition": "harsh_sun",
+   "seed": 2,
+   "before": 0.754,
+   "after": 0.693,
+   "engine": "pytesseract",
+   "ocr_available": true
+  }
+ ]
+}

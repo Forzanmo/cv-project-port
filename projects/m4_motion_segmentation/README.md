@@ -35,9 +35,14 @@ elevated-view clip at `data/crowd.mp4` and it switches to consecutive frames.
 
 ## Project 16 — vehicle counter
 
-Runs on a synthetic junction: it counts correctly but classifies poorly (~70% per class), because MOG2 merges adjacent
+Runs on a synthetic junction: it counts correctly (7 of 7) but classifies poorly. The class tallies agree 71.4%, and
+per-vehicle class accuracy, which matches each counted vehicle to the nearest true one, is 57.1%. MOG2 merges adjacent
 vehicles into one blob and the classifier then sees two cars as one truck. Correct totals and correct classes are
 separate problems, and only the first is solved.
+
+Real input: `video=junction.mp4` reads the file (frames, fps and size are reported), and `crops_dir=` trains the
+classifier on your own labelled crops (`crops/<car|bus|truck|motorcycle>/*.jpg`). With a real video there is no ground
+truth, so counts are reported as unverified until you count the clip by hand.
 
 The speed estimate is now derived from the camera, not assumed. Pass `calibration=calibration.npz` (from
 `scripts/calibrate_camera.py`) with the mounting height and tilt, and the metres-per-pixel scale comes from the focal

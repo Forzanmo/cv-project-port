@@ -106,10 +106,11 @@ and without the stage and reports both.
 So the finding is not "a shared enhancement stage helps everything". It is "it helps darkness-limited projects and can
 break noise-limited ones, so it should be chosen per project", which the benchmark makes measurable.
 
-Project 9's OCR, once it was finally run, says the same thing with real character accuracy rather than a proxy: the
-stage lifts a clean card from 98.6% to 99.3% and a shadowed one from 90.2% to 91.0%, but **drops a night card from
-93.8% to 92.4%**. These come from a local easyocr run; unlike the other numbers here, no committed results file records
-them yet.
+Project 9's OCR says the same thing with real character accuracy rather than a proxy, and it depends on the OCR engine.
+With Tesseract 5.3 (recorded in [`reports/ocr_results.json`](reports/ocr_results.json), 3 seeded synthetic cards per
+condition) the stage leaves a clean card about the same (100% to 99.5%) but **lowers shadow (34.9% to 22.0%) and night
+(86.9% to 31.6%)**; under harsh sun the card is found in only 1 of 3 runs. An earlier local easyocr run reported the
+stage helping under shadow (90.2% to 91.0%); no file records that run, so only the Tesseract numbers are evidence.
 
 The labs ask the same kind of question of the methods themselves, and get the same shape of answer. Lab 13 finds
 GrabCut is the only one of five segmentation methods that survives bad light (IoU 0.982 under shadow, where Otsu,
@@ -156,10 +157,10 @@ not of the test set, so it is the wrong comparison. Stratified by severity, with
   accuracy — lab 6 shows RMS staying flat at 0.41 px from 3 to 15 views while the focal-length error moves by a factor
   of three. See [`labs/README.md`](labs/README.md).
 - **Known weak spot:** project 16's classifier mislabels cars on the synthetic junction (MOG2 merges adjacent vehicles
-  into one blob); counting is right, per-class accuracy is about 70%.
+  into one blob); counting is right, the class tallies agree 71.4%, and per-vehicle class accuracy is 57.1%.
 - **Project 11's PSNR is a round-trip number unless you give it a phone JPEG.** With one file, the source is both what
-  the Bayer frame was simulated from and the reference, so the 17.8 dB figure measures loss through our own pipeline,
-  not our ISP against a phone's. `comparison_reference` in the metrics says which ran.
+  the Bayer frame was simulated from and the reference, so the 28.9 dB figure measures loss through our own pipeline,
+  not our ISP against a phone's. Real RAW input (`raw=` a `.npy` mosaic, or a camera RAW with rawpy) is also accepted. `comparison_reference` in the metrics says which ran.
 - **Calibration is validated but not yours.** Lab 6 recovers a known camera's focal length to 0.29%, and projects 7, 12
   and 16 consume a `calibration.npz`. None of it has been run on a real phone yet, which needs a printed checkerboard.
 

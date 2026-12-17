@@ -179,6 +179,47 @@ def fit_head(features: np.ndarray, labels: Sequence[int], kind: str = "linear",
     return Head(model=model, scaler=scaler, classes=sorted(set(labels)), backbone=backbone)
 
 
+def save_head(head: Head, path, class_names=None, input_size=None) -> str:
+    """Save a linear head as a plain ``.npz`` (no pickle), so a trained model can be
+    reloaded for inference on a new photo without retraining.
+
+    Only the logistic-regression head is supported; the kNN baseline keeps its whole
+    training set and is not meant to be shipped.
+    """
+    from sklearn.linear_model import LogisticRegression
+
+    if not isinstance(head.model, LogisticRegression):
+        raise TypeError("save_head supports the linear (logistic-regression) head only")
+    names = list(class_names) if class_names is not None else [str(c) for c in head.classes]
+    np.savez(path, coef=head.model.coef_, intercept=head.model.intercept_,
+             classes=np.asarray(head.model.classes_), mean=head.scaler.mean_,
+             scale=head.scaler.scale_, backbone=np.asarray(head.backbone),
+             class_names=np.asarray(names),
+             input_size=np.asarray(input_size if input_size is not None else (0, 0)))
+    return str(path)
+
+
+def load_head(path):
+    """Inverse of :func:`save_head`. Returns ``(head, class_names, input_size)``;
+    ``input_size`` is ``(w, h)`` of the training images, or None if not recorded."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+
+    z = np.load(path, allow_pickle=False)
+    model = LogisticRegression()
+    model.coef_, model.intercept_ = z["coef"], z["intercept"]
+    model.classes_ = z["classes"]
+    model.n_features_in_ = z["coef"].shape[1]
+    scaler = StandardScaler()
+    scaler.mean_, scaler.scale_ = z["mean"], z["scale"]
+    scaler.var_ = z["scale"] ** 2
+    scaler.n_features_in_ = z["mean"].shape[0]
+    head = Head(model=model, scaler=scaler, classes=[int(c) for c in z["classes"]],
+                backbone=str(z["backbone"]))
+    size = tuple(int(v) for v in z["input_size"]) if "input_size" in z.files else (0, 0)
+    return head, [str(n) for n in z["class_names"]], (size if size[0] else None)
+
+
 def split(n: int, test_frac: float = 0.3, seed: int = 0):
     rng = np.random.default_rng(seed)
     idx = rng.permutation(n)
