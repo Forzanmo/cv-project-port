@@ -123,5 +123,8 @@ jobs:
         run: |
           git add -f reports/LABS.md assets/labs/lab10_*.png assets/labs/lab11_*.png
           git diff --cached --quiet || git commit -m "PyTorch labs 10 and 11 rerun [skip ci]"
+          # The lab runner also rewrites the other lab panels (same pixels, new PNG encoding).
+          # They are not committed here, so set them aside or `git pull --rebase` refuses to run.
+          git stash push --include-untracked --quiet || true
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
