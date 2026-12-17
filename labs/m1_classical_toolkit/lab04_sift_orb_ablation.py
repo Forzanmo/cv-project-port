@@ -117,6 +117,7 @@ def run(seed: int = 0) -> Result:
         pairs = [p for p in cv2.BFMatcher(norm).knnMatch(da, db, k=2) if len(p) == 2]
         kept = [m for m, n in pairs if m.distance < 0.75 * n.distance][:60]
         frames.append(viz.label(cv2.drawMatches(a, ka, b, kb, kept, None,
+                                                matchColor=(0, 255, 0),  # fixed colour: default is random
                                                 flags=cv2.DrawMatchesFlags_NOT_DRAW_SINGLE_POINTS),
                                 f"{name}, ratio 0.75: {len(kept)} matches"))
 
