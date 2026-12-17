@@ -1,10 +1,10 @@
 {
  "provenance": {
-  "generated_utc": "2026-12-17 08:56 UTC",
-  "commit": "96dfbd916a7aa648195820929ff25f1d1f3e0189",
+  "generated_utc": "2026-12-17 09:53 UTC",
+  "commit": "166ff8ad24063f465951b51b4a2ed47c0fa6fb6c",
   "working_tree_clean": true,
   "python": "3.13.18",
-  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
   "CVKIT_BACKBONE": "torch",
   "CVKIT_BACKBONE_STRICT": "1",
   "seed": 0,
@@ -28,13 +28,16 @@
    "retinamnist.npz": {
     "sha256": "07c1844ce86ff55b7529dec4daf9dcfa760302c3b7012b3e0364d4dee73af753",
     "files": 1
+   },
+   "shanghaitech": {
+    "sha256": "9ca4e2553ffc91c79ecd8080206d9489612be819e06e5d43a3f3c3f24a04ed53",
+    "files": 1432
    }
   },
-  "runner": "GitHub Actions run 50014593871",
+  "runner": "GitHub Actions run 50024473951",
   "not_found": [
    "15 Deepfake / Face-Swap Frame Detector",
-   "16 Cairo Junction Vehicle Counter & Classifier",
-   "17 Hajj/Umrah Crowd Density Estimator"
+   "16 Cairo Junction Vehicle Counter & Classifier"
   ]
  },
  "results": [
@@ -1714,6 +1717,39 @@
     "segmentation_exact_pct": 92.5,
     "n_classes": 28,
     "backbone": "mobilenetv3_small_100 (frozen, ImageNet)"
+   }
+  },
+  {
+   "id": 17,
+   "title": "Hajj/Umrah Crowd Density Estimator",
+   "summary": "MAE: baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76 (mean true count 115.9); example scene safe (relative level, not a safety limit).",
+   "metrics": {
+    "data_source": "ShanghaiTech Part B (real)",
+    "is_real_data": true,
+    "baseline_method": "mean edge density x one global coefficient",
+    "handcrafted_method": "ridge on 7 hand-made cell statistics",
+    "density_method": "ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features",
+    "baseline_mae": 68.51,
+    "handcrafted_mae": 65.6,
+    "learned_mae": 30.76,
+    "baseline_rmse": 88.65,
+    "handcrafted_rmse": 85.99,
+    "learned_rmse": 39.1,
+    "mean_true_count": 115.9,
+    "n_test_scenes": 40,
+    "n_train_scenes": 200,
+    "n_train_cells": 9600,
+    "best_arm": "learned",
+    "density_status_example": "safe",
+    "peak_cell_density_frac": 0.07,
+    "max_rate_of_increase_per_step": 127.7,
+    "rate_source": "scenes ordered by true count (no video supplied)",
+    "rate_alert": true,
+    "rate_alert_definition": "largest step increase above half the mean estimated count",
+    "rate_is_over_time": false,
+    "reference_max_cell_count": 134.0,
+    "threshold_definition": "safe / caution / overcrowded compare the densest grid cell with the densest cell seen in training (caution at 45%, overcrowded at 75% of it). These are relative demonstration levels, not a people-per-square-metre safety limit: a real limit needs each cell's ground area from camera calibration and a threshold set by the site's crowd-safety authority.",
+    "use_limitation": "Educational prototype; not validated for crowd-safety decisions and must not replace trained stewards or official monitoring."
    }
   },
   {

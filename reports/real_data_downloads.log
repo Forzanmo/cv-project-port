@@ -1,4 +1,4 @@
 plant32 ok 93b84fba1b954c3c61ac0630bdf34be3db23e9bff84bcd6b7105477c9716b6db
 ahcd ok 3dcf2ed8f57a5914078929a53a6302aeb1b065ffec5f0dd92b3b463a121d0161
-shanghaitech FAILED (no part_B in archive)
+shanghaitech ok 95b7a7f3d927f756393005b98f77847ce40dcb8546e2f46d20f0e0d425dac403
 deepfake SKIPPED: no Kaggle secrets
