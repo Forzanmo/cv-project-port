@@ -11,7 +11,7 @@ https://github.com/Forzanmo/cv-project-port | Status per requirement: [`COMPLIAN
 git clone https://github.com/Forzanmo/cv-project-port && cd cv-project-port
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                                                  # 50 tests, ~4 min
+pytest                                                  # 69 tests, ~4 min
 ```
 
 Python 3.13. Run a project from Python (`run` returns `.summary`, `.metrics`, `.images`, `.frames`):

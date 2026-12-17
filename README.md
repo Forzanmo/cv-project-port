@@ -51,7 +51,7 @@ python app.py                     # one Gradio app, 18 tabs, opens in the browse
 More commands:
 
 ```bash
-pytest                            # 50 tests, ~4 minutes
+pytest                            # 69 tests, ~4 minutes
 python -m reports.benchmark 2     # all 18 projects + robustness table
 python -m labs.run_all            # the eight classical labs  (--heavy adds labs 10 and 11)
 python -m mcp_server.server       # MCP server on stdio

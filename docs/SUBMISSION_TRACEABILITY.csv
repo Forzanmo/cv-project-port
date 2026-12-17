@@ -1,0 +1,74 @@
+req_id,source,requirement,status,evidence,verification,owner_action
+G-01,Portfolio & GitHub Guide,README: one paragraph on what the project does and why,Met,"README.md (top), projects/*/README.md",Read on GitHub,
+G-02,Portfolio & GitHub Guide,README: screenshot or short GIF of it running,Met,assets/*.gif headed in each README; all GIFs < 1 MB,scripts/check_links.py (0 broken),
+G-03,Portfolio & GitHub Guide,"README: How to run in 3-5 commands, tested from a clean clone",Met,README.md How to run; reports/FINAL_VERIFICATION.md,Fresh clone + fresh venv run (see FINAL_VERIFICATION),
+G-04,Portfolio & GitHub Guide,README: key result in one line,Met,README.md ## Result,scripts/check_claims.py,
+G-05,Portfolio & GitHub Guide,README: What I learned reflection,Pending owner review,Drafted text in five READMEs,Owner rewrites in own words,Write or approve the five reflections
+G-06,Portfolio & GitHub Guide,README: Built with line,Met,README.md Built with,Read,
+G-07,Portfolio & GitHub Guide,requirements.txt with exact versions,Met,requirements.txt pinned; pip check passes,pip install + pip check in fresh venv,
+G-08,Portfolio & GitHub Guide,".gitignore excludes datasets, caches, checkpoints, large media",Met,.gitignore,git status clean after full run,
+G-09,Portfolio & GitHub Guide,Code in at least 2 files,Met,"cvkit/, projects/, labs/",Read,
+G-10,Portfolio & GitHub Guide,LICENSE file (MIT),Met,LICENSE,Read,
+G-11,Portfolio & GitHub Guide,"No committed API keys, passwords or personal data",Met,scripts/scan_secrets.py (0 findings); assets have no EXIF,CI secret scan step,
+G-12,Portfolio & GitHub Guide,Four milestone repositories,Partly,One monorepo with four milestone folders,Instructor/TA decision,Ask the TA whether one monorepo is accepted
+G-13,Portfolio & GitHub Guide,"Milestone 1 contents (lane detector, Harris from scratch, SIFT ratio ablation)",Met,"labs/lab02, lab03, lab04; reports/LABS.md",python -m labs.run_all,
+G-14,Portfolio & GitHub Guide,"Milestone 2 contents (panorama, phone calibration, mini-ISP from RAW)",Partly,"projects p03, p11; labs/lab06 (synthetic checkerboard)",pytest; labs.run_all,Calibrate own phone camera; run a real RAW+JPEG pair
+G-15,Portfolio & GitHub Guide,"Milestone 3 contents (CIFAR-10 CNN, MobileNetV2 flowers transfer)",Met (carried forward),"labs/lab10, lab11; numbers from commit b44365b",Needs torch; not rerun in CI,Rerun labs 10-11 locally with torch
+G-16,Portfolio & GitHub Guide,Milestone 3: inference demo online (Gradio/Streamlit on HF Spaces),Not met (prepared),app.py runs locally; space-static/ ONNX demo prepared,Demo app HTTP check in CI,Add HF_TOKEN secret and authorise publishing
+G-17,Portfolio & GitHub Guide,"Milestone 4 contents (Lucas-Kanade, background subtraction, segmentation IoU table in README)",Met,"labs/lab12, lab12b, lab13; m4 README table",labs.run_all; check_claims,
+G-18,Portfolio & GitHub Guide,Lab mapping of 13 course labs to milestones,Partly,docs/LAB_MAPPING.md (two of labs 7-9 unmapped),Compare with syllabus,Confirm labs 5-9 topics from the syllabus
+G-19,Portfolio & GitHub Guide,LinkedIn post with demo GIF,Not met,docs/LINKEDIN_DRAFT.md (draft),Owner posts,Post when ready (optional)
+P01-pipe,Capstone Project Catalog,Project 01 Document scanner: pipeline,Met,projects/*/p01_*.py; tests; docs/COMPLIANCE.md row 1,pytest; reports/benchmark.py,
+P01-data,Capstone Project Catalog,Project 01 Document scanner: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P01-stretch,Capstone Project Catalog,Project 01 Document scanner: stretch goal,Met,projects/*/p01_*.py; tests; docs/COMPLIANCE.md row 1,pytest,
+P02-pipe,Capstone Project Catalog,Project 02 Lane detector: pipeline,Met,projects/*/p02_*.py; tests; docs/COMPLIANCE.md row 2,pytest; reports/benchmark.py,
+P02-data,Capstone Project Catalog,Project 02 Lane detector: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P02-stretch,Capstone Project Catalog,Project 02 Lane detector: stretch goal,Met,projects/*/p02_*.py; tests; docs/COMPLIANCE.md row 2,pytest,
+P03-pipe,Capstone Project Catalog,Project 03 Panorama stitcher: pipeline,Met,projects/*/p03_*.py; tests; docs/COMPLIANCE.md row 3,pytest; reports/benchmark.py,
+P03-data,Capstone Project Catalog,Project 03 Panorama stitcher: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P03-stretch,Capstone Project Catalog,Project 03 Panorama stitcher: stretch goal,Met,projects/*/p03_*.py; tests; docs/COMPLIANCE.md row 3,pytest,
+P04-pipe,Capstone Project Catalog,Project 04 Coin counter: pipeline,Met,projects/*/p04_*.py; tests; docs/COMPLIANCE.md row 4,pytest; reports/benchmark.py,
+P04-data,Capstone Project Catalog,Project 04 Coin counter: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P04-stretch,Capstone Project Catalog,Project 04 Coin counter: stretch goal,Met,projects/*/p04_*.py; tests; docs/COMPLIANCE.md row 4,pytest,
+P05-pipe,Capstone Project Catalog,Project 05 Bubble grader: pipeline,Met,projects/*/p05_*.py; tests; docs/COMPLIANCE.md row 5,pytest; reports/benchmark.py,
+P05-data,Capstone Project Catalog,Project 05 Bubble grader: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P05-stretch,Capstone Project Catalog,Project 05 Bubble grader: stretch goal,Met,projects/*/p05_*.py; tests; docs/COMPLIANCE.md row 5,pytest,
+P06-pipe,Capstone Project Catalog,Project 06 Court lines: pipeline,Met,projects/*/p06_*.py; tests; docs/COMPLIANCE.md row 6,pytest; reports/benchmark.py,
+P06-data,Capstone Project Catalog,Project 06 Court lines: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P06-stretch,Capstone Project Catalog,Project 06 Court lines: stretch goal,Met,projects/*/p06_*.py; tests; docs/COMPLIANCE.md row 6,pytest,
+P07-pipe,Capstone Project Catalog,Project 07 Parking occupancy: pipeline,Met,projects/*/p07_*.py; tests; docs/COMPLIANCE.md row 7,pytest; reports/benchmark.py,
+P07-data,Capstone Project Catalog,Project 07 Parking occupancy: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P07-stretch,Capstone Project Catalog,Project 07 Parking occupancy: stretch goal,Met,projects/*/p07_*.py; tests; docs/COMPLIANCE.md row 7,pytest,
+P08-pipe,Capstone Project Catalog,Project 08 Produce sizer: pipeline,Met,projects/*/p08_*.py; tests; docs/COMPLIANCE.md row 8,pytest; reports/benchmark.py,
+P08-data,Capstone Project Catalog,Project 08 Produce sizer: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P08-stretch,Capstone Project Catalog,Project 08 Produce sizer: stretch goal,Met,projects/*/p08_*.py; tests; docs/COMPLIANCE.md row 8,pytest,
+P09-pipe,Capstone Project Catalog,Project 09 ID rectifier + OCR: pipeline,Met,projects/*/p09_*.py; tests; docs/COMPLIANCE.md row 9,pytest; reports/benchmark.py,
+P09-data,Capstone Project Catalog,Project 09 ID rectifier + OCR: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P09-stretch,Capstone Project Catalog,Project 09 ID rectifier + OCR: stretch goal,Met,projects/*/p09_*.py; tests; docs/COMPLIANCE.md row 9,pytest,
+P10-pipe,Capstone Project Catalog,Project 10 HDR fusion: pipeline,Met,projects/*/p10_*.py; tests; docs/COMPLIANCE.md row 10,pytest; reports/benchmark.py,
+P10-data,Capstone Project Catalog,Project 10 HDR fusion: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P10-stretch,Capstone Project Catalog,Project 10 HDR fusion: stretch goal,Met,projects/*/p10_*.py; tests; docs/COMPLIANCE.md row 10,pytest,
+P11-pipe,Capstone Project Catalog,Project 11 ISP demo: pipeline,Met,projects/*/p11_*.py; tests; docs/COMPLIANCE.md row 11,pytest; reports/benchmark.py,
+P11-data,Capstone Project Catalog,Project 11 ISP demo: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P11-stretch,Capstone Project Catalog,Project 11 ISP demo: stretch goal,Partly,projects/*/p11_*.py; tests; docs/COMPLIANCE.md row 11,pytest,
+P12-pipe,Capstone Project Catalog,Project 12 AR guide: pipeline,Partly,projects/*/p12_*.py; tests; docs/COMPLIANCE.md row 12,pytest; reports/benchmark.py,
+P12-data,Capstone Project Catalog,Project 12 AR guide: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P12-stretch,Capstone Project Catalog,Project 12 AR guide: stretch goal,Met,projects/*/p12_*.py; tests; docs/COMPLIANCE.md row 12,pytest,
+P13-pipe,Capstone Project Catalog,Project 13 Leaf disease: pipeline,Met,projects/*/p13_*.py; tests; docs/COMPLIANCE.md row 13,pytest; reports/benchmark.py,
+P13-data,Capstone Project Catalog,Project 13 Leaf disease: real or self-captured data,Real (PlantVillage 32x32) - rerun at final commit needed,docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,Rerun on the real dataset locally (scripts/real_data_results.py)
+P13-stretch,Capstone Project Catalog,Project 13 Leaf disease: stretch goal,Not met,projects/*/p13_*.py; tests; docs/COMPLIANCE.md row 13,pytest,
+P14-pipe,Capstone Project Catalog,Project 14 Arabic OCR: pipeline,Partly,projects/*/p14_*.py; tests; docs/COMPLIANCE.md row 14,pytest; reports/benchmark.py,
+P14-data,Capstone Project Catalog,Project 14 Arabic OCR: real or self-captured data,Real (AHCD) - rerun at final commit needed,docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,Rerun on the real dataset locally (scripts/real_data_results.py)
+P14-stretch,Capstone Project Catalog,Project 14 Arabic OCR: stretch goal,Met,projects/*/p14_*.py; tests; docs/COMPLIANCE.md row 14,pytest,
+P15-pipe,Capstone Project Catalog,Project 15 Deepfake detector: pipeline,Partly,projects/*/p15_*.py; tests; docs/COMPLIANCE.md row 15,pytest; reports/benchmark.py,
+P15-data,Capstone Project Catalog,Project 15 Deepfake detector: real or self-captured data,Real (Yonsei) - rerun at final commit needed,docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,Rerun on the real dataset locally (scripts/real_data_results.py)
+P15-stretch,Capstone Project Catalog,Project 15 Deepfake detector: stretch goal,Met,projects/*/p15_*.py; tests; docs/COMPLIANCE.md row 15,pytest,
+P16-pipe,Capstone Project Catalog,Project 16 Vehicle counter: pipeline,Partly,projects/*/p16_*.py; tests; docs/COMPLIANCE.md row 16,pytest; reports/benchmark.py,
+P16-data,Capstone Project Catalog,Project 16 Vehicle counter: real or self-captured data,Needed (self-captured),docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,"Capture photos per docs/CAPTURE_CHECKLISTS.md, run scripts/captures.py"
+P16-stretch,Capstone Project Catalog,Project 16 Vehicle counter: stretch goal,Partly,projects/*/p16_*.py; tests; docs/COMPLIANCE.md row 16,pytest,
+P17-pipe,Capstone Project Catalog,Project 17 Crowd density: pipeline,Met,projects/*/p17_*.py; tests; docs/COMPLIANCE.md row 17,pytest; reports/benchmark.py,
+P17-data,Capstone Project Catalog,Project 17 Crowd density: real or self-captured data,Real (ShanghaiTech B) - rerun at final commit needed,docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,Rerun on the real dataset locally (scripts/real_data_results.py)
+P17-stretch,Capstone Project Catalog,Project 17 Crowd density: stretch goal,Partly,projects/*/p17_*.py; tests; docs/COMPLIANCE.md row 17,pytest,
+P18-pipe,Capstone Project Catalog,Project 18 Medical screening: pipeline,Met,projects/*/p18_*.py; tests; docs/COMPLIANCE.md row 18,pytest; reports/benchmark.py,
+P18-data,Capstone Project Catalog,Project 18 Medical screening: real or self-captured data,Real (RetinaMNIST) - rerun at final commit needed,docs/DATASET_REGISTER.md,scripts/captures.py check / real_data_results.py,Rerun on the real dataset locally (scripts/real_data_results.py)
+P18-stretch,Capstone Project Catalog,Project 18 Medical screening: stretch goal,Met,projects/*/p18_*.py; tests; docs/COMPLIANCE.md row 18,pytest,

@@ -169,3 +169,34 @@ def test_isp_accepts_a_real_16bit_mosaic(tmp_path):
     m = p11.run(raw=str(path), black_level=64, white_level=1023).metrics
     assert m["input"] == "real RAW Bayer mosaic" and m["raw_dtype"] == "uint16"
     assert m["raw_shape"] == [48, 64]
+
+
+def test_capture_runner_records_results_and_never_invents_truth(tmp_path, monkeypatch):
+    """Exercises scripts/captures.py on a generated stand-in; this is a code test, not evidence."""
+    import importlib.util
+    import json
+    import cv2
+    from cvkit import synth
+
+    cap, rep = tmp_path / "captures", tmp_path / "reports"
+    (cap / "p08_produce_sizer").mkdir(parents=True)
+    rep.mkdir()
+    for i, d in enumerate((55.0, 70.0)):
+        img, _ = synth.produce_photo(i, diameter_mm=d)
+        cv2.imwrite(str(cap / "p08_produce_sizer" / f"fruit{i}.jpg"), img)
+    (cap / "p08_produce_sizer" / "truth.csv").write_text("file,true_diameter_mm\nfruit0.jpg,55\n")
+    monkeypatch.setenv("CVKIT_CAPTURES", str(cap))
+    monkeypatch.setenv("CVKIT_REPORTS", str(rep))
+    spec = importlib.util.spec_from_file_location("captures", "scripts/captures.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    manifest = mod.check()
+    p8 = next(p for p in manifest["projects"] if p["project"] == 8)
+    assert p8["found"] == 2 and p8["status"] == "below brief minimum"
+    assert next(p for p in manifest["projects"] if p["project"] == 1)["status"] == "missing"
+    mod.run()
+    rows = json.loads((rep / "captured_results.json").read_text())["rows"]
+    by = {r["input"].split("/")[-1]: r for r in rows}
+    assert by["fruit0.jpg"]["ground_truth"] == "supplied" and by["fruit0.jpg"]["abs_error_vs_true_diameter_mm"] < 3
+    assert by["fruit1.jpg"]["ground_truth"] == "no ground truth"
+    assert "abs_error_vs_true_diameter_mm" not in by["fruit1.jpg"]

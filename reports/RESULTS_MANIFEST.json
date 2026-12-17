@@ -1,0 +1,190 @@
+{
+ "description": "Every headline number in the READMEs, the file it comes from, and whether that file is current. Checked by scripts/check_claims.py (run in CI): each readme_text must appear in its README and each source_text in its source.",
+ "status_values": {
+  "verified": "the source file records it and is current",
+  "stale": "the number stands but other fields of the source entry are out of date; rerun noted",
+  "carried_forward": "from an earlier committed run that CI cannot repeat (needs torch or data)"
+ },
+ "claims": [
+  {
+   "id": "p13_leaf_accuracy",
+   "readme": "README.md",
+   "readme_text": "Leaf-disease classifier: **85.3%** with a frozen MobileNetV3 vs **41.1%** classical kNN",
+   "source": "reports/REAL_DATA_RESULTS.md",
+   "source_text": "41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3%",
+   "data": "real (PlantVillage 32x32)",
+   "status": "verified",
+   "note": "Run predates provenance recording: no commit or dataset hash in the file."
+  },
+  {
+   "id": "lab06_calibration",
+   "readme": "README.md",
+   "readme_text": "RMS reprojection error **0.415 px**, focal length recovered to within 0.29%",
+   "source": "reports/LABS.md",
+   "source_text": "RMS reprojection error 0.415 px over 15 views; recovered focal length is 0.29% off",
+   "data": "synthetic checkerboard through a known camera",
+   "status": "verified",
+   "note": "Not a calibration of the owner's phone."
+  },
+  {
+   "id": "p14_ahcd",
+   "readme": "README.md",
+   "readme_text": "**87.1%** per character, 25.0% per word",
+   "source": "reports/REAL_DATA_RESULTS.md",
+   "source_text": "Character accuracy 87.1%, word accuracy 25.0%",
+   "data": "real (AHCD)",
+   "status": "verified",
+   "note": "Word images are composed from real letters, not real handwritten words."
+  },
+  {
+   "id": "p15_deepfake",
+   "readme": "README.md",
+   "readme_text": "| 54.4% | 53.6% |",
+   "source": "reports/REAL_DATA_RESULTS.md",
+   "source_text": "54.4% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 53.6%",
+   "data": "real (Yonsei real/fake faces)",
+   "status": "stale",
+   "note": "Accuracy stands; the file's per-difficulty recall is from a run that scored the wrong class. Rerun to refresh."
+  },
+  {
+   "id": "p15_face_detection",
+   "readme": "README.md",
+   "readme_text": "86.1% detection rate",
+   "source": "reports/REAL_DATA_RESULTS.md",
+   "source_text": "\"face_detection_rate\": 0.8612",
+   "data": "real (Yonsei real/fake faces)",
+   "status": "verified",
+   "note": "Detector agreement on pre-cropped faces, not detection performance in the wild."
+  },
+  {
+   "id": "p17_crowd_mae",
+   "readme": "README.md",
+   "readme_text": "| MAE 68.5 | **MAE 30.8** |",
+   "source": "reports/REAL_DATA_RESULTS.md",
+   "source_text": "baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76",
+   "data": "real (ShanghaiTech Part B)",
+   "status": "verified",
+   "note": ""
+  },
+  {
+   "id": "p18_retina_accuracy",
+   "readme": "README.md",
+   "readme_text": "| 70.7% | 72.0% |",
+   "source": "reports/REAL_DATA_RESULTS.md",
+   "source_text": "70.7% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 72.0%",
+   "data": "real (RetinaMNIST)",
+   "status": "stale",
+   "note": "Accuracy stands; the file's 'always normal' 70.2% is the whole-pool share. The README's test-set baseline 74.7% (56 of 75) is computed from the by_severity counts in the same file; the code now reports it directly."
+  },
+  {
+   "id": "p18_test_baseline",
+   "readme": "README.md",
+   "readme_text": "(56 are grade 0, so 74.7%)",
+   "source": "reports/REAL_DATA_RESULTS.md",
+   "source_text": "\"n_test\": 56",
+   "data": "real (RetinaMNIST)",
+   "status": "verified",
+   "note": "56 of n_test 75 in the same entry."
+  },
+  {
+   "id": "bench_bubble_night",
+   "readme": "README.md",
+   "readme_text": "bubble grader goes from 0% to 100% mark-reading",
+   "source": "reports/SCOREBOARD.md",
+   "source_text": "| night | 0.0 | 100.0 | 100.0 | yes |",
+   "data": "synthetic scenes (CI)",
+   "status": "verified",
+   "note": ""
+  },
+  {
+   "id": "bench_scanner_night",
+   "readme": "README.md",
+   "readme_text": "ink IoU from 0.58 to 0.85",
+   "source": "reports/SCOREBOARD.md",
+   "source_text": "| night | 0.58 | 0.851 |",
+   "data": "synthetic scenes (CI)",
+   "status": "verified",
+   "note": ""
+  },
+  {
+   "id": "bench_parking_night",
+   "readme": "README.md",
+   "readme_text": "per-bay accuracy falls from 90.2% to 44.6%",
+   "source": "reports/SCOREBOARD.md",
+   "source_text": "| night | 90.205 | 44.585 |",
+   "data": "synthetic scenes (CI)",
+   "status": "verified",
+   "note": ""
+  },
+  {
+   "id": "p09_ocr_tesseract",
+   "readme": "README.md",
+   "readme_text": "(86.9% to 31.6%)",
+   "source": "reports/ocr_results.json",
+   "source_text": "\"mean_after\": 0.3157",
+   "data": "synthetic ID cards",
+   "status": "verified",
+   "note": "Tesseract 5.3.4. The earlier easyocr figures are not counted."
+  },
+  {
+   "id": "lab13_grabcut_shadow",
+   "readme": "README.md",
+   "readme_text": "IoU 0.982 under shadow",
+   "source": "reports/LABS.md",
+   "source_text": "\"iou\": 0.9822",
+   "data": "synthetic scenes with exact masks",
+   "status": "verified",
+   "note": ""
+  },
+  {
+   "id": "lab12b_knn",
+   "readme": "README.md",
+   "readme_text": "(KNN, 0.764)",
+   "source": "reports/LABS.md",
+   "source_text": "Best overall IoU: knn at 0.764",
+   "data": "synthetic clip with known masks",
+   "status": "verified",
+   "note": ""
+  },
+  {
+   "id": "lab10_cifar",
+   "readme": "docs/COMPLIANCE.md",
+   "readme_text": "Conv net **69.5%** vs MLP **39.8%**",
+   "source": "reports/LABS.md",
+   "source_text": "CNN 69.5% vs MLP 39.8%",
+   "data": "real (CIFAR-10)",
+   "status": "carried_forward",
+   "note": "Lab 10 needs torch; CI skips it. Carried forward from the run at commit b44365b."
+  },
+  {
+   "id": "lab11_flowers",
+   "readme": "docs/COMPLIANCE.md",
+   "readme_text": "**88.5%** against **44.5%**",
+   "source": "reports/LABS.md",
+   "source_text": "88.5% on 200 held-out flowers across 20 classes (chance 5.0%), against 44.5%",
+   "data": "real (Flowers-102)",
+   "status": "carried_forward",
+   "note": "Lab 11 needs torch; CI skips it. Carried forward from the run at commit b44365b."
+  },
+  {
+   "id": "p11_isp_psnr",
+   "readme": "projects/m2_camera_pipeline/README.md",
+   "readme_text": "PSNR ~28.9 dB",
+   "source": "reports/SCOREBOARD.md",
+   "source_text": "PSNR 28.",
+   "data": "synthetic scene (round trip)",
+   "status": "verified",
+   "note": "Round-trip loss through our own pipeline, not a comparison with a phone ISP."
+  },
+  {
+   "id": "p16_counter",
+   "readme": "README.md",
+   "readme_text": "per-vehicle class accuracy is 57.1%",
+   "source": "reports/SCOREBOARD.md",
+   "source_text": "counted 7 of 7",
+   "data": "synthetic junction",
+   "status": "verified",
+   "note": "Per-vehicle accuracy is in the run metrics (results.json), not the scoreboard summary line."
+  }
+ ]
+}

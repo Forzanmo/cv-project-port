@@ -2,7 +2,7 @@
 server and CI, so the demo can never drift from the code.
 
     python app.py                      # local
-    (deploys unchanged to a free Hugging Face Space: app_file = app.py)
+    (a Hugging Face Gradio Space now needs a paid plan; see README, Online demo)
 
 Every tab has a **stage slider** over ``Result.frames``: drag it and the pipeline
 advances one stage at a time. Project 11 (the ISP demo) is the reason it exists --
