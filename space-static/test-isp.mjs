@@ -1,0 +1,3 @@
+import assert from "node:assert/strict";import {processISP,softmax,channelAt} from "./isp.mjs";
+const w=4,h=4,p=new Uint8ClampedArray(Array.from({length:w*h},()=>[100,140,180,255]).flat());
+const r=processISP(p,w,h);assert.deepEqual(r.rgb,p);assert.deepEqual(r.out,p);assert.deepEqual(Array.from(r.mosaic.slice(0,12)),[100,0,0,255,0,140,0,255,100,0,0,255]);assert.equal(channelAt(1,1),2);assert.equal(processISP(p,w,h,2,2,1).out[0],200);assert.equal(processISP(p,w,h,2,2,1).out[2],255);assert.throws(()=>processISP(p,w,h,1,1,0));const s=softmax([1000,1001]);assert.ok(Math.abs(s.reduce((a,b)=>a+b)-1)<1e-12&&s[1]>s[0]);console.log("ISP and softmax tests passed");

@@ -1,5 +1,7 @@
 # Compliance check against the two course documents
 
+> Portfolio preparation update: see [PORTFOLIO_READINESS.md](PORTFOLIO_READINESS.md) for the current owner decisions, exact candidate ML pins, evidence-based reflections, security scan and private staging workflow. Historical tables below are preserved as dated observations and do not prove present deployment or approval.
+
 Checked against `CSE381 Capstone Portfolio Project Catalog` and `CSE381 Student Portfolio and GitHub Guide`.
 Status: **Met**, **Partly**, **Not met**. "Synthetic" means it works, but only on generated scenes.
 

@@ -28,6 +28,8 @@ Leaf-disease classifier: **85.3%** with a frozen MobileNetV3 vs **41.1%** classi
 Tiers from the catalog: Tier 1 = projects 1-6, Tier 2 = 7-12, Tier 3 = 13-18. Each project's module docstring states its
 pipeline and which stretch goal from the brief it implements.
 
+The owner has approved a single monorepo with four independently documented milestone folders (rather than four separate GitHub repositories). This preserves the shared library while making each milestone easy to navigate. The course's literal four-repository recommendation remains a documented deviation; obtain TA approval if it is being graded as mandatory.
+
 ## The labs
 
 The portfolio guide builds its four milestones from **lab** work, not from the capstone briefs, so the labs are here
@@ -133,7 +135,7 @@ names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md
 **The two rows that did not improve are the most useful ones.** A pretrained ImageNet backbone made the deepfake
 detector slightly *worse* than its own classical baseline, and both are barely above chance. ImageNet features describe
 what an image is *of*, and are trained to be invariant to exactly the compression and blending artefacts a face swap
-leaves behind. A Haar face-crop stage runs first, but I did not record its hit rate in a results file, so I make no claim about it here. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
+leaves behind. A Haar face-crop stage reports an 86.1% detection rate on already-cropped real/fake faces; it is not an in-the-wild detection benchmark. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
 
 On RetinaMNIST, 72.0% test accuracy is **below** what always predicting "normal" would score on the same 75 test
 images (56 are grade 0, so 74.7%). The 70.2% figure in the results file is the normal share of the whole sampled pool,
@@ -161,7 +163,7 @@ not of the test set, so it is the wrong comparison. Stratified by severity, with
 - **Calibration is validated but not yours.** Lab 6 recovers a known camera's focal length to 0.29%, and projects 7, 12
   and 16 consume a `calibration.npz`. None of it has been run on a real phone yet, which needs a printed checkerboard.
 
-See [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
+See [portfolio readiness](docs/PORTFOLIO_READINESS.md), [security review](docs/SECURITY_REVIEW.md) and [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
 
 ## Layout
 
@@ -178,30 +180,17 @@ app.py            Gradio demo, one tab per project, each with a pipeline-stage s
 
 ## What I learned
 
-<!-- Drafted from the build and the measured results; edit into your own voice. -->
-The most useful thing this project taught me is how easily a good-looking number can be meaningless. On my synthetic
-deepfake set a simple classifier scored 100%; on the real faces the same code scored about 54%, barely above a coin
-flip, so the synthetic number had only proved that my generator was easy. Then I added the pretrained backbone that was
-supposed to fix it, and the score went *down*. That was the moment the project stopped being about getting results and
-started being about understanding them: ImageNet features are trained to describe what a photo is of and to ignore
-exactly the compression and blending artefacts a face swap leaves behind, so a better general-purpose model is not a
-better forgery detector. The same swap took my leaf-disease classifier from 41% (kNN baseline) to 85%, which is what made the contrast
-legible.
+> **Pending owner review.** The guide asks for a short personal reflection, and only the repository's owner can
+> write it. Until then, this section lists what the measured results show, not a personal account.
 
-I also learned to distrust the error measures themselves. I had been quoting RMS reprojection error as the quality
-figure for camera calibration because that is the number the course asks for; then I calibrated a camera whose true
-focal length I knew, and RMS stayed flat at 0.41 px whether I used 3 views or 15 while the focal-length error moved by
-a factor of three. RMS measures how well a fit explains its own corners, not whether it is right, and I could only have
-discovered that by generating the data. The vehicle counter had a quieter version of the same problem: it reported
-speeds in km/h for months from a metres-per-pixel figure I had simply assumed, and which turned out to be about four
-times too large.
+**Learning outcomes supported by the measured results**
 
-Two habits came out of this that I expect to keep. The first is scoring candidates instead of trusting a heuristic: my
-page-corner detector was 50 pixels out on a third of pages because it trusted the most extreme Hough line, and
-generating several candidates and scoring each by how much of its border actually sits on an edge brought the worst case
-from 57 px to 3 px. The second is reporting the cases where something did not work. It is tempting to keep only the
-arms that won, and the repo would read better for it, but the parking counter that CLAHE wrecked and the deepfake
-detector the backbone did not save are the two things in here I actually understand.
+- Synthetic benchmarks provide reproducible ground truth, but do not establish real-world accuracy. The real face dataset dropped the deepfake result to near chance and the pretrained backbone did not improve it.
+- Method selection depends on failure modes: enhancement improved night document scans, while the synthetic parking benchmark showed it can amplify noise and reduce occupancy accuracy.
+- Validation needs meaningful comparison metrics: camera calibration's reprojection RMS alone does not establish recovered focal-length accuracy. The medical model's 72.0% accuracy is below the held-out always-normal baseline (56/75 = 74.7%).
+- Shared interfaces, reproducible benchmarks and clearly labeled data provenance make the experiments easier to compare and rerun.
+
+These statements summarize repository evidence, not an account of personal actions. The owner can add a personal reflection after reviewing the demos.
 
 ## Built with
 
