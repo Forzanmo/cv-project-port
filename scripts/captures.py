@@ -57,10 +57,15 @@ def _files(folder: Path, exts):
 
 
 def _rel(path: Path) -> str:
+    """Path for the evidence files, always with forward slashes.
+
+    Evidence is compared across machines (Windows locally, Linux in CI), so the
+    recorded path must not depend on the platform's separator.
+    """
     try:
-        return str(path.relative_to(ROOT))
+        return path.relative_to(ROOT).as_posix()
     except ValueError:
-        return str(path)
+        return path.as_posix()
 
 
 def _sha(path: Path) -> str:
