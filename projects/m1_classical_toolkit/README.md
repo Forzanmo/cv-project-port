@@ -1,5 +1,7 @@
 # Milestone 1: Classical Vision Toolkit
 
+![Panorama stitcher (project 3)](../../assets/p03_panorama_stitcher.gif)
+
 Projects 1–6. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md).

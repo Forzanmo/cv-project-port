@@ -106,13 +106,17 @@ have been rewritten around the new measurements, so the facts are current — bu
 Rewrite them. Keep the numbers; change anything that is not true for you.
 
 ### A2. Deploy the Hugging Face Space
+
+> **Update, 2026-12-16:** these steps were run through the deploy workflow and failed. Hugging Face now
+> requires a PRO plan to host Gradio Spaces on its free CPU tier; Static Spaces are still free. The steps below
+> only work with a PRO account or after switching to a Static Space or another host.
 1. Account at https://huggingface.co/join, then a **write** token at https://huggingface.co/settings/tokens.
 2. `pip install huggingface_hub`
 3. `HF_TOKEN=hf_xxx python scripts/deploy_space.py <your-hf-username>/egypt-vision-lab`
    (PowerShell: `$env:HF_TOKEN="hf_xxx"; python scripts/deploy_space.py <user>/egypt-vision-lab`)
 4. Open the printed URL, wait for the build, click through a few tabs, put the link at the top of `README.md`.
 
-The upload script has still never been run. If it errors, paste the error to Claude Code.
+The upload was attempted on 2026-12-16 and stopped at Hugging Face's PRO-plan check (see the note above).
 
 ### A3. LinkedIn post
 Use a GIF from `assets/`. Draft:

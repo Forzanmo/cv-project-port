@@ -1,5 +1,7 @@
 # Milestone 4: Motion & Segmentation Toolkit
 
+![Crowd density heat map (project 17)](../../assets/p17_crowd_density.gif)
+
 Projects 16–17. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md) and

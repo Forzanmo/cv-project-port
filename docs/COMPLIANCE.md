@@ -37,7 +37,7 @@ Statuses in the tables below are therefore unchanged from the earlier check.
 | MedMNIST ran on real data | **Done.** Project 18 now has an entry, on real RetinaMNIST with all five severity grades | `REAL_DATA_RESULTS.md`, `by_severity` |
 | The guide's lab milestones (not in the review's list, and the largest gap in this document) | **Done.** Ten labs, generated report, 16 tests, in CI | [`labs/`](../labs), [`reports/LABS.md`](../reports/LABS.md) |
 | Real photos and clips in | **Still not done.** Unchanged: every Tier 1 and 2 brief still runs on generated scenes only | — |
-| Hugging Face Space deployed | **Still not done.** Needs the owner's account and token | `scripts/deploy_space.py` is ready and still never run |
+| Hugging Face Space deployed | **Still not done.** The deploy workflow ran on 2026-12-16 and failed: Hugging Face requires a PRO plan for Gradio Spaces on free CPU | `.github/workflows/deploy-space.yml` run log |
 | README "what I learned" in the owner's voice | **Still not done.** The paragraphs were rewritten around the new measurements, so the facts are current, but the marker and the voice are not the owner's | all five still carry the "Drafted from the build" marker |
 | LinkedIn post | **Still not done.** A draft is in `HANDOFF.md` | — |
 
@@ -55,7 +55,7 @@ Statuses in the tables below are therefore unchanged from the earlier check.
    0.42 px), and projects 7, 12 and 16 accept a `calibration.npz` and use it -- project 16 derives its speed scale from
    the focal length instead of an assumed 0.06 m/px. What is still missing is a calibration of *your own phone*, which
    needs a printed checkerboard: run `scripts/calibrate_camera.py` on your shots.
-4. **Deployment not done.** The app is Space-ready (`space/`, `scripts/deploy_space.py`, layout verified to build) but the upload itself needs your Hugging Face token and was not run. LinkedIn post: not written.
+4. **Deployment not done.** The deploy workflow ran on 2026-12-16 and failed: Hugging Face now requires a PRO plan to host Gradio Spaces on its free CPU tier (Static Spaces are still free). A Static Space or another host is needed. LinkedIn post: not written.
 
 ## Catalog: the 18 briefs
 
@@ -85,10 +85,10 @@ Statuses in the tables below are therefore unchanged from the earlier check.
 | Requirement | Status | Notes |
 |---|---|---|
 | README: what and why | Met | Top-level README; short per-milestone READMEs. |
-| README: screenshot or GIF | Met | Figures in `assets/`; only one is embedded in the top-level README, the GIFs are not embedded anywhere yet. |
-| README: how to run, tested from a clean clone | Met | CI installs and runs from a clean checkout on every push. |
-| README: key result in one line | Partly | Per-milestone tables give results; not every project has a one-line headline. |
-| README: "what I learned" | Met | Drafted for you; edit into your voice. |
+| README: screenshot or GIF | Met | A demo GIF heads the top-level README and each milestone README. |
+| README: how to run, tested from a clean clone | Met | Four commands in the top-level README. CI installs from a clean checkout and runs the tests on every push; it does not launch `python app.py`. |
+| README: key result in one line | Met | A one-line `## Result` under the top-level demo GIF; per-milestone tables give the rest. |
+| README: "what I learned" | Partly | Present in all five READMEs, but still drafted text, not yet in the owner's own words. |
 | requirements.txt with exact versions | Met | Pinned; torch/timm left unpinned in the optional file. |
 | .gitignore (datasets, caches, checkpoints, large media) | Met | |
 | Code in at least 2 files | Met | |
@@ -96,7 +96,7 @@ Statuses in the tables below are therefore unchanged from the earlier check.
 | No keys or personal data | Met | `kaggle.json` and `.env` are git-ignored. |
 | Four milestone repositories | Partly | One monorepo with four milestone folders instead of four repos. |
 | Milestone contents from the labs (Harris from scratch, SIFT ablation, calibration lab, CIFAR-10 / MobileNetV2 flowers, Lucas-Kanade tracking, background subtraction, segmentation IoU table) | Met | Added as [`labs/`](../labs), grouped into the guide's four milestones, with results generated into [`reports/LABS.md`](../reports/LABS.md) and the light ones covered by `tests/test_labs.py` and run in CI. See the lab table below. |
-| Milestone 3: Gradio demo on Hugging Face Spaces | Partly | `app.py` runs locally and the Space bundle is prepared; the deploy script is untested because Hugging Face is blocked in the sandbox. |
+| Milestone 3: Gradio demo on Hugging Face Spaces | Not met | `app.py` runs locally. The deploy workflow ran on 2026-12-16 and failed because Hugging Face requires a PRO plan for Gradio Spaces on free CPU; a Static Space or another host is needed. |
 | Milestone 4: IoU results table kept in README | Met | Lab 13 compares Otsu, adaptive, k-means, GrabCut and watershed by IoU and Dice on scenes with exact ground truth, repeated under three degradations. Table in [`projects/m4_motion_segmentation/README.md`](../projects/m4_motion_segmentation/README.md) and [`reports/LABS.md`](../reports/LABS.md). |
 | LinkedIn post with demo GIF | Not met | Not written. |
 

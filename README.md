@@ -1,6 +1,6 @@
 # Egypt Vision Lab
 
-All 18 CSE381 computer-vision capstone projects **and the course's thirteen labs** (MSA University, Prof. Ghada
+All 18 CSE381 computer-vision capstone projects **and ten of the course's labs** (MSA University, Prof. Ghada
 Abdelhady), in one repository organised as the four portfolio milestones, with two additions that go beyond the brief:
 
 1. **An agent interface.** Every project is exposed as a typed [MCP](https://modelcontextprotocol.io) tool, so an
@@ -9,7 +9,12 @@ Abdelhady), in one repository organised as the four portfolio milestones, with t
    benchmark on every push, and writes [`reports/SCOREBOARD.md`](reports/SCOREBOARD.md) and
    [`reports/LABS.md`](reports/LABS.md). Numbers in this repo come from a run, not from a hand edit.
 
-![demo](assets/p01_document_scanner.png)
+![demo](assets/p01_document_scanner.gif)
+
+## Result
+
+Leaf-disease classifier: **85.3%** with a frozen MobileNetV3 vs **41.1%** classical kNN baseline (real PlantVillage,
+38 classes) · Camera calibration: RMS reprojection error **0.415 px**, focal length recovered to within 0.29%
 
 ## The 18 projects
 
@@ -38,9 +43,12 @@ against a reference implementation or exact ground truth rather than judged by e
 git clone https://github.com/Forzanmo/cv-project-port
 cd cv-project-port
 pip install -r requirements.txt   # Python 3.13, the version the pins were tested on
+python app.py                     # one Gradio app, 18 tabs, opens in the browser
+```
 
-python app.py                     # one Gradio app, 18 tabs
-HF_TOKEN=hf_... python scripts/deploy_space.py <user>/egypt-vision-lab   # publish as a free Space
+More commands:
+
+```bash
 pytest                            # 50 tests, ~4 minutes
 python -m reports.benchmark 2     # all 18 projects + robustness table
 python -m labs.run_all            # the eight classical labs  (--heavy adds labs 10 and 11)
@@ -55,8 +63,13 @@ CVKIT_BACKBONE=torch CVKIT_BACKBONE_STRICT=1 python scripts/real_data_results.py
 ```
 
 `CVKIT_BACKBONE_STRICT=1` makes a broken torch install raise instead of quietly reverting to classical features. The
-silent version of that fallback is how this repo went a long time reporting "learned" numbers that were nothing of the
-kind.
+silent version of that fallback is how this repo once reported "learned" numbers that were nothing of the kind.
+
+### Online demo
+
+Not live yet. Deploying `app.py` as a Hugging Face Gradio Space was tried on 16 December 2026 and failed: Hugging Face
+now requires a paid PRO plan to host Gradio Spaces on its free CPU tier (Static Spaces are still free). Until a hosted
+demo exists, run it locally with `python app.py`.
 
 Every project runs with no data downloaded, on synthetic scenes with exact ground truth. Real data, when present
 under `data/`, is used instead (see [`data/README.md`](data/README.md)).
@@ -83,7 +96,7 @@ and without the stage and reports both.
 - It helps a lot where the failure is *darkness*: at night the bubble grader goes from 0% to 100% mark-reading
   accuracy, and the document scanner's ink IoU from 0.58 to 0.85.
 - It does little, or nothing, for shadow, glare and low contrast in most projects.
-- It can **hurt**: for the parking counter at night, per-bay accuracy falls from about 99% to about 22%, because CLAHE
+- It can **hurt**: for the parking counter at night, per-bay accuracy falls from 90.2% to 44.6%, because CLAHE
   amplifies sensor noise into the edge-density signal that project relies on.
 - Several projects (coin counter, produce sizer, court lines) find nothing at all under some conditions, with or without
   the stage. Those cells say "failed", they are not averaged away.
@@ -93,7 +106,8 @@ break noise-limited ones, so it should be chosen per project", which the benchma
 
 Project 9's OCR, once it was finally run, says the same thing with real character accuracy rather than a proxy: the
 stage lifts a clean card from 98.6% to 99.3% and a shadowed one from 90.2% to 91.0%, but **drops a night card from
-93.8% to 92.4%**.
+93.8% to 92.4%**. These come from a local easyocr run; unlike the other numbers here, no committed results file records
+them yet.
 
 The labs ask the same kind of question of the methods themselves, and get the same shape of answer. Lab 13 finds
 GrabCut is the only one of five segmentation methods that survives bad light (IoU 0.982 under shadow, where Otsu,
@@ -104,7 +118,7 @@ a single headline number hides which question it won.
 
 ## Results on real data
 
-All four Tier-3 projects run on real datasets with a **frozen ImageNet MobileNetV3** backbone and a linear head.
+Five Tier-3 projects run on real datasets with a **frozen ImageNet MobileNetV3** backbone and a linear head.
 Nothing anywhere in this repo is fine-tuned; the briefs ask for a frozen backbone plus a new head, and every metric
 names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md).
 
@@ -121,7 +135,9 @@ detector slightly *worse* than its own classical baseline, and both are barely a
 what an image is *of*, and are trained to be invariant to exactly the compression and blending artefacts a face swap
 leaves behind. A Haar face-crop stage runs first, but I did not record its hit rate in a results file, so I make no claim about it here. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
 
-On RetinaMNIST, 72.0% accuracy sits just above what "always predict normal" scores (70.2%). Stratified by severity, with grade 0 counted as normal, the model gets 71% of grade-0 cases right, 50% of 4 grade-1 cases, 100% of 4 grade-2, 67% of 9 grade-3 and 100% of 2 grade-4. Those counts are tiny, so the severity pattern is not yet reliable.
+On RetinaMNIST, 72.0% test accuracy is **below** what always predicting "normal" would score on the same 75 test
+images (56 are grade 0, so 74.7%). The 70.2% figure in the results file is the normal share of the whole sampled pool,
+not of the test set, so it is the wrong comparison. Stratified by severity, with grade 0 counted as normal, the model gets 71% of grade-0 cases right, 50% of 4 grade-1 cases, 100% of 4 grade-2, 67% of 9 grade-3 and 100% of 2 grade-4. Those counts are tiny, so the severity pattern is not yet reliable.
 
 ## Read this before quoting any number
 

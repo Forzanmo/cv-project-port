@@ -1,5 +1,7 @@
 # Milestone 3: Deep Vision — CNN + Transfer Learning
 
+![Leaf-disease classifier (project 13)](../../assets/p13_leaf_disease.gif)
+
 Projects 13–15 and 18. Each module's docstring states the pipeline from the course brief and which stretch goal it
 implements. Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`,
 through `python app.py`, or through the MCP server. Synthetic results are in
@@ -55,7 +57,8 @@ diabetic-retinopathy grades (grade 0 is judged by being called normal, every oth
 | Test images | 56 | 4 | 4 | 9 | 2 |
 | Correct | 71.4% | 50.0% | 100% | 66.7% | 100% |
 
-Overall accuracy is 72.0%, just above the 70.2% that always predicting "normal" scores, which is why the brief asks for
+Overall accuracy is 72.0%, below the 74.7% that always predicting "normal" scores on the same 75 test images (the
+70.2% in the results file is the normal share of the whole pool, not of the test set), which is why the brief asks for
 precision, recall and a confusion matrix on imbalanced medical data. Sensitivity is 73.7%. With two to nine test cases
 per grade, none of these severity figures is reliable yet.
 

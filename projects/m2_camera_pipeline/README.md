@@ -1,5 +1,7 @@
 # Milestone 2: Camera & Image Pipeline Suite
 
+![ISP demo, stage by stage (project 11)](../../assets/p11_isp_demo.gif)
+
 Projects 7–12. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md).
