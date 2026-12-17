@@ -198,6 +198,9 @@ def occupancy_chart(rates, width=640, height=240):
     pipeline="bay ROIs -> edge density (+MOG2) per bay -> classify -> temporal smoothing",
     stretch="Occupancy-rate chart over the clip",
     harsh_aware=True,
+    needs_dataset=("Annotated aerial car park (data/parking/annotations.json, written by "
+                   "scripts/import_parking.py). Without it the clip arm still runs on a "
+                   "synthetic scene."),
     params=[Param("video", "string", "Fixed-camera clip (omit for synthetic)"),
             Param("stills", "string", "annotations.json from scripts/import_parking.py; scored "
                                       "separately from the clip because it has no time axis"),
@@ -309,6 +312,11 @@ def run(video=None, stills=None, bays=None, calibration=None, cue="both", max_fr
             "accuracy_pct_by_cue": metrics.get("accuracy_pct_by_cue"),
             "temporal_cues_applicable": True,
         }
+        # Real data for this project means the annotated car parks. The clip arm
+        # is still a synthetic scene, and the metrics keep the two apart.
+        metrics["is_real_data"] = True
+        metrics["data_source"] = (f"aerial car park stills, {still['bays_scored']} annotated bays "
+                                  f"over {still['frames_scored']} scenes (real); clip arm synthetic")
         r = still["per_bay"]
         summary += (f" Stills: {still['bays_scored']} annotated bays over "
                     f"{still['frames_scored']} car parks, edge cue "

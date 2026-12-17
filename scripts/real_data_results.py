@@ -51,6 +51,35 @@ def dataset_fingerprints(data_dir=ROOT / "data", max_files=200000):
     return out
 
 
+def compute_environment():
+    """What the numbers were computed on.
+
+    A frozen backbone gives the same features on CPU and GPU only if TF32 is
+    off (it is, by default -- see cvkit.learn), so the device and that setting
+    both belong in the provenance: without them a reader cannot tell whether a
+    small disagreement with CI is a bug or arithmetic.
+    """
+    info = {"torch": None, "device": "cpu", "gpu": None, "tf32": None}
+    try:
+        import torch
+
+        from cvkit import learn
+
+        info["torch"] = torch.__version__
+        info["device"] = str(learn.torch_device())
+        # Read after the projects have run, so this is the flag the features
+        # were actually extracted under, not torch's default.
+        info["tf32"] = bool(getattr(torch.backends.cudnn, "allow_tf32", False))
+        info["CVKIT_TF32"] = os.environ.get("CVKIT_TF32", "(unset: off)")
+        info["CVKIT_DEVICE"] = os.environ.get("CVKIT_DEVICE", "(unset: auto)")
+        if torch.cuda.is_available():
+            info["gpu"] = torch.cuda.get_device_name(0)
+            info["cuda"] = torch.version.cuda
+    except Exception as exc:                           # noqa: BLE001 - torch is optional
+        info["torch"] = f"unavailable: {exc!r}"
+    return info
+
+
 def main():
     rows, missing = [], []
     for p in registry.all_projects():
@@ -69,7 +98,7 @@ def main():
         "python": platform.python_version(), "platform": platform.platform(),
         "CVKIT_BACKBONE": os.environ.get("CVKIT_BACKBONE", "(unset: classical)"),
         "CVKIT_BACKBONE_STRICT": os.environ.get("CVKIT_BACKBONE_STRICT", "0"),
-        "seed": 0, "datasets": dataset_fingerprints(),
+        "seed": 0, "compute": compute_environment(), "datasets": dataset_fingerprints(),
         "runner": (f"GitHub Actions run {os.environ.get('GITHUB_RUN_ID')}"
                    if os.environ.get("GITHUB_ACTIONS") == "true" else "local"),
         "not_found": [f"{p.id} {p.title}" for p in missing],
