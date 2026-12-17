@@ -92,8 +92,8 @@ CI and covered by `tests/test_labs.py`. Headlines:
 | 3 Harris from scratch | correlates **1.0000** with `cv2.cornerHarris` using OpenCV's own box window |
 | 4 SIFT/ORB ablation | ratio test lifts SIFT precision 23% → 67%, ORB 16% → 69%; full table per threshold |
 | 6 Camera calibration | RMS **0.415 px**, focal length recovered to 0.29%. RMS stays flat 3→15 views while focal error moves 3× — RMS measures self-consistency, not accuracy |
-| 10 CIFAR-10 from scratch | CNN **69.5%** vs MLP **39.8%**, with the MLP holding 7.7x the parameters |
-| 11 Transfer on flowers | frozen MobileNetV2 **88.5%** vs **44.5%** from scratch, in a tenth of the time |
+| 10 CIFAR-10 from scratch | CNN **69.5%** vs MLP **39.5%**, with the MLP holding 7.7x the parameters |
+| 11 Transfer on flowers | frozen MobileNetV2 **88.5%** vs **43.5%** from scratch, in a small fraction of the training time |
 | 12 Lucas–Kanade | 0.22 px endpoint error; the pyramid is worth nothing below ~10 px/step and everything above it |
 | 12b Background subtraction | KNN best overall IoU (0.76) but loses a parked object entirely; slow running average scores 0.69 and keeps 94% of it |
 | 13 Segmentation IoU/Dice | clean: k-means 0.980 > GrabCut 0.971 > Otsu 0.914 > watershed 0.803 > adaptive 0.446. Under shadow only GrabCut holds (0.982); everything else falls below 0.25 |

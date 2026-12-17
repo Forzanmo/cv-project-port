@@ -126,24 +126,28 @@ a single headline number hides which question it won.
 
 Five Tier-3 projects run on real datasets with a **frozen ImageNet MobileNetV3** backbone and a linear head.
 Nothing anywhere in this repo is fine-tuned; the briefs ask for a frozen backbone plus a new head, and every metric
-names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md).
+names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md),
+rerun on 17 December 2026 on a GitHub Actions runner from public sources, with the commit, backbone and dataset hashes
+recorded. Projects 13, 14 and 17 reproduced their earlier numbers exactly.
 
 | # | Project | Dataset | Classical baseline | Frozen MobileNetV3 |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32x32, 38 classes | 41.1% | **85.3%** |
 | 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 25.0% per word |
-| 15 | Deepfake detector | Yonsei real-and-fake faces | 54.4% | 53.6% |
+| 15 | Deepfake detector | Yonsei real-and-fake faces | 54.4% | 53.6% (earlier run, not reproduced: [why](reports/REAL_DATA_RESULTS_EARLIER.md)) |
 | 17 | Crowd density | ShanghaiTech Part B | MAE 68.5 | **MAE 30.8** |
-| 18 | Medical screening | RetinaMNIST, 5 severity grades | 70.7% | 72.0% |
+| 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
 
 **The two rows that did not improve are the most useful ones.** A pretrained ImageNet backbone made the deepfake
 detector slightly *worse* than its own classical baseline, and both are barely above chance. ImageNet features describe
 what an image is *of*, and are trained to be invariant to exactly the compression and blending artefacts a face swap
 leaves behind. A Haar face-crop stage reports an 86.1% detection rate on already-cropped real/fake faces; it is not an in-the-wild detection benchmark. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
 
-On RetinaMNIST, 72.0% test accuracy is **below** what always predicting "normal" would score on the same 75 test
-images (56 are grade 0, so 74.7%). The 70.2% figure in the results file is the normal share of the whole sampled pool,
-not of the test set, so it is the wrong comparison. Stratified by severity, with grade 0 counted as normal, the model gets 71% of grade-0 cases right, 50% of 4 grade-1 cases, 100% of 4 grade-2, 67% of 9 grade-3 and 100% of 2 grade-4. Those counts are tiny, so the severity pattern is not yet reliable.
+On RetinaMNIST the rerun uses 1,020 images (306 held out). The frozen backbone scores 70.9%, a little **below** its
+own classical baseline (72.2%) and only just above always predicting "normal" on the same test set (209 of 306 are
+grade 0, so 68.3%). It catches 53.6% of abnormal cases. Stratified by severity, with grade 0 counted as normal, it gets
+78.9% of 209 grade-0 cases right, 33.3% of 15 grade-1, 43.3% of 30 grade-2, 63.2% of 38 grade-3 and 71.4% of 14
+grade-4. The earlier run (72.0% on 75 test images, below a 74.7% baseline) used a smaller sample and is superseded.
 
 ## Read this before quoting any number
 
@@ -191,7 +195,7 @@ app.py            Gradio demo, one tab per project, each with a pipeline-stage s
 
 - Synthetic benchmarks provide reproducible ground truth, but do not establish real-world accuracy. The real face dataset dropped the deepfake result to near chance and the pretrained backbone did not improve it.
 - Method selection depends on failure modes: enhancement improved night document scans, while the synthetic parking benchmark showed it can amplify noise and reduce occupancy accuracy.
-- Validation needs meaningful comparison metrics: camera calibration's reprojection RMS alone does not establish recovered focal-length accuracy. The medical model's 72.0% accuracy is below the held-out always-normal baseline (56/75 = 74.7%).
+- Validation needs meaningful comparison metrics: camera calibration's reprojection RMS alone does not establish recovered focal-length accuracy. The medical model's 70.9% accuracy is only just above the held-out always-normal baseline (209/306 = 68.3%) and below its classical baseline (72.2%).
 - Shared interfaces, reproducible benchmarks and clearly labeled data provenance make the experiments easier to compare and rerun.
 
 These statements summarize repository evidence, not an account of personal actions. The owner can add a personal reflection after reviewing the demos.

@@ -18,16 +18,18 @@ and the project catalog; the full list with IDs is [`SUBMISSION_TRACEABILITY.csv
 - [x] No broken relative links (`python scripts/check_links.py`)
 - [x] Demo app starts and serves HTTP 200 (`python app.py`)
 - [x] Lab 13 IoU table kept in the Milestone 4 README
+- [x] Real-data results for projects 13, 14, 17, 18 and labs 10-11 rerun with torch from public sources, with provenance (`reports/REAL_DATA_RESULTS.md`, `reports/LABS.md`)
 - [x] Dataset register with licences and capture checklists ([`DATASET_REGISTER.md`](DATASET_REGISTER.md), [`CAPTURE_CHECKLISTS.md`](CAPTURE_CHECKLISTS.md))
 
 ## Owner actions still open (see [`REMAINING_ACTIONS.md`](REMAINING_ACTIONS.md))
 
 - [ ] Self-captured photos/clips for projects 1-12 and 16, scored with `scripts/captures.py run`
-- [ ] Real-data results and labs 10-11 re-run with torch at the final commit
 - [ ] Own phone calibrated with a printed checkerboard
+- [ ] Real RAW photo plus the phone's JPEG for project 11
 - [ ] Five "What I learned" sections in the owner's own words
 - [ ] TA confirms the single monorepo is acceptable
 - [ ] Syllabus confirms the lab 5-9 mapping
+- [ ] Kaggle secrets added so project 15 can be rerun
 - [ ] Online demo published (static Space, `HF_TOKEN` secret)
-- [ ] Branch merged to `main` after CI passes on the merge, PRs #1 and #2 closed, `v1.0.0-submission` tagged
+- [ ] Pull request #3 merged to `main` after CI passes on it, PRs #1 and #2 closed, `v1.0.0-submission` tagged
 - [ ] Instructor/TA given access to the private repository

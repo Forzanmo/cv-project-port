@@ -15,8 +15,8 @@ groups too, the lab number given to each topic is this repository's own numberin
 | 6 (inferred) | Phone camera calibration | `labs/m2_camera_pipeline/lab06_camera_calibration.py`, `scripts/calibrate_camera.py` | Lab module | `reports/LABS.md` (synthetic known camera; no calibration of the owner's phone yet) |
 | One of 7–9 (inferred) | Mini-ISP from RAW | `projects/m2_camera_pipeline/p11_isp_demo.py` | Capstone project 11 | `reports/SCOREBOARD.md` |
 | The other two of 7–9 | Not named in the guide | No dedicated module. Related capstone work: project 10 (HDR exposure fusion), project 12 (ArUco pose) | Unmapped: check syllabus | — |
-| 10 | CIFAR-10 classifiers, CNN from scratch | `labs/m3_deep_vision/lab10_cifar10_cnn.py` | Lab module (needs torch) | `reports/LABS.md`, carried forward from commit `b44365b` |
-| 11 | MobileNetV2 transfer learning on flowers | `labs/m3_deep_vision/lab11_transfer_flowers.py`, `space/` (browser demo) | Lab module (needs torch) | `reports/LABS.md`, carried forward from commit `b44365b` |
+| 10 | CIFAR-10 classifiers, CNN from scratch | `labs/m3_deep_vision/lab10_cifar10_cnn.py` | Lab module (needs torch) | `reports/LABS.md`, rerun 17 Dec 2026 on GitHub Actions |
+| 11 | MobileNetV2 transfer learning on flowers | `labs/m3_deep_vision/lab11_transfer_flowers.py`, `space/` (browser demo) | Lab module (needs torch) | `reports/LABS.md`, rerun 17 Dec 2026 on GitHub Actions |
 | 12 | Lucas–Kanade tracking; background subtraction / vehicle counting | `labs/m4_motion_segmentation/lab12_lucas_kanade.py`, `lab12b_background_subtraction.py`, project 16 | Two lab modules + capstone | `reports/LABS.md` |
 | 13 | Segmentation methods by IoU/Dice | `labs/m4_motion_segmentation/lab13_segmentation_iou.py` | Lab module | `reports/LABS.md`, table in the milestone 4 README |
 

@@ -3,7 +3,8 @@
  "status_values": {
   "verified": "the source file records it and is current",
   "stale": "the number stands but other fields of the source entry are out of date; rerun noted",
-  "carried_forward": "from an earlier committed run that CI cannot repeat (needs torch or data)"
+  "carried_forward": "from an earlier committed run that CI cannot repeat (needs torch or data)",
+  "not_reproduced": "from an earlier committed run that could not be repeated; kept in a separate file with the reason"
  },
  "claims": [
   {
@@ -14,7 +15,7 @@
    "source_text": "41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3%",
    "data": "real (PlantVillage 32x32)",
    "status": "verified",
-   "note": "Run predates provenance recording: no commit or dataset hash in the file."
+   "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) with commit, backbone and dataset hashes recorded. Reproduced the earlier number exactly."
   },
   {
    "id": "lab06_calibration",
@@ -34,27 +35,27 @@
    "source_text": "Character accuracy 87.1%, word accuracy 25.0%",
    "data": "real (AHCD)",
    "status": "verified",
-   "note": "Word images are composed from real letters, not real handwritten words."
+   "note": "Word images are composed from real letters, not real handwritten words. Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) with commit, backbone and dataset hashes recorded. Reproduced exactly."
   },
   {
    "id": "p15_deepfake",
    "readme": "README.md",
-   "readme_text": "| 54.4% | 53.6% |",
-   "source": "reports/REAL_DATA_RESULTS.md",
+   "readme_text": "| 54.4% | 53.6% (earlier run, not reproduced",
+   "source": "reports/REAL_DATA_RESULTS_EARLIER.md",
    "source_text": "54.4% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 53.6%",
    "data": "real (Yonsei real/fake faces)",
-   "status": "stale",
-   "note": "Accuracy stands; the file's per-difficulty recall is from a run that scored the wrong class. Rerun to refresh."
+   "status": "not_reproduced",
+   "note": "The Yonsei set is only on Kaggle and the runner has no Kaggle credentials, so the 17 Dec rerun skipped it. Earlier run, no provenance; its per-difficulty recall scored the wrong class."
   },
   {
    "id": "p15_face_detection",
    "readme": "README.md",
    "readme_text": "86.1% detection rate",
-   "source": "reports/REAL_DATA_RESULTS.md",
+   "source": "reports/REAL_DATA_RESULTS_EARLIER.md",
    "source_text": "\"face_detection_rate\": 0.8612",
    "data": "real (Yonsei real/fake faces)",
-   "status": "verified",
-   "note": "Detector agreement on pre-cropped faces, not detection performance in the wild."
+   "status": "not_reproduced",
+   "note": "Detector agreement on pre-cropped faces, not detection performance in the wild. Earlier run; not reproduced (Kaggle-only data)."
   },
   {
    "id": "p17_crowd_mae",
@@ -64,27 +65,27 @@
    "source_text": "baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76",
    "data": "real (ShanghaiTech Part B)",
    "status": "verified",
-   "note": ""
+   "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) with commit, backbone and dataset hashes recorded. Reproduced exactly."
   },
   {
    "id": "p18_retina_accuracy",
    "readme": "README.md",
-   "readme_text": "| 70.7% | 72.0% |",
+   "readme_text": "| 72.2% | 70.9% |",
    "source": "reports/REAL_DATA_RESULTS.md",
-   "source_text": "70.7% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 72.0%",
+   "source_text": "classical features + kNN: 72.2% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 70.9%",
    "data": "real (RetinaMNIST)",
-   "status": "stale",
-   "note": "Accuracy stands; the file's 'always normal' 70.2% is the whole-pool share. The README's test-set baseline 74.7% (56 of 75) is computed from the by_severity counts in the same file; the code now reports it directly."
+   "status": "verified",
+   "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) with commit, backbone and dataset hashes recorded. Larger sample than the earlier run (306 test images instead of 75), so the number changed from 72.0%."
   },
   {
    "id": "p18_test_baseline",
    "readme": "README.md",
-   "readme_text": "(56 are grade 0, so 74.7%)",
+   "readme_text": "(209 of 306 are\ngrade 0, so 68.3%)",
    "source": "reports/REAL_DATA_RESULTS.md",
-   "source_text": "\"n_test\": 56",
+   "source_text": "\"always_predict_normal_accuracy\": 0.683",
    "data": "real (RetinaMNIST)",
    "status": "verified",
-   "note": "56 of n_test 75 in the same entry."
+   "note": "Majority-class accuracy on the held-out test set, reported directly by the code."
   },
   {
    "id": "bench_bubble_night",
@@ -149,22 +150,22 @@
   {
    "id": "lab10_cifar",
    "readme": "docs/COMPLIANCE.md",
-   "readme_text": "Conv net **69.5%** vs MLP **39.8%**",
+   "readme_text": "Conv net **69.5%** vs MLP **39.5%**",
    "source": "reports/LABS.md",
-   "source_text": "CNN 69.5% vs MLP 39.8%",
+   "source_text": "CNN 69.5% vs MLP 39.5%",
    "data": "real (CIFAR-10)",
-   "status": "carried_forward",
-   "note": "Lab 10 needs torch; CI skips it. Carried forward from the run at commit b44365b."
+   "status": "verified",
+   "note": "Lab 10 needs torch; CI skips it. Rerun 17 Dec 2026 on GitHub Actions run 50014593871 (MLP moved from 39.8% to 39.5%)."
   },
   {
    "id": "lab11_flowers",
    "readme": "docs/COMPLIANCE.md",
-   "readme_text": "**88.5%** against **44.5%**",
+   "readme_text": "**88.5%** against **43.5%**",
    "source": "reports/LABS.md",
-   "source_text": "88.5% on 200 held-out flowers across 20 classes (chance 5.0%), against 44.5%",
+   "source_text": "88.5% on 200 held-out flowers across 20 classes (chance 5.0%), against 43.5%",
    "data": "real (Flowers-102)",
-   "status": "carried_forward",
-   "note": "Lab 11 needs torch; CI skips it. Carried forward from the run at commit b44365b."
+   "status": "verified",
+   "note": "Lab 11 needs torch; CI skips it. Rerun 17 Dec 2026 on GitHub Actions run 50014593871 (from-scratch arm moved from 44.5% to 43.5%)."
   },
   {
    "id": "p11_isp_psnr",
