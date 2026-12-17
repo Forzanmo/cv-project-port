@@ -5,28 +5,30 @@ Portfolio Project Catalog. Every status below points at evidence in the repo; th
 [`SUBMISSION_TRACEABILITY.csv`](SUBMISSION_TRACEABILITY.csv), and the clean-clone command log is
 [`reports/FINAL_VERIFICATION.md`](../reports/FINAL_VERIFICATION.md).
 
-**Verdict: NOT READY for final submission.** The code, tests, documentation and tooling are in submission shape; the
-gaps are evidence only the owner can produce (self-captured data, a real-data re-run, personal reflections) and
-decisions only the owner or the TA can make (monorepo, publishing, merging).
+**Verdict: NOT READY for final submission.** The code, tests, documentation and tooling are in submission shape,
+and the real-data results now have a verified rerun. The gaps are evidence only the owner can produce (self-captured
+data, own phone calibration, personal reflections, Kaggle access for project 15) and decisions only the owner or the
+TA can make (monorepo, publishing, merging, access).
 
-## Readiness score
+## Readiness score (recalculated after the 17 December rerun)
 
-Weights are the ones set for this audit. A component scores full marks only with evidence.
+Weights are the ones set for this audit. A component scores full marks only with evidence. Previous score 72.5.
 
-| Component | Weight | Score | Why not full |
+| Component | Weight | Score | Deductions, each with its reason |
 |---|---|---|---|
-| Four milestones | 20 | 15.5 | Milestone 2 has no real phone calibration or RAW pair; Milestone 3's labs 10-11 are carried forward and the online demo is not live; monorepo awaits TA confirmation |
-| 18 project pipelines | 25 | 22 | Pipelines: 14 Met, 4 Partly (12, 14, 15, 16). Stretch goals: 14 Met, 3 Partly (11, 16, 17), 1 Not met (13, hosted demo) |
-| Dataset and real-world validation | 15 | 4 | 5 projects on real public datasets, results partly stale; 0 of 13 self-captured sets collected |
-| Experimental correctness | 15 | 12 | Bugs fixed and covered by tests (below); project 15 and 18 entries in `REAL_DATA_RESULTS.md` are stale until re-run |
-| README and documentation | 10 | 8 | Five reflections pending owner review |
-| Testing and CI | 10 | 9 | 69 tests and 11 clean-clone steps pass at `67d5b4e`, CI green there; CI on the merge into `main` has not run yet |
-| Accessibility and delivery | 5 | 2 | Online demo prepared, not published; repository private |
-| **Total** | **100** | **72.5** | |
+| Four milestones | 20 | 16 | −2: Milestone 2 has no calibration of the owner's own phone and no real RAW pair. −1: Milestone 3's online demo is prepared but not published. −1: the monorepo layout awaits the TA's answer. (Labs 10-11 are no longer carried forward: +0.5) |
+| 18 project pipelines | 25 | 22 | −2: four pipelines only Partly met (12, 14, 15, 16). −1: stretch goals Partly met for 11, 16 and 17 and not met for 13 (hosted demo). Unchanged: no pipeline code changed in this pass |
+| Dataset and real-world validation | 15 | 5 | −9: none of the 13 self-captured data sets exists. −1: project 15 rests on an earlier run that could not be reproduced (Kaggle-only data) and project 16 has no real clip. Four real-data projects (13, 14, 17, 18) and labs 10-11 now have a provenance-recorded rerun (+1) |
+| Experimental correctness | 15 | 13.5 | −1: project 15's numbers come from an earlier run with no provenance and a known mislabelling in its per-difficulty breakdown. −0.5: lab 12b's KNN subtractor is not bit-reproducible run to run. (Project 18 now compares against the right baseline on a 306-image test set: +1.5) |
+| README and documentation | 10 | 8 | −2: five "What I learned" sections are pending the owner's own words |
+| Testing and CI | 10 | 9.5 | −0.5: CI has not run on the merge into `main`, and the torch labs and real-data results run only on request, not on every push |
+| Accessibility and delivery | 5 | 2 | −2: online demo not published. −1: repository private and not yet shared with the instructor; not merged or tagged |
+| **Total** | **100** | **76** | |
 
-The earlier 82% estimate (first review, same day) used a looser, unweighted reading. This score is lower because the
-weighted rubric gives real-world data 15 points and that is where the largest gap is; nothing that worked before was
-broken.
+The score rose because evidence improved, not because the rubric was relaxed: the real-data numbers and labs 10-11
+were rerun from public sources on a GitHub Actions runner, with the commit, backbone and dataset hashes recorded, and
+the whole branch passed a fresh-clone run and CI at `fadaf64`. Project 18's new result is less flattering than the
+old one (70.9%, below its own classical baseline), and the README says so.
 
 ## What changed on this branch
 
@@ -47,7 +49,8 @@ broken.
 
 | Item | Reason |
 |---|---|
-| Real-data re-run at the final commit | Dataset hosts are unreachable from the verification machine and torch is not installed there |
+| Project 15 rerun | The Yonsei dataset is only on Kaggle; it needs the owner's Kaggle key as a repository secret. Unofficial mirrors were not used because their provenance is unknown |
+| Project 16 on real data | No real junction clip or labelled crops exist yet |
 | Self-captured data | Needs the owner's camera |
 | Reflections | Must be the owner's own words |
 | Online demo, merge to `main`, release tag, visibility | Need the owner's authorization (and an `HF_TOKEN` secret for the demo) |
