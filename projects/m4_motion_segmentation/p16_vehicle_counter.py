@@ -16,6 +16,8 @@ it, and the metrics should not hide that.
 """
 from __future__ import annotations
 
+import pathlib
+
 import cv2
 import numpy as np
 
@@ -25,7 +27,58 @@ from cvkit.registry import Param, Result, register
 CLASSES = ["car", "bus", "truck", "motorcycle"]
 
 
-def train_classifier(seeds=(11, 12, 13, 14)):
+def read_video(path, max_frames=600, stride=1):
+    """Read frames from a real clip. Raises if the file cannot be opened or holds no
+    frames, so a bad path can never fall back silently to the synthetic junction."""
+    cap = cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        raise FileNotFoundError(f"cannot open video: {path}")
+    fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
+    frames, i = [], 0
+    while len(frames) < max_frames:
+        ok, f = cap.read()
+        if not ok:
+            break
+        if i % stride == 0:
+            frames.append(f)
+        i += 1
+    cap.release()
+    if not frames:
+        raise ValueError(f"no frames could be read from {path}")
+    return frames, fps
+
+
+def crops_from_folder(root, size=48):
+    """Labelled real crops at ``root/<class>/*.jpg`` (class names from CLASSES).
+    Returns (crops, labels, sizes) or None when the folder holds fewer than two
+    known classes."""
+    root = pathlib.Path(root)
+    if not root.is_dir():
+        raise FileNotFoundError(f"crop folder not found: {root}")
+    crops, labels, sizes = [], [], []
+    for ci, cname in enumerate(CLASSES):
+        for f in sorted(p for p in (root / cname).glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".bmp")):
+            im = cv2.imread(str(f))
+            if im is None or min(im.shape[:2]) < 8:
+                continue
+            h, w = im.shape[:2]
+            crops.append(cv2.resize(im, (size, size)))
+            labels.append(ci)
+            sizes.append((w, h))
+    if len(set(labels)) < 2:
+        return None
+    return crops, labels, sizes
+
+
+def train_classifier(seeds=(11, 12, 13, 14), crops_dir=None):
+    if crops_dir:
+        got = crops_from_folder(crops_dir)
+        if got is None:
+            raise ValueError(f"{crops_dir} needs crops for at least two of {CLASSES}")
+        crops, labels, sizes = got
+        feats, used = learn.extract_features(crops)
+        feats = np.hstack([feats, footprint(sizes)])
+        return learn.fit_head(feats, labels, backbone=used), used, f"real crops ({len(crops)} from {crops_dir})"
     crops, labels, sizes = [], [], []
     for s in seeds:
         frames, truth = synth.traffic_clip(40, seed=s)
@@ -39,7 +92,7 @@ def train_classifier(seeds=(11, 12, 13, 14)):
                 sizes.append((w, h))
     feats, used = learn.extract_features(crops)
     feats = np.hstack([feats, footprint(sizes)])
-    return learn.fit_head(feats, labels, backbone=used), used
+    return learn.fit_head(feats, labels, backbone=used), used, "synthetic junction crops"
 
 
 def footprint(sizes):
@@ -96,6 +149,9 @@ class Tracker:
     needs_dataset="optional traffic clip; synthetic junction used otherwise",
     harsh_aware=True,
     params=[Param("video", "string", "Fixed-camera traffic clip (omit for synthetic)"),
+            Param("line_y_frac", "number", "Counting line height as a fraction of frame height (real video only)", default=0.62),
+            Param("crops_dir", "string", "Folder of labelled vehicle crops, <class>/*.jpg, to train the classifier on"),
+            Param("max_frames", "integer", "Most frames to read from a real video", default=600),
             Param("calibration", "string", "Path to calibration.npz; the speed scale is derived from it instead of assumed"),
             Param("camera_height_m", "number", "Camera height above the road, used with calibration", default=6.0),
             Param("camera_pitch_deg", "number", "Camera tilt from horizontal (90 = straight down)", default=35.0),
@@ -105,9 +161,18 @@ class Tracker:
             Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(video=None, calibration=None, camera_height_m=6.0, camera_pitch_deg=35.0,
-        metres_per_pixel=0.06, fps=10.0, condition="clean", enhance=False, seed=0) -> Result:
-    frames, truth = synth.traffic_clip(60, seed=seed)
+def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibration=None,
+        camera_height_m=6.0, camera_pitch_deg=35.0, metres_per_pixel=0.06, fps=10.0,
+        condition="clean", enhance=False, seed=0) -> Result:
+    if video:
+        frames, video_fps = read_video(video, max_frames=int(max_frames))
+        if video_fps and video_fps > 0:
+            fps = video_fps
+        truth = None
+        line_y = int(frames[0].shape[0] * float(line_y_frac))
+    else:
+        frames, truth = synth.traffic_clip(60, seed=seed)
+        line_y = truth["line_y"]
     frames = [harsh.degrade(f, condition, seed + i) for i, f in enumerate(frames)]
     if enhance:
         frames = [harsh.enhance(f, "light") for f in frames]
@@ -121,9 +186,9 @@ def run(video=None, calibration=None, camera_height_m=6.0, camera_pitch_deg=35.0
         scale_source = (f"calibration.npz (f={float((K[0, 0] + K[1, 1]) / 2):.0f} px, "
                         f"h={camera_height_m} m, pitch={camera_pitch_deg} deg, "
                         "image-centre scale)")
-    head, used = train_classifier()
-    line_y = truth["line_y"]
+    head, used, train_source = train_classifier(crops_dir=crops_dir)
     dets = detect(frames)
+    pairs = []   # (predicted, true) class per counted vehicle, synthetic only
     tracker = Tracker()
     counts, speeds, vis_frames = {c: 0 for c in CLASSES}, [], []
     for t, (f, boxes) in enumerate(zip(frames, dets)):
@@ -143,6 +208,13 @@ def run(video=None, calibration=None, camera_height_m=6.0, camera_pitch_deg=35.0
                 cls = CLASSES[int(np.bincount(tr["cls"]).argmax())]
                 counts[cls] += 1
                 tr["counted"] = True
+                if truth is not None:
+                    gt = [b for b in truth["boxes"] if b["frame"] == t]
+                    if gt:
+                        cx, cy = tr["c"]
+                        near = min(gt, key=lambda b: (b["box"][0] + b["box"][2] / 2 - cx) ** 2
+                                   + (b["box"][1] + b["box"][3] / 2 - cy) ** 2)
+                        pairs.append((cls, near["class"]))
                 if len(tr["hist"]) > 2:
                     d = np.linalg.norm(tr["hist"][-1] - tr["hist"][0]) / (len(tr["hist"]) - 1)
                     speeds.append(d * metres_per_pixel * fps * 3.6)
@@ -151,6 +223,20 @@ def run(video=None, calibration=None, camera_height_m=6.0, camera_pitch_deg=35.0
                 cv2.putText(vis, CLASSES[tr["cls"][-1]], (x, y - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.5, viz.WHITE, 1, cv2.LINE_AA)
         vis_frames.append(viz.label(vis, f"count {sum(counts.values())}", (10, 24), viz.YELLOW))
     total = sum(counts.values())
+    if truth is None:
+        h, w = frames[0].shape[:2]
+        metrics = {"data_source": f"video {pathlib.Path(str(video)).name}", "is_real_data": True,
+                   "frames_read": len(frames), "frame_size": [int(w), int(h)], "fps_used": round(float(fps), 2),
+                   "line_y": line_y, "counted_total": total, "counted_by_class": counts,
+                   "ground_truth": "none supplied; counts are unverified",
+                   "classifier_trained_on": train_source,
+                   "mean_speed_kmh": round(float(np.mean(speeds)), 1) if speeds else None,
+                   "metres_per_pixel": round(float(metres_per_pixel), 5),
+                   "scale_source": scale_source, "calibration_rms_px": cal_rms,
+                   "classifier_backbone": used, "condition": condition, "enhanced": enhance}
+        return Result(metrics=metrics, images={"result": vis_frames[len(vis_frames) // 2]}, frames=vis_frames[::2],
+                      summary=f"[{metrics['data_source']}, {len(frames)} frames] counted {total}; by class {counts}. "
+                              "No ground truth supplied, so this is a count, not an accuracy.")
     tc = truth["counts"]
     per_class_err = {c: abs(counts[c] - tc.get(c, 0)) for c in CLASSES}
     metrics = {"data_source": "synthetic junction", "is_real_data": False,
@@ -158,6 +244,11 @@ def run(video=None, calibration=None, camera_height_m=6.0, camera_pitch_deg=35.0
                "count_error": abs(total - truth["total"]),
                "counted_by_class": counts, "true_by_class": {c: tc.get(c, 0) for c in CLASSES},
                "class_correct_pct": round(100 * (1 - sum(per_class_err.values()) / max(2 * truth["total"], 1)), 1),
+               "class_correct_pct_definition": "agreement of per-class tallies with the true tallies, not per-vehicle accuracy",
+               "per_vehicle_class_accuracy_pct": (round(100 * sum(p == g for p, g in pairs) / len(pairs), 1)
+                                                  if pairs else None),
+               "per_vehicle_pairs": len(pairs),
+               "classifier_trained_on": train_source,
                "mean_speed_kmh": round(float(np.mean(speeds)), 1) if speeds else None,
                "metres_per_pixel": round(float(metres_per_pixel), 5),
                "scale_source": scale_source, "calibration_rms_px": cal_rms,
