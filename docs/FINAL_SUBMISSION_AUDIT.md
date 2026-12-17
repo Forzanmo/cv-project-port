@@ -3,7 +3,7 @@
 Branch `readme-submission-fixes`. Checked against the CSE381 Student Portfolio & GitHub Guide and the Capstone &
 Portfolio Project Catalog. Every status below points at evidence in the repo; the requirement-by-requirement list is
 [`SUBMISSION_TRACEABILITY.csv`](SUBMISSION_TRACEABILITY.csv), and the clean-clone command log is
-`reports/FINAL_VERIFICATION.md`.
+[`reports/FINAL_VERIFICATION.md`](../reports/FINAL_VERIFICATION.md).
 
 **Verdict: NOT READY for final submission.** The code, tests, documentation and tooling are in submission shape; the
 gaps are evidence only the owner can produce (self-captured data, a real-data re-run, personal reflections) and
@@ -20,7 +20,7 @@ Weights are the ones set for this audit. A component scores full marks only with
 | Dataset and real-world validation | 15 | 4 | 5 projects on real public datasets, results partly stale; 0 of 13 self-captured sets collected |
 | Experimental correctness | 15 | 12 | Bugs fixed and covered by tests (below); project 15 and 18 entries in `REAL_DATA_RESULTS.md` are stale until re-run |
 | README and documentation | 10 | 8 | Five reflections pending owner review |
-| Testing and CI | 10 | 9 | 69 tests pass on a fresh clone; CI on the merge into `main` has not run yet |
+| Testing and CI | 10 | 9 | 69 tests and 11 clean-clone steps pass at `67d5b4e`, CI green there; CI on the merge into `main` has not run yet |
 | Accessibility and delivery | 5 | 2 | Online demo prepared, not published; repository private |
 | **Total** | **100** | **72.5** | |
 
