@@ -61,3 +61,16 @@ def test_committed_after_measurement_is_of_the_current_p16_source():
     src = ROOT / "projects" / "m4_motion_segmentation" / "p16_vehicle_counter.py"
     current = hashlib.sha256(src.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     assert doc["after"]["provenance"]["p16_source_sha256"] == current
+
+
+def test_provenance_says_whether_the_p16_source_is_the_commits():
+    """Breaks if the file can again name a commit whose P16 code is not the code
+    that ran: 66c347d holds the pre-fix classifier, so today's source must not match it."""
+    import subprocess
+
+    R = _load()
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    tracked_clean = subprocess.check_output(
+        ["git", "status", "--porcelain", "--", str(R.SOURCE)], cwd=ROOT, text=True).strip() == ""
+    assert R.source_matches_commit(head) is tracked_clean
+    assert R.source_matches_commit("66c347d") is False

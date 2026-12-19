@@ -54,6 +54,16 @@ def source_sha256(path=SOURCE):
     return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def source_matches_commit(commit, path=SOURCE):
+    """True when the P16 source on disk is byte-for-byte the one in ``commit``
+    (line endings normalised), so the recorded commit names the code that ran."""
+    rel = Path(path).resolve().relative_to(ROOT).as_posix()
+    try:
+        committed = subprocess.check_output(["git", "show", f"{commit}:{rel}"], cwd=ROOT)
+    except Exception:  # noqa: BLE001 - unknown commit or file: it cannot match
+        return False
+    return hashlib.sha256(committed.replace(b"\r\n", b"\n")).hexdigest() == source_sha256(path)
+
 def _git(*args):
     try:
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
@@ -75,6 +85,7 @@ def main(argv=None):
         "commit": _git("rev-parse", "HEAD"),
         "working_tree_clean": _git("status", "--porcelain") == "",
         "p16_source_sha256": source_sha256(),
+        "p16_source_matches_commit": source_matches_commit("HEAD"),
         "CVKIT_BACKBONE": os.environ.get("CVKIT_BACKBONE", "(unset: classical)"),
     }
     write_label(OUT, args.label, entry)
