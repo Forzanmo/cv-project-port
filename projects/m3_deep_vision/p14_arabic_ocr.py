@@ -64,23 +64,20 @@ def render_word(labels, seed, rng, bank=None, gap=14):
     pipeline="binarise -> connected components -> frozen features + head -> word reader",
     stretch="Word-level accuracy",
     needs_dataset="AHCD (data/ahcd/*.csv) from Kaggle mloey1/ahcd1",
-    params=[Param("n_words", "integer", "Words to read for the word-level score", default=40),
+    params=[Param("n_words", "integer", "Words to read for the word-level score", default=200),
             Param("word_len", "integer", "Characters per word", default=4),
             Param("seed", "integer", "Seed", default=0)],
 )
-def run(n_words=40, word_len=4, seed=0) -> Result:
+def run(n_words=200, word_len=4, seed=0) -> Result:
     real = datasets.ahcd(80, seed)
     if real:
         images, labels, names = real
         images = [cv2.resize(i, (48, 48)) for i in images]
+        raw = list(images)          # the letters as words show them, before normalisation
         source = "AHCD (real)"
-        bank = {}
-        for img, lab in zip(images, labels):
-            bank.setdefault(lab, []).append(img)
     else:
         images, labels, names = datasets.synthetic_glyphs(10, 40, seed)
         source = "synthetic glyph alphabet (real AHCD not found)"
-        bank = None
     # Train on the same tight-crop + pad normalisation the segmenter will produce,
     # otherwise the classifier sees a different distribution at test time.
     def normalise(img):
@@ -91,6 +88,13 @@ def run(n_words=40, word_len=4, seed=0) -> Result:
 
     images = [normalise(i) for i in images]
     tr, te = learn.split(len(images), 0.25, seed)
+    # Words are built only from test-split letters. A bank drawn from every image
+    # let a word reuse letters the classifier was trained on, inflating the score.
+    bank = None
+    if real:
+        bank = {}
+        for i in te:
+            bank.setdefault(labels[i], []).append(raw[i])
     feats, used = learn.extract_features(images)
     y = np.asarray(labels)
     head = learn.fit_head(feats[tr], y[tr], kind="linear", backbone=used, seed=seed)
@@ -98,7 +102,7 @@ def run(n_words=40, word_len=4, seed=0) -> Result:
     rep = classification_report(y[te], head.predict(feats[te]))
 
     rng = np.random.default_rng(seed)
-    classes = sorted(set(labels))
+    classes = sorted(bank) if bank else sorted(set(labels))   # a word letter needs a test-split image
     word_ok, char_ok, char_total, seg_ok = 0, 0, 0, 0
     sample_line, sample_read = None, ""
     for w in range(n_words):
@@ -123,7 +127,7 @@ def run(n_words=40, word_len=4, seed=0) -> Result:
                 cv2.putText(vis, str(p), (x, y0 - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.6, viz.RED, 2, cv2.LINE_AA)
             sample_vis = vis
     metrics = {"data_source": source, "is_real_data": "synthetic" not in source, "character_accuracy": round(rep["accuracy"], 4),
-               "word_accuracy": round(word_ok / n_words, 4),
+               "word_accuracy": round(word_ok / n_words, 4), "n_words": int(n_words),
                "in_word_char_accuracy": round(char_ok / max(char_total, 1), 4),
                "segmentation_exact_pct": round(100 * seg_ok / n_words, 1),
                "n_classes": len(classes), "backbone": used}
