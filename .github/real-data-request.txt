@@ -1,11 +1,8 @@
-real-data rerun requested 2026-12-17 (second): with-labs
+real-data rerun requested 2026-12-19 (no labs: lab code unchanged)
 
-Why "with-labs" this time. Lab 12b now measures its own run-to-run variability
-(commit 4e5f854), so reports/LABS.md has to be regenerated to carry the
-repeatability block. Regenerating it from the run-all workflow would run without
-torch and mark labs 10 and 11 as carried forward, downgrading evidence that is
-currently from a real run. Running the labs here instead keeps 10 and 11 current
-and keeps every lab number in the file from one Ubuntu run.
+Why. Projects 13, 14, 17 and 18 changed headline format (18 now leads with the
+always-normal baseline and balanced accuracy) and the shared enhancement stage is
+now gated, so the committed summaries are stale. Projects 7 and 15 need the
+owner's local data and are not rerun here.
 
-Earlier request (kept for the record): ShanghaiTech folder fix, labs already
-rerun in run 50014593871.
+Earlier requests are in this file's git history.

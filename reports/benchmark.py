@@ -119,10 +119,14 @@ def real_data_section(path=REAL_RESULTS) -> list:
     prov = data.get("provenance", {})
     L += [f"From `reports/real_data_results.json`: commit `{str(prov.get('commit', '?'))[:7]}`, "
           f"generated {prov.get('generated_utc', '?')}. Full detail in "
-          "[`REAL_DATA_RESULTS.md`](REAL_DATA_RESULTS.md). This CI run did not rerun these.", "",
+          "[`REAL_DATA_RESULTS.md`](REAL_DATA_RESULTS.md). This CI run did not rerun these; each "
+          "headline is as that run wrote it.", "",
           "| # | Project | Real-data result |", "|---|---|---|"]
     for r in data.get("results", []):
-        L.append(f"| {r['id']} | {r['title']} | {r['summary']} |")
+        cf = r.get("carried_forward")
+        note = (f" _(carried forward from commit `{str(cf.get('from_commit', '?'))[:7]}`, "
+                f"{cf.get('generated_utc', '?')})_" if cf else "")
+        L.append(f"| {r['id']} | {r['title']} | {r['summary']}{note} |")
     return L + [""]
 
 

@@ -80,10 +80,12 @@ def enhance(bgr: np.ndarray, strength: str = "standard", force: bool = False) ->
     ``standard`` white balance + CLAHE (the catalog's project-9 recipe).
     ``full``     + shadow flattening, for mixed sun/shade frames.
 
-    Frames that are neither dark nor flat are returned unchanged unless
-    ``force`` is set; see :func:`needs_enhancement`.
+    For ``light`` and ``standard``, frames that are neither dark nor flat are
+    returned unchanged unless ``force`` is set; see :func:`needs_enhancement`.
+    ``full`` is never gated: it targets mixed sun/shade frames, which are
+    usually neither. For video use :func:`enhance_clip`, which decides once.
     """
-    if not force and not needs_enhancement(bgr):
+    if strength != "full" and not force and not needs_enhancement(bgr):
         return bgr.copy()
     out = gray_world_white_balance(bgr)
     if strength == "light":
@@ -92,6 +94,19 @@ def enhance(bgr: np.ndarray, strength: str = "standard", force: bool = False) ->
     if strength == "full":
         out = cv2.addWeighted(out, 0.6, shadow_flatten(out), 0.4, 0)
     return out
+
+
+def enhance_clip(frames, strength: str = "standard"):
+    """Enhance a whole clip or none of it, decided from the median frame.
+
+    Deciding per frame would let a clip near the threshold flicker between
+    enhanced and raw frames, which background subtraction reads as motion.
+    """
+    frames = list(frames)
+    if not frames:
+        return frames
+    on = needs_enhancement(np.median(np.stack(frames[::max(len(frames) // 15, 1)]), axis=0).astype(np.uint8))
+    return [enhance(f, strength, force=True) if on else f.copy() for f in frames]
 
 
 # --------------------------------------------------------------------------- #

@@ -109,11 +109,12 @@ and without the stage and reports both.
 So the finding is not "a shared enhancement stage helps everything". It is "it helps darkness-limited projects and can
 break noise-limited ones, so it should be chosen per project", which the benchmark makes measurable.
 
-Acting on that, the stage now gates itself: `cvkit.harsh.enhance` only touches a frame that is dark (mean L* < 75) or
-flat (5th-95th percentile L* spread < 40), and returns any other frame unchanged (`force=True` overrides). On the
-10-project benchmark (2 seeds) the cells where enhancement made the metric worse fell from 13 to 4; the cost is
-smaller gains on some shadow and low-contrast cells. Parking at night still drops, because those frames are dark and
-so are still enhanced.
+Acting on that, the stage now gates itself: `cvkit.harsh.enhance` in `light` and `standard` mode only touches a frame
+that is dark (mean L* < 75) or flat (5th-95th percentile L* spread < 40), and returns any other frame unchanged
+(`force=True` overrides; `full`, the shadow mode, is not gated). Video projects (2, 7, 16) decide once per clip with
+`enhance_clip`, so frames do not flicker between enhanced and raw. On the 10-project benchmark (2 seeds) the cells where
+enhancement made the metric worse fell from 13 to 6, and no cell where it helped lost that gain. Parking at night
+still drops, because those frames are dark and so are still enhanced.
 
 Project 9's OCR says the same thing with real character accuracy rather than a proxy, and it depends on the OCR engine.
 With Tesseract 5.3 (recorded in [`reports/ocr_results.json`](reports/ocr_results.json), 3 seeded synthetic cards per

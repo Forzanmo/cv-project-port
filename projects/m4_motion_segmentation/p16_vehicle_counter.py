@@ -175,7 +175,7 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
         line_y = truth["line_y"]
     frames = [harsh.degrade(f, condition, seed + i) for i, f in enumerate(frames)]
     if enhance:
-        frames = [harsh.enhance(f, "light") for f in frames]
+        frames = harsh.enhance_clip(frames, "light")
 
     scale_source, cal_rms = "assumed (no calibration supplied)", None
     if calibration:

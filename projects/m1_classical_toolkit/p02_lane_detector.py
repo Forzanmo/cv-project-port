@@ -133,10 +133,11 @@ def run(video: str | None = None, condition: str = "clean", enhance: bool = Fals
         else:
             condition_apply = condition
     tracker, out_frames, errs, detected, warned = LaneTracker(), [], [], 0, 0
-    for i, f in enumerate(clip):
-        src = f if not video and condition == "night" else harsh.degrade(f, condition, seed + i)
-        if enhance:
-            src = harsh.enhance(src)
+    srcs = [f if not video and condition == "night" else harsh.degrade(f, condition, seed + i)
+            for i, f in enumerate(clip)]
+    if enhance:
+        srcs = harsh.enhance_clip(srcs)   # one decision per clip, so frames do not flicker
+    for i, src in enumerate(srcs):
         left, right, centre, edges, segs, poly = detect_frame(src, tracker)
         h, w = src.shape[:2]
         if left and right:

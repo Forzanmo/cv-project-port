@@ -234,7 +234,7 @@ def run(video=None, stills=None, bays=None, calibration=None, cue="both", max_fr
         frames, boxes, truth = synth.parking_clip(30, 8, seed)
     frames = [harsh.degrade(f, condition, seed + i) for i, f in enumerate(frames)]
     if enhance:
-        frames = [harsh.enhance(f) for f in frames]
+        frames = harsh.enhance_clip(frames)
 
     # One-time calibration: rectify every frame once, before any ROI is read, so
     # the bay boxes refer to straight tarmac rather than to lens-bent tarmac.
