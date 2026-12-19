@@ -113,7 +113,7 @@ old one (70.9%, below its own classical baseline), and the README says so.
 
 | Item | Reason |
 |---|---|
-| Project 15 rerun **in CI** | Done locally at `d5924f6` with provenance, and reconciled with the README and the manifest. Still not repeatable on a runner: the Yonsei dataset is only on Kaggle and needs the owner's Kaggle key as a repository secret. Unofficial mirrors were not used because their provenance is unknown |
+| Project 15 rerun **in CI** | Done locally at `d5924f6` with provenance, and again on 19 December 2026 at `522fe3e` on CPU (frozen backbone 55.1%, was 54.9%), and reconciled with the README and the manifest. Still not repeatable on a runner: the Yonsei dataset is only on Kaggle and needs the owner's Kaggle key as a repository secret. Unofficial mirrors were not used because their provenance is unknown |
 | Project 16 on real data | No real junction clip or labelled crops exist yet |
 | Self-captured data | Needs the owner's camera |
 | Reflections | Must be the owner's own words |

@@ -135,13 +135,13 @@ Five Tier-3 projects run on real datasets with a **frozen ImageNet MobileNetV3**
 Nothing anywhere in this repo is fine-tuned; the briefs ask for a frozen backbone plus a new head, and every metric
 names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md),
 rerun on 17 December 2026 on a GitHub Actions runner from public sources, with the commit, backbone and dataset hashes
-recorded. Projects 13, 14 and 17 reproduced their earlier numbers exactly. Projects 7 and 15 joined later, in a local run with the same provenance recorded (commit, dataset hashes, torch build and compute device): project 15's data is on Kaggle only, so no GitHub runner can fetch it, and project 7's annotated car parks were imported on the same machine. Their numbers are therefore reproduced and provenanced, but not independently repeatable in CI.
+recorded. Projects 13, 14 and 17 reproduced their earlier numbers exactly. Projects 7 and 15 joined later, in a local run with the same provenance recorded (commit, dataset hashes, torch build and compute device): project 15's data is on Kaggle only, so no GitHub runner can fetch it, and project 7's annotated car parks were imported on the same machine. Their numbers are therefore reproduced and provenanced, but not independently repeatable in CI. Both were rerun again on 19 December 2026 on the same machine on CPU (torch 2.13.0+cpu, the pinned build CI uses, TF32 off): project 7 reproduced exactly, and project 15's frozen-backbone score moved from 54.9% (earlier GPU run, torch 2.15.0+cu132) to 55.1%.
 
 | # | Project | Dataset | Classical baseline | Frozen MobileNetV3 |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32x32, 38 classes | 41.1% | **85.3%** |
 | 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 25.0% per word |
-| 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 54.9% (rerun locally, not on the runner: [why](reports/REAL_DATA_RESULTS.md)) |
+| 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](reports/REAL_DATA_RESULTS.md)) |
 | 17 | Crowd density | ShanghaiTech Part B | MAE 68.5 | **MAE 30.8** |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
 

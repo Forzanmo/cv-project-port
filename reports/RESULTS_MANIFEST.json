@@ -41,12 +41,12 @@
     {
       "id": "p15_deepfake",
       "readme": "README.md",
-      "readme_text": "| 56.1% | 54.9% (rerun locally, not on the runner",
+      "readme_text": "| 56.1% | 55.1% (rerun locally, not on the runner",
       "source": "reports/REAL_DATA_RESULTS.md",
-      "source_text": "56.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 54.9%",
+      "source_text": "56.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 55.1%",
       "data": "real (Yonsei real/fake faces)",
       "status": "verified_local",
-      "note": "Rerun at d5924f6 with provenance (RTX 3070, TF32 off, dataset SHA-256 recorded). The Yonsei set is Kaggle-only, so CI cannot repeat it. The per-difficulty recall now scores the fake class: easy 0.50, mid 0.47, hard 0.65 over 240/480/240 fakes."
+      "note": "Rerun 19 Dec 2026 at 522fe3e on CPU (torch 2.13.0+cpu, TF32 off, dataset SHA-256 recorded); the earlier GPU run at d5924f6 (RTX 3070, torch 2.15.0+cu132) gave 54.9%, so the learned score moved +0.2 points between builds while the classical 56.1% reproduced exactly. The Yonsei set is Kaggle-only, so CI cannot repeat it. The per-difficulty recall now scores the fake class: easy 0.50, mid 0.47, hard 0.65 over 240/480/240 fakes."
     },
     {
       "id": "p15_face_detection",
@@ -56,7 +56,7 @@
       "source_text": "\"face_detection_rate\": 0.8612",
       "data": "real (Yonsei real/fake faces)",
       "status": "verified_local",
-      "note": "Detector agreement on pre-cropped faces, not detection performance in the wild. Reproduced at d5924f6 to the same 0.8612; local run because the data is Kaggle-only."
+      "note": "Detector agreement on pre-cropped faces, not detection performance in the wild. Reproduced at d5924f6 and again on 19 Dec 2026 at 522fe3e on CPU, both 0.8612; local run because the data is Kaggle-only."
     },
     {
       "id": "p17_crowd_mae",

@@ -38,7 +38,7 @@ it; nothing here is fine-tuned, which is what the briefs ask for.
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32×32, 38 classes | 41.1% | **85.3%** |
 | 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, **25.0%** per word |
-| 15 | Deepfake detector | Yonsei real-and-fake faces | 54.4% | 53.6% (earlier run, not reproduced: [why](../../reports/REAL_DATA_RESULTS_EARLIER.md)) |
+| 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](../../reports/REAL_DATA_RESULTS.md)) |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
 
 Three things in that table are worth reading carefully rather than skipping.
@@ -47,7 +47,7 @@ Three things in that table are worth reading carefully rather than skipping.
 features with the frozen backbone and a linear head reached 85.3%. That is the accuracy delta the brief asks for, and it is large.
 
 **Project 15 is where it did not, and that is the finding.** A pretrained ImageNet backbone made the deepfake detector
-*slightly worse* than the classical baseline (53.6% against 54.4%, both barely above chance). ImageNet features describe
+*slightly worse* than the classical baseline (55.1% against 56.1%, both barely above chance). ImageNet features describe
 what an image is *of*; the evidence of a face swap lives in compression and blending artefacts, which those features are
 trained to be invariant to. A Haar frontal-face crop stage reports 86.1% detection on an already-cropped dataset; this does not establish detection in the wild. The honest conclusion is that this brief needs a fine-tuned or
 artefact-specific model, not a frozen general-purpose one.
