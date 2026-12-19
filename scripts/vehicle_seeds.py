@@ -29,9 +29,12 @@ KEEP = ("per_vehicle_class_accuracy_pct", "per_vehicle_pairs", "counted_by_class
 
 def summarise(by_seed):
     """``{seed: metrics}`` -> the per-seed numbers, their mean, and the seeds where no car was found."""
-    accs = [m["per_vehicle_class_accuracy_pct"] for m in by_seed.values()]
+    accs = [m["per_vehicle_class_accuracy_pct"] for m in by_seed.values()
+            if m["per_vehicle_class_accuracy_pct"] is not None]      # None: no vehicle was counted
     return {"seeds": sorted(by_seed),
-            "mean_per_vehicle_class_accuracy_pct": round(sum(accs) / len(accs), 1),
+            "mean_per_vehicle_class_accuracy_pct": round(sum(accs) / len(accs), 1) if accs else None,
+            "seeds_with_no_vehicle_scored": sorted(s for s, m in by_seed.items()
+                                                   if m["per_vehicle_class_accuracy_pct"] is None),
             "seeds_with_no_car_found": sorted(s for s, m in by_seed.items()
                                               if m["true_by_class"].get("car", 0) and not m["counted_by_class"].get("car", 0)),
             "per_seed": {str(s): {k: m[k] for k in KEEP if k in m} for s, m in sorted(by_seed.items())}}

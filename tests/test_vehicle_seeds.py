@@ -28,6 +28,19 @@ def test_summary_averages_the_seeds_and_counts_seeds_with_no_car():
     assert s["seeds_with_no_car_found"] == [0, 1, 3]
 
 
+
+def test_a_seed_that_counts_no_vehicle_is_listed_not_averaged():
+    """P16 reports None when no vehicle was counted; the mean must skip it and say so."""
+    empty = _m(None, 0)
+    s = _load().summarise({0: _m(50.0, 1), 1: empty, 2: _m(100.0, 1)})
+    assert s["mean_per_vehicle_class_accuracy_pct"] == 75.0
+    assert s["seeds_with_no_vehicle_scored"] == [1]
+
+
+def test_all_seeds_without_a_vehicle_give_no_mean():
+    s = _load().summarise({0: _m(None, 0)})
+    assert s["mean_per_vehicle_class_accuracy_pct"] is None
+
 def test_writing_a_label_keeps_the_other_label(tmp_path):
     R = _load()
     out = tmp_path / "P16_SEEDS.json"

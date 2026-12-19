@@ -89,8 +89,8 @@
   },
   "provenance": {
    "CVKIT_BACKBONE": "(unset: classical)",
-   "commit": "66c347d77e1e28a0567b80671e12b7b255771374",
-   "generated_utc": "2026-12-19 16:04 UTC",
+   "commit": "d404f3be01fd1b68a8cbe4b943401ca55445a9c1",
+   "generated_utc": "2026-12-19 16:22 UTC",
    "p16_source_sha256": "db1f52f09c2647b44dae7cd7b89a900159b17e84a8abcb3fafb7d22677333569",
    "working_tree_clean": false
   },
@@ -100,7 +100,8 @@
    2,
    3
   ],
-  "seeds_with_no_car_found": []
+  "seeds_with_no_car_found": [],
+  "seeds_with_no_vehicle_scored": []
  },
  "before": {
   "mean_per_vehicle_class_accuracy_pct": 54.4,
@@ -192,8 +193,8 @@
   },
   "provenance": {
    "CVKIT_BACKBONE": "(unset: classical)",
-   "commit": "66c347d77e1e28a0567b80671e12b7b255771374",
-   "generated_utc": "2026-12-19 16:03 UTC",
+   "commit": "d404f3be01fd1b68a8cbe4b943401ca55445a9c1",
+   "generated_utc": "2026-12-19 16:21 UTC",
    "p16_source_sha256": "71a7e9ca82e635bd25f35e8759ca9270a795fdd6196b9cf38e6a5211081a05f5",
    "working_tree_clean": false
   },
@@ -208,6 +209,7 @@
    1,
    2,
    3
-  ]
+  ],
+  "seeds_with_no_vehicle_scored": []
  }
 }

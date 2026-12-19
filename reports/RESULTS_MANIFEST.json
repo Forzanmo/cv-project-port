@@ -36,7 +36,7 @@
       "source_text": "Character accuracy 87.1%, word accuracy 20.0%",
       "data": "real (AHCD)",
       "status": "verified_local",
-      "note": "Word images are composed from real letters, not real handwritten words. Rerun 19 Dec 2026 locally at b53fdc6 (CPU, torch 2.13.0+cpu, TF32 off) after the word-bank fix: test words now use only test-split letters and the score rests on 200 words, so word accuracy moved from 25.0% (40 words, CI run 50500397979) to 20.0%; character accuracy 87.1% is unchanged. The data is public, so the Real-data results workflow can repeat it on a runner."
+      "note": "Word images are composed from real letters, not real handwritten words. Rerun 19 Dec 2026 locally at b53fdc6 (CPU, torch 2.13.0+cpu, TF32 off) after the word-bank fix: test words now use only test-split letters and the score rests on 200 words, so word accuracy moved from 25.0% (40 words, CI run 50500397979) to 20.0%, in-word character accuracy from 70.6% to 61.8% and exact segmentation from 92.5% to 89.5%; only the isolated-letter accuracy 87.1% is unchanged. The data is public, so the Real-data results workflow can repeat it on a runner."
     },
     {
       "id": "p15_deepfake",
