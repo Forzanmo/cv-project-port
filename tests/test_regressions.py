@@ -200,3 +200,23 @@ def test_capture_runner_records_results_and_never_invents_truth(tmp_path, monkey
     assert by["fruit0.jpg"]["ground_truth"] == "supplied" and by["fruit0.jpg"]["abs_error_vs_true_diameter_mm"] < 3
     assert by["fruit1.jpg"]["ground_truth"] == "no ground truth"
     assert "abs_error_vs_true_diameter_mm" not in by["fruit1.jpg"]
+
+
+def test_project15_headline_has_no_pseudo_video_vote():
+    """The pseudo-video vote groups held-out frames by true class, so it is a
+    simulation, not a video result. It stays in the metrics, labelled, and out
+    of the headline, which reports ROC-AUC and balanced accuracy instead."""
+    m = registry.get(15).run()
+    assert "vote" not in m.summary.lower()
+    assert "ROC-AUC" in m.summary and "balanced accuracy" in m.summary
+    assert m.metrics["video_level_is_simulated"] is True
+
+
+def test_project18_headline_leads_with_the_majority_baseline():
+    """A skewed medical set: the headline must show the always-normal baseline,
+    balanced accuracy and sensitivity before the plain accuracy delta."""
+    m = registry.get(18).run()
+    s = m.summary.replace("[SMOKE TEST on synthetic data, not a result] ", "")
+    assert s.startswith("Always-normal baseline")
+    assert "balanced accuracy" in s and "sensitivity" in s.lower()
+    assert "balanced_accuracy" in m.metrics

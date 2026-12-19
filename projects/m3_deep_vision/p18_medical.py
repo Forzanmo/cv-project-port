@@ -125,6 +125,14 @@ def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, stratify=True, 
             hit = (pred[sel] == 0) if level == 0 else (pred[sel] == 1)
             by[f"{level}: {name}"] = {"n_test": int(sel.sum()), "correct_pct": round(100 * float(hit.mean()), 1)}
         res.metrics["by_severity"] = by
-    res.summary += (f" Sensitivity {res.metrics['abnormal_recall_sensitivity']:.1%} "
-                    f"vs a test-set 'always normal' accuracy of {majority:.1%}. {USE_LIMITATION}")
+    sens, spec = res.metrics["abnormal_recall_sensitivity"], res.metrics["normal_recall_specificity"]
+    res.metrics["balanced_accuracy"] = round((sens + spec) / 2, 4)
+    # On skewed data plain accuracy flatters; the baseline and the per-class
+    # rates lead, and the baseline-vs-learned line follows.
+    tag = "[SMOKE TEST on synthetic data, not a result] "
+    body = res.summary[len(tag):] if res.summary.startswith(tag) else res.summary
+    head = (f"Always-normal baseline {majority:.1%} vs learned {res.metrics['learned_accuracy']:.1%} "
+            f"on the same test set; balanced accuracy {res.metrics['balanced_accuracy']:.1%}, "
+            f"sensitivity {sens:.1%}, specificity {spec:.1%}. ")
+    res.summary = (tag if res.summary.startswith(tag) else "") + head + body + f" {USE_LIMITATION}"
     return res

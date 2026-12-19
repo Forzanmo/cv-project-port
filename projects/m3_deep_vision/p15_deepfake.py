@@ -184,5 +184,13 @@ def run(max_per_class: int = 1000, frames_per_video: int = 9, detect_faces: bool
     res.metrics["video_level_definition"] = (
         f"majority vote over groups of {frames_per_video} held-out frames of the same class; "
         "the groups are pseudo-videos, not frames from real video clips")
-    res.summary += f" Pseudo-video vote accuracy {res.metrics['video_level_accuracy']}."
+    res.metrics["video_level_is_simulated"] = True
+    # The vote is a simulation (frames grouped by their true class, not real
+    # clips), so it stays out of the headline. ROC-AUC and balanced accuracy go
+    # in instead: on a near-balanced two-class set they say whether the model
+    # separates the classes at all, whatever the threshold.
+    b = res.metrics["binary_fake_vs_real"]
+    auc = b.get("roc_auc")
+    res.summary += (f" Fake vs real: balanced accuracy {b['balanced_accuracy']:.1%}"
+                    + (f", ROC-AUC {auc:.3f}" if auc is not None else ", ROC-AUC n/a") + ".")
     return res
