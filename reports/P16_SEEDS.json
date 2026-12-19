@@ -89,10 +89,11 @@
   },
   "provenance": {
    "CVKIT_BACKBONE": "(unset: classical)",
-   "commit": "d404f3be01fd1b68a8cbe4b943401ca55445a9c1",
-   "generated_utc": "2026-12-19 16:22 UTC",
+   "commit": "963ed39db6cbe838474d1aaaad3ea832b94cb4cf",
+   "generated_utc": "2026-12-19 16:32 UTC",
+   "p16_source_matches_commit": true,
    "p16_source_sha256": "db1f52f09c2647b44dae7cd7b89a900159b17e84a8abcb3fafb7d22677333569",
-   "working_tree_clean": false
+   "working_tree_clean": true
   },
   "seeds": [
    0,
@@ -193,8 +194,9 @@
   },
   "provenance": {
    "CVKIT_BACKBONE": "(unset: classical)",
-   "commit": "d404f3be01fd1b68a8cbe4b943401ca55445a9c1",
-   "generated_utc": "2026-12-19 16:21 UTC",
+   "commit": "66c347d77e1e28a0567b80671e12b7b255771374",
+   "generated_utc": "2026-12-19 16:32 UTC",
+   "p16_source_matches_commit": true,
    "p16_source_sha256": "71a7e9ca82e635bd25f35e8759ca9270a795fdd6196b9cf38e6a5211081a05f5",
    "working_tree_clean": false
   },

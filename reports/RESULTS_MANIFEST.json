@@ -186,7 +186,7 @@
       "source_text": "\"mean_per_vehicle_class_accuracy_pct\": 85.8",
       "data": "synthetic junction",
       "status": "verified",
-      "note": "Written by scripts/vehicle_seeds.py, which runs seeds 0-3 and records the P16 source SHA-256; the before entry (54.4%) is P16 as committed at 66c347d, the after entry (85.8%) the fix; both ran from an uncommitted tree, so the recorded source hash is what ties each to its code, and tests/test_vehicle_seeds.py fails if the after hash stops matching the current source."
+      "note": "Written by scripts/vehicle_seeds.py, which runs seeds 0-3 and records the P16 source SHA-256; the before entry (54.4%) ran in a worktree at 66c347d, the pre-fix code (p16_source_matches_commit true; that tree held only the copied-in script), and the after entry (85.8%) on a clean tree at 963ed39; tests/test_vehicle_seeds.py fails if the after hash stops matching the current source."
     }
   ]
 }
