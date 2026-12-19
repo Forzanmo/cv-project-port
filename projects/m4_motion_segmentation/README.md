@@ -49,10 +49,12 @@ elevated-view clip at `data/crowd.mp4` and it switches to consecutive frames.
 
 ## Project 16 — vehicle counter
 
-Runs on a synthetic junction: it counts correctly (7 of 7) but classifies poorly. The class tallies agree 71.4%, and
-per-vehicle class accuracy, which matches each counted vehicle to the nearest true one, is 57.1%. MOG2 merges adjacent
-vehicles into one blob and the classifier then sees two cars as one truck. Correct totals and correct classes are
-separate problems, and only the first is solved.
+Runs on a synthetic junction. Per-vehicle class accuracy, which matches each counted vehicle to the nearest true one,
+averages 85.8% over seeds 0-3 (100.0%, 83.3%, 60.0%, 100.0%; [`reports/P16_SEEDS.json`](../../reports/P16_SEEDS.json)).
+It was 54.4% (57.1% at seed 0), with no car found on any seed: the classifier was trained on ground-truth boxes but
+shown MOG2 boxes, which are shorter than the vehicle and split buses and trucks, so a detected car had a bus's aspect
+ratio. It now trains on the detector's own boxes, each labelled by the true box it overlaps most; the training clips
+(seeds 11-14) never overlap the scored ones. Counting is not perfect either: seeds 1 and 2 count 6 and 5 of 7.
 
 Real input: `video=junction.mp4` reads the file (frames, fps and size are reported), and `crops_dir=` trains the
 classifier on your own labelled crops (`crops/<car|bus|truck|motorcycle>/*.jpg`). With a real video there is no ground

@@ -79,20 +79,41 @@ def train_classifier(seeds=(11, 12, 13, 14), crops_dir=None):
         feats, used = learn.extract_features(crops)
         feats = np.hstack([feats, footprint(sizes)])
         return learn.fit_head(feats, labels, backbone=used), used, f"real crops ({len(crops)} from {crops_dir})"
+    # Train on the boxes the detector produces, not the ground-truth boxes. MOG2
+    # boxes are shorter than the true ones and split large vehicles, so a head
+    # trained on true boxes learned a footprint it is never shown at run time
+    # (a detected car has a bus's aspect ratio). Each detection takes the class of
+    # the true box it overlaps most; the truth only labels, it never shapes a crop.
     crops, labels, sizes = [], [], []
     for s in seeds:
         frames, truth = synth.traffic_clip(40, seed=s)
-        for b in truth["boxes"][::2]:
-            x, y, w, h = b["box"]
-            f = frames[b["frame"]]
-            crop = f[max(y, 0):y + h, max(x, 0):x + w]
-            if crop.size and min(crop.shape[:2]) >= 8:
+        for t, boxes in enumerate(detect(frames)):
+            gt = [b for b in truth["boxes"] if b["frame"] == t]
+            f = frames[t]
+            for x, y, w, h in boxes:
+                if not gt or not (y > 2 and y + h < f.shape[0] - 2):   # same rule as at run time
+                    continue
+                best = max(gt, key=lambda b: box_iou((x, y, w, h), b["box"]))
+                crop = f[y:y + h, x:x + w]
+                if box_iou((x, y, w, h), best["box"]) < 0.1 or not crop.size or min(crop.shape[:2]) < 8:
+                    continue
                 crops.append(cv2.resize(crop, (48, 48)))
-                labels.append(CLASSES.index(b["class"]))
+                labels.append(CLASSES.index(best["class"]))
                 sizes.append((w, h))
     feats, used = learn.extract_features(crops)
     feats = np.hstack([feats, footprint(sizes)])
-    return learn.fit_head(feats, labels, backbone=used), used, "synthetic junction crops"
+    return learn.fit_head(feats, labels, backbone=used), used, "synthetic junction detections"
+
+
+def box_iou(a, b):
+    """Intersection over union of two (x, y, w, h) boxes."""
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    iw = max(0, min(ax + aw, bx + bw) - max(ax, bx))
+    ih = max(0, min(ay + ah, by + bh) - max(ay, by))
+    inter = iw * ih
+    union = aw * ah + bw * bh - inter
+    return inter / union if union > 0 else 0.0
 
 
 def footprint(sizes):

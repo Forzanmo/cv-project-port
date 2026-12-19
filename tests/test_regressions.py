@@ -75,6 +75,27 @@ def test_vehicle_counter_separates_tally_and_per_vehicle_accuracy():
     assert "per_vehicle_class_accuracy_pct" in m and "class_correct_pct_definition" in m
 
 
+
+@pytest.fixture(scope="module")
+def junction_runs():
+    return [registry.get(16).run(seed=s).metrics for s in range(4)]
+
+
+def test_vehicle_classifier_beats_the_old_per_vehicle_accuracy_over_four_seeds(junction_runs):
+    """The classifier was trained on ground-truth boxes but scored on MOG2 boxes,
+    which are shorter and split large vehicles, so the footprint it learned did
+    not match the one it was shown: 57.1% per vehicle at seed 0 and no car ever
+    found. Breaks if training goes back to boxes the detector never produces."""
+    accs = [m["per_vehicle_class_accuracy_pct"] for m in junction_runs]
+    assert None not in accs
+    assert sum(accs) / len(accs) > 57.1, accs
+
+
+def test_vehicle_classifier_finds_the_car_at_seed_0(junction_runs):
+    m = junction_runs[0]
+    assert m["true_by_class"]["car"] == 1
+    assert m["counted_by_class"]["car"] >= 1, m["counted_by_class"]
+
 def test_leaf_classifier_saves_and_reloads_for_inference(tmp_path):
     """Project 13 can save its head and classify a new photo from the saved file."""
     from cvkit import datasets

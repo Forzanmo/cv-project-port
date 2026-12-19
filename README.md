@@ -170,8 +170,12 @@ grade-4. The earlier run (72.0% on 75 test images, below a 74.7% baseline) used 
   calibration against real photos can only report RMS reprojection error, which measures self-consistency rather than
   accuracy — lab 6 shows RMS staying flat at 0.41 px from 3 to 15 views while the focal-length error moves by a factor
   of three. See [`labs/README.md`](labs/README.md).
-- **Known weak spot:** project 16's classifier mislabels cars on the synthetic junction (MOG2 merges adjacent vehicles
-  into one blob); counting is right, the class tallies agree 71.4%, and per-vehicle class accuracy is 57.1%.
+- **Known weak spot, partly fixed:** project 16's classifier was trained on ground-truth boxes but scored on MOG2
+  boxes, which come out shorter than the vehicle and split large ones, so the footprint it learned was not the one it
+  was shown and it never found a car. Trained on the detector's own boxes, per-vehicle class accuracy on the synthetic
+  junction averages 85.8% over seeds 0-3 (was 54.4%, and 57.1% at seed 0), with a car found on every seed
+  ([`reports/P16_SEEDS.json`](reports/P16_SEEDS.json)). Seed 2 is still at 60.0%, and seeds 1 and 2 count 6 and 5 of
+  their 7 vehicles.
 - **Project 11's PSNR is a round-trip number unless you give it a phone JPEG.** With one file, the source is both what
   the Bayer frame was simulated from and the reference, so the 28.9 dB figure measures loss through our own pipeline,
   not our ISP against a phone's. Real RAW input (`raw=` a `.npy` mosaic, or a camera RAW with rawpy) is also accepted. `comparison_reference` in the metrics says which ran.

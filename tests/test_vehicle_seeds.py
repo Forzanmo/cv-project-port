@@ -1,0 +1,50 @@
+"""scripts/vehicle_seeds.py records project 16 over several seeds, so a
+per-vehicle accuracy in a README rests on more than one seed and on a file."""
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load():
+    spec = importlib.util.spec_from_file_location("vehicle_seeds", ROOT / "scripts" / "vehicle_seeds.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _m(acc, cars):
+    return {"per_vehicle_class_accuracy_pct": acc, "per_vehicle_pairs": 7,
+            "counted_by_class": {"car": cars}, "true_by_class": {"car": 1},
+            "counted_total": 7, "true_total": 7, "classifier_backbone": "classical"}
+
+
+def test_summary_averages_the_seeds_and_counts_seeds_with_no_car():
+    s = _load().summarise({0: _m(57.1, 0), 1: _m(83.3, 0), 2: _m(20.0, 1), 3: _m(57.1, 0)})
+    assert s["mean_per_vehicle_class_accuracy_pct"] == 54.4
+    assert s["seeds"] == [0, 1, 2, 3]
+    assert s["per_seed"]["2"]["per_vehicle_class_accuracy_pct"] == 20.0
+    assert s["seeds_with_no_car_found"] == [0, 1, 3]
+
+
+def test_writing_a_label_keeps_the_other_label(tmp_path):
+    R = _load()
+    out = tmp_path / "P16_SEEDS.json"
+    R.write_label(out, "before", {"mean_per_vehicle_class_accuracy_pct": 54.4})
+    R.write_label(out, "after", {"mean_per_vehicle_class_accuracy_pct": 85.8})
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    assert doc["before"]["mean_per_vehicle_class_accuracy_pct"] == 54.4
+    assert doc["after"]["mean_per_vehicle_class_accuracy_pct"] == 85.8
+
+
+def test_committed_after_measurement_is_of_the_current_p16_source():
+    """Breaks when p16_vehicle_counter.py changes without rerunning
+    scripts/vehicle_seeds.py --label after: the README's 4-seed number would
+    then describe code that no longer exists."""
+    import hashlib
+
+    doc = json.loads((ROOT / "reports" / "P16_SEEDS.json").read_text(encoding="utf-8"))
+    src = ROOT / "projects" / "m4_motion_segmentation" / "p16_vehicle_counter.py"
+    current = hashlib.sha256(src.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    assert doc["after"]["provenance"]["p16_source_sha256"] == current
