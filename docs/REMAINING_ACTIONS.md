@@ -28,7 +28,7 @@ set, with the same provenance plus the compute device. Project 16 is now the onl
 
 ## Code findings left for later
 
-The code review of the 19 December 2026 rerun found six problems that predate that change. They are not fixed yet,
+Code reviews on 19 December 2026 found problems that predate the changes under review (R1-R6 in the real-data rerun, R7-R8 in the project 16 fix). They are not fixed yet,
 and none of them changes a committed number.
 
 | # | File | Problem | Fix |
@@ -39,6 +39,8 @@ and none of them changes a committed number.
 | R4 | `scripts/import_parking.py` | Tar members are flattened to their file names, so two PNGs with the same name in different folders overwrite each other or pair with the wrong overlay | Refuse or report duplicate file names before extracting |
 | R5 | `scripts/scan_secrets.py` | `git ls-files` output is split on whitespace, so a tracked file with a space or non-ASCII character in its name is skipped silently | Use `git ls-files -z` and split on `\0` |
 | R6 | `scripts/check_links.py` | Same splitting problem as R5: such Markdown files are never link-checked | Same fix as R5 |
+| R7 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | A `stills=` path that does not exist is ignored, so the run silently reports only the synthetic clip | Raise `FileNotFoundError` for an explicit `stills=` path; fall back silently only for the default |
+| R8 | `scripts/real_data_results.py` (`previous_results`) | A committed results file that exists but cannot be parsed (merge conflict, truncated write) is read as empty, so the next run drops every project it did not measure | Raise when the file exists but does not parse; read it with `encoding="utf-8"` |
 
 Rules that hold while doing these: never commit tokens (the `HF_TOKEN` and Kaggle key go only in GitHub Actions
 secrets), never commit photos of real ID cards or faces of people who did not agree, and strip GPS from photo
