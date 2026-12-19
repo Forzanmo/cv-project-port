@@ -160,7 +160,7 @@ grade-4. The earlier run (72.0% on 75 test images, below a 74.7% baseline) used 
 - **Tier 1 and 2 results are on synthetic scenes.** They are useful because ground truth is exact (a generated coin
   scene *knows* it holds EGP 5.50) and because CI can run with no data at all. They are not evidence about real
   photographs. Every brief in those tiers says "self-captured", and that is still the largest outstanding gap — see
-  [`docs/HANDOFF.md`](docs/HANDOFF.md).
+  [`docs/internal/HANDOFF.md`](docs/internal/HANDOFF.md).
 - **`reports/SCOREBOARD.md` is the synthetic run; `reports/REAL_DATA_RESULTS.md` is the real one.** CI has no
   datasets, so its scoreboard stays synthetic by construction. Synthetic runs of the learned projects are prefixed
   `[SMOKE TEST on synthetic data, not a result]` and carry `is_real_data: false`, because their stand-ins are easy to
@@ -177,7 +177,7 @@ grade-4. The earlier run (72.0% on 75 test images, below a 74.7% baseline) used 
 - **Calibration is validated but not yours.** Lab 6 recovers a known camera's focal length to 0.29%, and projects 7, 12
   and 16 consume a `calibration.npz`. None of it has been run on a real phone yet, which needs a printed checkerboard.
 
-See [portfolio readiness](docs/PORTFOLIO_READINESS.md), [security review](docs/SECURITY_REVIEW.md) and [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
+See [portfolio readiness](docs/internal/PORTFOLIO_READINESS.md), [security review](docs/SECURITY_REVIEW.md) and [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
 
 ## Layout
 

@@ -7,7 +7,7 @@
 > Portfolio preparation update: the owner has confirmed a private monorepo, evidence-based reflections, and a private Hugging Face staging target. For the new staged model-training and deployment workflow and current checklist see [PORTFOLIO_READINESS.md](PORTFOLIO_READINESS.md); the historical handoff below predates these changes. Do not use its old one-command deployment sequence.
 
 Updated after a working session that cleared most of Part C. Repo:
-https://github.com/Forzanmo/cv-project-port | Status per requirement: [`COMPLIANCE.md`](COMPLIANCE.md)
+https://github.com/Forzanmo/cv-project-port | Status per requirement: [`COMPLIANCE.md`](../COMPLIANCE.md)
 
 **Setup**
 
@@ -45,7 +45,7 @@ leave it on.
 ## Done since the last handoff
 
 **C1 — the pretrained backbone now actually runs.** `pip install -r requirements-torch.txt`, then
-`CVKIT_BACKBONE=torch`. Every Tier-3 number in [`reports/REAL_DATA_RESULTS.md`](../reports/REAL_DATA_RESULTS.md)
+`CVKIT_BACKBONE=torch`. Every Tier-3 number in [`reports/REAL_DATA_RESULTS.md`](../../reports/REAL_DATA_RESULTS.md)
 is from a frozen ImageNet MobileNetV3. Project 13 went 69.7% → **85.3%** (baseline 41.1%). Project 15 did
 **not** improve (53.6%, slightly below its own classical baseline) — see below, that is a real finding.
 
@@ -85,8 +85,8 @@ hand-made cell statistics (65.6), and ridge on frozen-backbone features per cell
   at all. The old 8.7% figure was a scoring bug: the full OCR output was compared against the card's title
   alone.
 
-**C6 — the guide's lab milestones are in.** New [`labs/`](../labs) tree, ten labs grouped into the guide's
-four milestones, results generated into [`reports/LABS.md`](../reports/LABS.md), the eight light ones run in
+**C6 — the guide's lab milestones are in.** New [`labs/`](../../labs) tree, ten labs grouped into the guide's
+four milestones, results generated into [`reports/LABS.md`](../../reports/LABS.md), the eight light ones run in
 CI and covered by `tests/test_labs.py`. Headlines:
 
 | Lab | Result |
@@ -184,7 +184,7 @@ does not tell you the calibration is accurate.
    `reports/REAL_DATA_RESULTS.md`, `reports/LABS.md`).
 3. No secrets and no personal photos (`git status`, `git ls-files | head -100`). `data/` is git-ignored —
    keep it that way; the datasets in it are 850 MB.
-4. Re-read [`COMPLIANCE.md`](COMPLIANCE.md), update anything you changed, and keep the remaining "Partly"
+4. Re-read [`COMPLIANCE.md`](../COMPLIANCE.md), update anything you changed, and keep the remaining "Partly"
    rows visible. An examiner respects an honest gap more than an overstated claim.
 
 ## Source documents

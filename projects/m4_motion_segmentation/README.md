@@ -4,7 +4,7 @@
 
 *Illustration from a synthetic smoke-test scene, not the accompanying real-data result.*
 
-[All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
+[All milestones](../../README.md) · [Portfolio readiness](../../docs/internal/PORTFOLIO_READINESS.md)
 
 ## Result
 

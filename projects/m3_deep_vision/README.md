@@ -4,7 +4,7 @@
 
 *Illustration from a synthetic smoke-test scene, not the accompanying real-data result.*
 
-[All milestones](../../README.md) · [Portfolio readiness](../../docs/PORTFOLIO_READINESS.md)
+[All milestones](../../README.md) · [Portfolio readiness](../../docs/internal/PORTFOLIO_READINESS.md)
 
 Projects 13–15 and 18. Each module's docstring states the pipeline from the course brief and which stretch goal it
 implements. Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`,

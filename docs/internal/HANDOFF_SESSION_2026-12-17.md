@@ -3,7 +3,7 @@
 Where to pick up tomorrow. Branch `readme-submission-fixes`, pull request #3, still a **draft**: not merged,
 not published, not tagged. Last commit pushed: `bf14762`.
 
-The long-lived handoff is [`HANDOFF.md`](HANDOFF.md); the owner-only list is [`REMAINING_ACTIONS.md`](REMAINING_ACTIONS.md).
+The long-lived handoff is [`HANDOFF.md`](HANDOFF.md); the owner-only list is [`REMAINING_ACTIONS.md`](../REMAINING_ACTIONS.md).
 This file is only about this session and what it left mid-flight.
 
 ## Start here
@@ -92,5 +92,5 @@ Two findings closed, both on evidence rather than assertion:
 | Accessibility and delivery | 5 | 2 |
 | **Total** | **100** | **78** |
 
-Reasoning for each deduction is in [`FINAL_SUBMISSION_AUDIT.md`](FINAL_SUBMISSION_AUDIT.md). The verdict is unchanged:
+Reasoning for each deduction is in [`FINAL_SUBMISSION_AUDIT.md`](../FINAL_SUBMISSION_AUDIT.md). The verdict is unchanged:
 **not ready for final submission**, and what is left is overwhelmingly evidence only the owner can produce.

@@ -8,4 +8,4 @@ timm==1.0.32
 medmnist==3.0.2
 
 # OCR is optional and not installed by this profile: avoid a second OpenCV
-# wheel. See docs/HANDOFF.md for the Tesseract/EasyOCR setup.
+# wheel. See docs/internal/HANDOFF.md for the Tesseract/EasyOCR setup.

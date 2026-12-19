@@ -18,7 +18,7 @@ the grade.
 | 9 | Merge pull request #3 and tag the release | Changes `main` and publishes a release | Mark PR #3 ready, merge after CI passes on it, close PRs #1 and #2 (their content is in this branch), then `git tag v1.0.0-submission && git push origin v1.0.0-submission` | Release gate |
 | 10 | Give the instructor access | The repository is private | Add the instructor/TA as collaborators, or change visibility yourself | Delivery |
 | 11 | Decide on commit authorship | Recent commits are authored "Claude" with a co-author trailer | Keep, or squash-merge the pull request under your name | - |
-| 12 | Optional: LinkedIn post | Your account | Start from `docs/LINKEDIN_DRAFT.md` | G-19 |
+| 12 | Optional: LinkedIn post | Your account | Start from `docs/internal/LINKEDIN_DRAFT.md` | G-19 |
 
 Done since the first version of this list, so no longer owner actions: the real-data results for projects 13, 14, 17
 and 18 and labs 10 and 11 were rerun on 17 December 2026 on a GitHub Actions runner from public sources
