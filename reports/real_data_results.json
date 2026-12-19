@@ -1,57 +1,36 @@
 {
  "provenance": {
-  "generated_utc": "2026-12-17 19:36 UTC",
-  "commit": "ed0a8d8e9d82dff2c3675eafbaf317f9eea02b55",
+  "generated_utc": "2026-12-19 14:46 UTC",
+  "commit": "037bd2a0e6929e3d3e2cbbeadcf71c35b4a463a4",
   "working_tree_clean": true,
-  "python": "3.13.5",
-  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.18",
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
   "CVKIT_BACKBONE": "torch",
   "CVKIT_BACKBONE_STRICT": "1",
   "seed": 0,
   "compute": {
-   "torch": "2.15.0+cu132",
-   "device": "cuda",
-   "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "torch": "2.13.0+cpu",
+   "device": "cpu",
+   "gpu": null,
    "tf32": false,
    "CVKIT_TF32": "(unset: off)",
-   "CVKIT_DEVICE": "(unset: auto)",
-   "cuda": "13.2"
+   "CVKIT_DEVICE": "(unset: auto)"
   },
   "datasets": {
    ".gitkeep": {
     "sha256": "9a9f5dbb9a05fcdb3e1b66a350eb44d6173c38fd85a041e43ce48bac11199b8b",
     "files": 1
    },
+   "README.md": {
+    "sha256": "ae54148ce0831a27a93d2b23362d47d4118bdc84df8230535265e389b59f0a9a",
+    "files": 1
+   },
    "ahcd": {
-    "sha256": "c36d8999f0bb70767ae674394b955505440f98c325dbaceca83ebe57daea7741",
-    "files": 16809
-   },
-   "cifar10": {
-    "sha256": "bec961f336a2fa15ac5a6fb63cc7a15c86485e2e4ec49b974717fb3fcabd7326",
-    "files": 9
-   },
-   "deepfake": {
-    "sha256": "b1d68b146e0224b40b48ccea5d887c2928716a1e9c45396727d5cca9868157d3",
-    "files": 2041
-   },
-   "flowers102": {
-    "sha256": "b16735bdfeb9efad7b108e0a2d6a8baab40ac11d4e9ef4363baa0ded8e44e5a6",
-    "files": 8192
-   },
-   "parking": {
-    "sha256": "10ea768fe6e86f4151fa54cd4b22722a835c0a7275da5c8e590818b1fed19e17",
-    "files": 31
+    "sha256": "0a7f3bd1ec15a3926d4511ca6975cc73fb1900073435f86b4de51cdaa7f8a00f",
+    "files": 4
    },
    "plant32.npz": {
     "sha256": "3695c5c1c9dbeaf4e54b0ad380edf0b59ac03400c4f9b4d52d40a92880f1c771",
-    "files": 1
-   },
-   "pneumoniamnist.npz": {
-    "sha256": "eecbdbcecd7303790ac79d14246db7bd8464b73f04649926f8c70cbabe944e74",
-    "files": 1
-   },
-   "README.md": {
-    "sha256": "70d11429fb9b786fc8aa778d791770c3ed2d04fda0cc05297e6d899e5799cd8c",
     "files": 1
    },
    "retinamnist.npz": {
@@ -59,20 +38,23 @@
     "files": 1
    },
    "shanghaitech": {
-    "sha256": "dc01a048120c38af23d888d152c293b4cd9127d0710fade53eaa16d1d2a68939",
-    "files": 4792
+    "sha256": "9ca4e2553ffc91c79ecd8080206d9489612be819e06e5d43a3f3c3f24a04ed53",
+    "files": 1432
    }
   },
-  "runner": "local",
+  "runner": "GitHub Actions run 50500397979",
   "not_found": [
+   "7 Smart Parking Occupancy Counter",
+   "15 Deepfake / Face-Swap Frame Detector",
    "16 Cairo Junction Vehicle Counter & Classifier"
   ],
-  "carried_forward": [],
+  "carried_forward": [
+   "7 Smart Parking Occupancy Counter (from local, commit ed0a8d8)",
+   "15 Deepfake / Face-Swap Frame Detector (from local, commit ed0a8d8)"
+  ],
   "current_this_run": [
-   "7 Smart Parking Occupancy Counter",
    "13 Egyptian Crop Leaf-Disease Classifier",
    "14 Arabic OCR Character/Word Classifier",
-   "15 Deepfake / Face-Swap Frame Detector",
    "17 Hajj/Umrah Crowd Density Estimator",
    "18 Medical Imaging Screening Classifier"
   ]
@@ -218,6 +200,66 @@
     },
     "is_real_data": true,
     "data_source": "aerial car park stills, 891 annotated bays over 30 scenes (real); clip arm synthetic"
+   },
+   "carried_forward": {
+    "from_commit": "ed0a8d8e9d82dff2c3675eafbaf317f9eea02b55",
+    "generated_utc": "2026-12-17 19:36 UTC",
+    "runner": "local",
+    "compute": {
+     "torch": "2.15.0+cu132",
+     "device": "cuda",
+     "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+     "tf32": false,
+     "CVKIT_TF32": "(unset: off)",
+     "CVKIT_DEVICE": "(unset: auto)",
+     "cuda": "13.2"
+    },
+    "dataset_sha256": {
+     ".gitkeep": {
+      "sha256": "9a9f5dbb9a05fcdb3e1b66a350eb44d6173c38fd85a041e43ce48bac11199b8b",
+      "files": 1
+     },
+     "ahcd": {
+      "sha256": "c36d8999f0bb70767ae674394b955505440f98c325dbaceca83ebe57daea7741",
+      "files": 16809
+     },
+     "cifar10": {
+      "sha256": "bec961f336a2fa15ac5a6fb63cc7a15c86485e2e4ec49b974717fb3fcabd7326",
+      "files": 9
+     },
+     "deepfake": {
+      "sha256": "b1d68b146e0224b40b48ccea5d887c2928716a1e9c45396727d5cca9868157d3",
+      "files": 2041
+     },
+     "flowers102": {
+      "sha256": "b16735bdfeb9efad7b108e0a2d6a8baab40ac11d4e9ef4363baa0ded8e44e5a6",
+      "files": 8192
+     },
+     "parking": {
+      "sha256": "10ea768fe6e86f4151fa54cd4b22722a835c0a7275da5c8e590818b1fed19e17",
+      "files": 31
+     },
+     "plant32.npz": {
+      "sha256": "3695c5c1c9dbeaf4e54b0ad380edf0b59ac03400c4f9b4d52d40a92880f1c771",
+      "files": 1
+     },
+     "pneumoniamnist.npz": {
+      "sha256": "eecbdbcecd7303790ac79d14246db7bd8464b73f04649926f8c70cbabe944e74",
+      "files": 1
+     },
+     "README.md": {
+      "sha256": "70d11429fb9b786fc8aa778d791770c3ed2d04fda0cc05297e6d899e5799cd8c",
+      "files": 1
+     },
+     "retinamnist.npz": {
+      "sha256": "07c1844ce86ff55b7529dec4daf9dcfa760302c3b7012b3e0364d4dee73af753",
+      "files": 1
+     },
+     "shanghaitech": {
+      "sha256": "dc01a048120c38af23d888d152c293b4cd9127d0710fade53eaa16d1d2a68939",
+      "files": 4792
+     }
+    }
    }
   },
   {
@@ -1892,7 +1934,7 @@
     "is_real_data": true,
     "character_accuracy": 0.8714,
     "word_accuracy": 0.25,
-    "in_word_char_accuracy": 0.7125,
+    "in_word_char_accuracy": 0.7063,
     "segmentation_exact_pct": 92.5,
     "n_classes": 28,
     "backbone": "mobilenetv3_small_100 (frozen, ImageNet)"
@@ -2017,6 +2059,66 @@
     "video_level_accuracy": 0.6094,
     "videos_voted": 64,
     "video_level_definition": "majority vote over groups of 9 held-out frames of the same class; the groups are pseudo-videos, not frames from real video clips"
+   },
+   "carried_forward": {
+    "from_commit": "ed0a8d8e9d82dff2c3675eafbaf317f9eea02b55",
+    "generated_utc": "2026-12-17 19:36 UTC",
+    "runner": "local",
+    "compute": {
+     "torch": "2.15.0+cu132",
+     "device": "cuda",
+     "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+     "tf32": false,
+     "CVKIT_TF32": "(unset: off)",
+     "CVKIT_DEVICE": "(unset: auto)",
+     "cuda": "13.2"
+    },
+    "dataset_sha256": {
+     ".gitkeep": {
+      "sha256": "9a9f5dbb9a05fcdb3e1b66a350eb44d6173c38fd85a041e43ce48bac11199b8b",
+      "files": 1
+     },
+     "ahcd": {
+      "sha256": "c36d8999f0bb70767ae674394b955505440f98c325dbaceca83ebe57daea7741",
+      "files": 16809
+     },
+     "cifar10": {
+      "sha256": "bec961f336a2fa15ac5a6fb63cc7a15c86485e2e4ec49b974717fb3fcabd7326",
+      "files": 9
+     },
+     "deepfake": {
+      "sha256": "b1d68b146e0224b40b48ccea5d887c2928716a1e9c45396727d5cca9868157d3",
+      "files": 2041
+     },
+     "flowers102": {
+      "sha256": "b16735bdfeb9efad7b108e0a2d6a8baab40ac11d4e9ef4363baa0ded8e44e5a6",
+      "files": 8192
+     },
+     "parking": {
+      "sha256": "10ea768fe6e86f4151fa54cd4b22722a835c0a7275da5c8e590818b1fed19e17",
+      "files": 31
+     },
+     "plant32.npz": {
+      "sha256": "3695c5c1c9dbeaf4e54b0ad380edf0b59ac03400c4f9b4d52d40a92880f1c771",
+      "files": 1
+     },
+     "pneumoniamnist.npz": {
+      "sha256": "eecbdbcecd7303790ac79d14246db7bd8464b73f04649926f8c70cbabe944e74",
+      "files": 1
+     },
+     "README.md": {
+      "sha256": "70d11429fb9b786fc8aa778d791770c3ed2d04fda0cc05297e6d899e5799cd8c",
+      "files": 1
+     },
+     "retinamnist.npz": {
+      "sha256": "07c1844ce86ff55b7529dec4daf9dcfa760302c3b7012b3e0364d4dee73af753",
+      "files": 1
+     },
+     "shanghaitech": {
+      "sha256": "dc01a048120c38af23d888d152c293b4cd9127d0710fade53eaa16d1d2a68939",
+      "files": 4792
+     }
+    }
    }
   },
   {
@@ -2055,7 +2157,7 @@
   {
    "id": 18,
    "title": "Medical Imaging Screening Classifier",
-   "summary": "classical features + kNN: 72.2% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 70.9% (delta -1.3%); data: retinamnist (real, 5 grades). Sensitivity 53.6% vs a test-set 'always normal' accuracy of 68.3%. Research and educational use only; not a medical device and not validated for clinical screening or diagnosis.",
+   "summary": "Always-normal baseline 68.3% vs learned 70.9% on the same test set; balanced accuracy 66.3%, sensitivity 53.6%, specificity 79.0%. classical features + kNN: 72.2% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 70.9% (delta -1.3%); data: retinamnist (real, 5 grades). Research and educational use only; not a medical device and not validated for clinical screening or diagnosis.",
    "metrics": {
     "data_source": "retinamnist (real, 5 grades)",
     "n_images": 1020,
@@ -2127,7 +2229,8 @@
       "n_test": 14,
       "correct_pct": 71.4
      }
-    }
+    },
+    "balanced_accuracy": 0.6628
    }
   }
  ]
