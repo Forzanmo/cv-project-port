@@ -8,7 +8,7 @@
 
 ## Result
 
-Camera calibration: RMS reprojection error 0.415 px, focal length recovered to within 0.29% (synthetic checkerboard, known camera) · Parking: 99.17% per-bay accuracy (synthetic)
+Camera calibration: RMS reprojection error 0.415 px, focal length recovered to within 0.29% (synthetic checkerboard, known camera) · Parking: 80.5% per-bay accuracy on 891 real bays (30 aerial car parks); 99.17% on the synthetic clip
 
 ## How to run
 

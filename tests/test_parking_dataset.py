@@ -179,3 +179,38 @@ def test_real_dataset_labels_are_self_consistent():
     assert np.mean(occ) > np.mean(free) * 1.3, (
         "bays labelled occupied are not measurably busier than free ones: "
         "the colour-to-label mapping may be inverted")
+
+
+def _write_stills(tmp_path):
+    bays = [(20, 40, 90, 200, True), (120, 40, 90, 200, False), (220, 40, 90, 200, True),
+            (320, 40, 90, 200, False), (420, 40, 90, 200, True)]
+    out = tmp_path / "parking"
+    (out / "images").mkdir(parents=True)
+    frames = []
+    mod = _load_script()
+    for i in range(3):
+        clean, overlay = _scene(bays, seed=i)
+        cv2.imwrite(str(out / "images" / f"{i}.png"), clean)
+        found, _ = mod.bays_from_overlay(clean, overlay)
+        frames.append({"image": f"images/{i}.png", "width": clean.shape[1],
+                       "height": clean.shape[0], "n_bays": len(found),
+                       "n_occupied": sum(b["occupied"] for b in found),
+                       "n_free": sum(not b["occupied"] for b in found),
+                       "skipped": {}, "bays": found})
+    (out / "annotations.json").write_text(json.dumps({"dataset": "test", "frames": frames}))
+    return out / "annotations.json"
+
+
+def test_project7_summary_leads_with_the_real_stills(tmp_path):
+    """The headline must be the real-image number, not the synthetic clip's."""
+    from projects.m2_camera_pipeline import p07_parking as p7
+    res = p7.run(stills=str(_write_stills(tmp_path)), max_frames=10)
+    assert res.summary.startswith("Real stills:")
+    assert "synthetic clip" in res.summary.lower()
+    assert res.summary.index("Real stills") < res.summary.lower().index("synthetic clip")
+
+
+def test_project7_summary_labels_the_clip_as_synthetic(tmp_path):
+    from projects.m2_camera_pipeline import p07_parking as p7
+    res = p7.run(stills=str(tmp_path / "missing.json"), max_frames=10)
+    assert "synthetic clip" in res.summary.lower()

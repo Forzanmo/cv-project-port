@@ -293,8 +293,11 @@ def run(video=None, stills=None, bays=None, calibration=None, cue="both", max_fr
             "edge": round(100 * float((edge_pred == truth_a).mean()), 2),
             "mog2": round(100 * float((mog_pred == truth_a).mean()), 2),
             "both": round(100 * float((both_pred == truth_a).mean()), 2)}
-    summary = (f"Per-bay accuracy {metrics['per_bay_accuracy_pct']}%." if truth_a is not None
-               else f"{metrics['final_occupied']}/{len(boxes)} bays occupied in the last frame.")
+    if truth_a is not None:
+        clip_kind = "real clip" if video else "synthetic clip"
+        summary = f"{clip_kind.capitalize()}: per-bay accuracy {metrics['per_bay_accuracy_pct']}%."
+    else:
+        summary = f"{metrics['final_occupied']}/{len(boxes)} bays occupied in the last frame."
 
     # The annotated stills are a second, independent evaluation. They are kept in
     # their own block, never averaged into the clip's numbers: one is a static
@@ -318,8 +321,10 @@ def run(video=None, stills=None, bays=None, calibration=None, cue="both", max_fr
         metrics["data_source"] = (f"aerial car park stills, {still['bays_scored']} annotated bays "
                                   f"over {still['frames_scored']} scenes (real); clip arm synthetic")
         r = still["per_bay"]
-        summary += (f" Stills: {still['bays_scored']} annotated bays over "
-                    f"{still['frames_scored']} car parks, edge cue "
-                    f"{r['accuracy']:.1%} (sens {r['sensitivity_recall']:.2f} / "
-                    f"spec {r['specificity']:.2f}), count MAE {still['occupancy_count_mae']}.")
+        # Real data leads; the synthetic clip number follows, labelled as such.
+        summary = (f"Real stills: {still['bays_scored']} annotated bays over "
+                   f"{still['frames_scored']} car parks, edge cue per-bay accuracy "
+                   f"{r['accuracy']:.1%} (sens {r['sensitivity_recall']:.2f} / "
+                   f"spec {r['specificity']:.2f}), count MAE {still['occupancy_count_mae']}. "
+                   + summary)
     return Result(metrics=metrics, images={"result": last, "chart": chart}, frames=vis, summary=summary)
