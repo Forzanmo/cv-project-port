@@ -26,7 +26,15 @@ A project whose dataset is not found now keeps the entry already committed,
 carried forward with the provenance of the run that produced it -- its commit,
 its runner, its device and its dataset hash -- so it is never mistaken for part
 of this run. Only a project that actually ran this time is reported as current.
+
+Rerunning only some projects
+----------------------------
+``--only 7,15`` runs just those projects and carries every other committed entry
+forward untouched, even when this machine has its data. A local run can then
+refresh the projects whose data only it has without replacing results that a
+GitHub runner reproduced from public sources.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -96,8 +104,9 @@ def compute_environment():
 
 
 CARRIED_HEADING = " [CARRIED FORWARD: not from this run]"
-CARRIED_NOTE = ("_Carried forward: this project's dataset was not available to the run that wrote this file, "
-                "so its last committed result is kept, with the provenance of the run that produced it._")
+CARRIED_NOTE = ("_Carried forward: the run that wrote this file did not measure this project (its dataset was not "
+                "available, or the run was limited with `--only`; the lists at the top say which), so its last "
+                "committed result is kept, with the provenance of the run that produced it._")
 
 
 def previous_results(path=ROOT / "reports/real_data_results.json"):
@@ -139,19 +148,45 @@ def carry_forward(missing_ids, previous):
     return [previous[pid] for pid in sorted(missing_ids) if pid in previous]
 
 
-def main():
-    # Read before anything is written: the file on disk is the only record of a
-    # project whose dataset this machine cannot see.
-    previous = previous_results()
-    rows, missing = [], []
-    for p in registry.all_projects():
+def parse_only(text):
+    """``"7,15"`` -> ``{7, 15}``. Anything that is not a comma-separated id list raises ValueError."""
+    parts = [s.strip() for s in str(text).split(",")]
+    if not all(s.isdigit() for s in parts):
+        raise ValueError(f"--only takes project ids separated by commas, e.g. 7,15; got {text!r}")
+    return {int(s) for s in parts}
+
+
+def measure(projects, only=None):
+    """Run the dataset projects; return ``(rows, missing, skipped)``.
+
+    ``rows`` are ``(project, result)`` measured on real data, ``missing`` the
+    projects that ran but found no dataset, and ``skipped`` the ones left out by
+    ``only``, which are not run at all.
+    """
+    rows, missing, skipped = [], [], []
+    for p in projects:
         if not p.needs_dataset:
+            continue
+        if only is not None and p.id not in only:
+            skipped.append(p)
             continue
         r = p.run()
         if r.metrics.get("is_real_data"):
             rows.append((p, r))
         else:
             missing.append(p)
+    return rows, missing, skipped
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--only", type=parse_only, default=None,
+                    help="rerun just these project ids (e.g. 7,15) and carry every other entry forward")
+    args = ap.parse_args(argv)
+    # Read before anything is written: the file on disk is the only record of a
+    # project whose dataset this machine cannot see.
+    previous = previous_results()
+    rows, missing, skipped = measure(registry.all_projects(), args.only)
 
     provenance = {
         "generated_utc": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
@@ -164,9 +199,11 @@ def main():
         "runner": (f"GitHub Actions run {os.environ.get('GITHUB_RUN_ID')}"
                    if os.environ.get("GITHUB_ACTIONS") == "true" else "local"),
         "not_found": [f"{p.id} {p.title}" for p in missing],
+        "only": sorted(args.only) if args.only is not None else None,
+        "not_rerun_by_choice": [f"{p.id} {p.title}" for p in skipped],
     }
     # Keep what this run could not measure, rather than deleting it.
-    carried = carry_forward([p.id for p in missing], previous)
+    carried = carry_forward([p.id for p in missing + skipped], previous)
     provenance["carried_forward"] = [f"{e['id']} {e['title']} (from {e['carried_forward']['runner']}, "
                                      f"commit {str(e['carried_forward']['from_commit'])[:7]})" for e in carried]
     provenance["current_this_run"] = [f"{p.id} {p.title}" for p, _ in rows]
@@ -178,6 +215,7 @@ def main():
          f"- Python {provenance['python']}, backbone setting `{provenance['CVKIT_BACKBONE']}`",
          f"- Generated {provenance['generated_utc']}",
          "- Dataset not found, so not rerun: " + (", ".join(provenance["not_found"]) or "none"),
+         "- Not rerun by choice (`--only`): " + (", ".join(provenance["not_rerun_by_choice"]) or "none"),
          "- Measured by this run: " + (", ".join(provenance["current_this_run"]) or "none"),
          "- Carried forward from an earlier run: " + (", ".join(provenance["carried_forward"]) or "none"), ""]
     # Current results first, then the carried ones, each section saying which it is.

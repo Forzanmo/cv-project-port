@@ -243,3 +243,57 @@ def test_committed_results_say_which_projects_are_current():
     for r in doc["results"]:
         if "carried_forward" in r:
             assert r["carried_forward"]["from_commit"], "a carried result with no origin"
+
+
+# --------------------------------------------------------------------------- #
+# --only reruns just the named projects and carries the rest forward
+# --------------------------------------------------------------------------- #
+
+class _FakeProject:
+    def __init__(self, pid, needs_dataset=True, real=True):
+        self.id, self.title, self.needs_dataset, self.real, self.calls = pid, f"P{pid}", needs_dataset, real, 0
+
+    def run(self):
+        self.calls += 1
+
+        class _R:
+            metrics = {"is_real_data": self.real}
+        return _R()
+
+
+def test_only_runs_just_the_named_projects():
+    """Breaks if --only is ignored: then project 13 would be rerun on this
+    machine and its CI-measured entry replaced by a local one."""
+    R = _load_script()
+    p7, p13, p15 = _FakeProject(7), _FakeProject(13), _FakeProject(15)
+    rows, missing, skipped = R.measure([p7, p13, p15], only={7, 15})
+    assert [p.id for p, _ in rows] == [7, 15]
+    assert missing == []
+    assert [p.id for p in skipped] == [13]
+    assert p13.calls == 0, "a project left out of --only must not be run at all"
+
+
+def test_only_still_reports_a_named_project_whose_data_is_missing():
+    R = _load_script()
+    rows, missing, skipped = R.measure([_FakeProject(7, real=False), _FakeProject(13)], only={7})
+    assert rows == [] and [p.id for p in missing] == [7] and [p.id for p in skipped] == [13]
+
+
+def test_without_only_every_dataset_project_runs():
+    R = _load_script()
+    no_data_needed = _FakeProject(1, needs_dataset=False)
+    rows, missing, skipped = R.measure([no_data_needed, _FakeProject(7), _FakeProject(16, real=False)], only=None)
+    assert [p.id for p, _ in rows] == [7]
+    assert [p.id for p in missing] == [16]
+    assert skipped == [] and no_data_needed.calls == 0
+
+
+@pytest.mark.parametrize("text, want", [("7,15", {7, 15}), (" 7 , 15 ", {7, 15}), ("15", {15})])
+def test_parse_only_reads_a_comma_separated_id_list(text, want):
+    assert _load_script().parse_only(text) == want
+
+
+@pytest.mark.parametrize("text", ["", "7,x", "7,,15"])
+def test_parse_only_rejects_anything_but_ids(text):
+    with pytest.raises(ValueError):
+        _load_script().parse_only(text)
