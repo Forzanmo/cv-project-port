@@ -73,4 +73,8 @@ def test_provenance_says_whether_the_p16_source_is_the_commits():
     tracked_clean = subprocess.check_output(
         ["git", "status", "--porcelain", "--", str(R.SOURCE)], cwd=ROOT, text=True).strip() == ""
     assert R.source_matches_commit(head) is tracked_clean
-    assert R.source_matches_commit("66c347d") is False
+    # The pre-fix classifier, as a literal: a shallow clone (CI) may not hold 66c347d.
+    assert R.source_sha256() != "71a7e9ca82e635bd25f35e8759ca9270a795fdd6196b9cf38e6a5211081a05f5"
+    has_old = subprocess.run(["git", "cat-file", "-e", "66c347d"], cwd=ROOT, capture_output=True).returncode == 0
+    if has_old:
+        assert R.source_matches_commit("66c347d") is False
