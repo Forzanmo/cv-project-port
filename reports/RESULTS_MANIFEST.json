@@ -31,12 +31,12 @@
     {
       "id": "p14_ahcd",
       "readme": "README.md",
-      "readme_text": "**87.1%** per character, 25.0% per word",
+      "readme_text": "**87.1%** per character, 20.0% per word (200 words",
       "source": "reports/REAL_DATA_RESULTS.md",
-      "source_text": "Character accuracy 87.1%, word accuracy 25.0%",
+      "source_text": "Character accuracy 87.1%, word accuracy 20.0%",
       "data": "real (AHCD)",
-      "status": "verified",
-      "note": "Word images are composed from real letters, not real handwritten words. Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) and again 19 Dec 2026 (run 50500397979, commit 037bd2a, the entry now committed), with commit, backbone and dataset hashes recorded. Reproduced exactly."
+      "status": "verified_local",
+      "note": "Word images are composed from real letters, not real handwritten words. Rerun 19 Dec 2026 locally at b53fdc6 (CPU, torch 2.13.0+cpu, TF32 off) after the word-bank fix: test words now use only test-split letters and the score rests on 200 words, so word accuracy moved from 25.0% (40 words, CI run 50500397979) to 20.0%; character accuracy 87.1% is unchanged. The data is public, so the Real-data results workflow can repeat it on a runner."
     },
     {
       "id": "p15_deepfake",

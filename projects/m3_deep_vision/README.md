@@ -37,7 +37,7 @@ it; nothing here is fine-tuned, which is what the briefs ask for.
 | # | Project | Dataset | Classical kNN baseline | Frozen MobileNetV3 + head |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32×32, 38 classes | 41.1% | **85.3%** |
-| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, **25.0%** per word |
+| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, **20.0%** per word (200 words from test-split letters; was 25.0% on 40 words that could reuse training letters) |
 | 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](../../reports/REAL_DATA_RESULTS.md)) |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
 
