@@ -35,6 +35,8 @@ from typing import Iterable, Sequence
 import cv2
 import numpy as np
 
+from .datasets import DATA
+
 HASH_SIZE = 8                 # dHash compares 8 columns across 9 sampled pixels
 DEFAULT_MAX_DISTANCE = 3      # bits; 0 = identical thumbnail, 64 = opposite
 
@@ -148,6 +150,19 @@ def cross_class_collisions(images: Sequence[np.ndarray], labels: Sequence[int],
             "note": "different labels, near-identical thumbnails; kept on purpose"}
 
 
+def _report_path(path) -> str:
+    """A path as it may appear in a committed report: relative to the data root.
+
+    An absolute path would publish the machine's folder layout, account name
+    included. A path outside the data root keeps only its file name.
+    """
+    p = Path(path)
+    try:
+        return p.resolve().relative_to(Path(DATA).resolve()).as_posix()
+    except ValueError:
+        return p.name
+
+
 def deduplicate(images: Sequence[np.ndarray], labels: Sequence[int], paths=None,
                 max_distance: int = DEFAULT_MAX_DISTANCE, within_class: bool = True):
     """Drop near-duplicates from an experiment's inputs.
@@ -188,7 +203,7 @@ def deduplicate(images: Sequence[np.ndarray], labels: Sequence[int], paths=None,
         dropped_by_class[c] = dropped_by_class.get(c, 0) + 1
     rep["dropped_by_class"] = {str(k): v for k, v in sorted(dropped_by_class.items())}
     if paths is not None:
-        rep["dropped_examples"] = [str(paths[i]) for i in rep["drop"][:10]]
+        rep["dropped_examples"] = [_report_path(paths[i]) for i in rep["drop"][:10]]
     return ([images[i] for i in keep],
             [int(labels[i]) for i in keep],
             ([paths[i] for i in keep] if paths is not None else None),

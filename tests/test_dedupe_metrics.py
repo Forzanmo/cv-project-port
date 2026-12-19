@@ -169,3 +169,28 @@ def test_lab12b_headline_is_the_mean_not_the_best_run():
         assert headline == pytest.approx(float(np.mean(runs)), abs=1e-4)
         if r["distinct_values"] > 1:
             assert headline <= max(runs) + 1e-9
+
+
+# --------------------------------------------------------------------------- #
+# dropped_examples must not publish the machine's folder layout
+# --------------------------------------------------------------------------- #
+def test_dropped_examples_are_relative_to_the_data_root():
+    # Breaks if the report stores str(path) again: run 2eecd4d committed
+    # "C:\\Users\\<name>\\...\\data\\deepfake\\fake\\hard_84_0011.jpg", which
+    # leaks the owner's account name into a public results file.
+    from cvkit.datasets import DATA
+
+    a = _noise(1)
+    imgs, labels = [a, a.copy(), _noise(2)], [0, 0, 1]
+    paths = [DATA / "deepfake" / "fake" / "a.jpg",
+             DATA / "deepfake" / "fake" / "b.jpg",
+             DATA / "deepfake" / "real" / "c.jpg"]
+    _, _, _, rep = dedupe.deduplicate(imgs, labels, paths=paths)
+    assert rep["dropped_examples"] == ["deepfake/fake/b.jpg"]
+
+
+def test_dropped_examples_outside_the_data_root_keep_only_the_file_name():
+    a = _noise(3)
+    paths = ["/home/someone/private/x.jpg", "/home/someone/private/y.jpg"]
+    _, _, _, rep = dedupe.deduplicate([a, a.copy()], [0, 0], paths=paths)
+    assert rep["dropped_examples"] == ["y.jpg"]
