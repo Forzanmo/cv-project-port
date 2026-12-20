@@ -1,7 +1,109 @@
 # Egypt Vision Lab
 
-All 18 CSE381 computer-vision capstone projects **and ten of the course's labs** (MSA University, Prof. Ghada
-Abdelhady), in one repository organised as the four portfolio milestones, with two additions that go beyond the brief:
+Eighteen computer-vision pipelines (the CSE381 capstone briefs, MSA University, Prof. Ghada Abdelhady) and ten of the
+course's labs, built on one shared toolkit, [`cvkit`](cvkit). Every pipeline is also a typed tool on an
+[MCP](https://modelcontextprotocol.io) server, so an AI assistant can call and chain them. Results on real datasets
+come with their provenance (commit, dataset SHA-256, seed), and CI re-runs the 18 projects and the eight classical labs on every push.
+Where a number comes from a synthetic scene, it says so.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph SRC["Data sources"]
+    SYN["Synthetic scenes<br/>cvkit/synth.py"]
+    PUB["Public datasets in data/<br/>(DATASET_REGISTER)"]
+    CLIP["Public clips in data/captures/<br/>(projects 2 and 16)"]
+  end
+  subgraph KIT["cvkit: shared modules"]
+    LOAD["datasets"]
+    CORE["classical · geometry<br/>imaging · harsh"]
+    ML["learn · metrics · dedupe"]
+    OUTV["viz"]
+  end
+  subgraph WORK["Pipelines"]
+    PROJ["projects/m1-m4<br/>18 projects"]
+    LABS["labs/m1-m4<br/>10 labs"]
+  end
+  REG["cvkit/registry.py<br/>one declaration per project"]
+  subgraph UI["Interfaces"]
+    CLI["CLI: reports.benchmark<br/>labs.run_all · scripts/"]
+    MCP["MCP server<br/>mcp_server/server.py"]
+    GR["Gradio app.py"]
+    WEB["space-static/<br/>browser demo, ONNX"]
+  end
+  subgraph OUT["Outputs"]
+    REP["reports/<br/>SCOREBOARD · LABS<br/>real_data_results.json"]
+    ASSET["assets/<br/>figures and GIFs"]
+  end
+  SYN --> WORK
+  PUB --> LOAD
+  CLIP --> PROJ
+  KIT --> WORK
+  PROJ -- "register()" --> REG
+  REG --> CLI
+  REG --> MCP
+  REG --> GR
+  LABS --> CLI
+  CLI --> REP
+  CLI --> ASSET
+  PUB -. "space/flower_demo.py:<br/>MobileNetV2 + head on Flowers-102" .-> WEB
+```
+
+The registry is the hub: each project declares its parameters once, and the CLI runner, the MCP tool schemas and the
+Gradio form are all generated from that declaration. The browser demo runs without Python: it loads a flower
+classifier (frozen MobileNetV2 and a trained head, the method of lab 11) exported to ONNX.
+
+## Pipeline view
+
+| Milestone | Projects | Core algorithms | Data | Headline on real or public data |
+|---|---|---|---|---|
+| [1. Classical toolkit](projects/m1_classical_toolkit) | 1-6 | Canny, contours, homography, HoughLinesP, SIFT/ORB + RANSAC, HoughCircles | synthetic; public dashcam clips for 2 | Project 2: both lane lines found in 96.5% of 1260 frames of a public dashcam clip, no ground truth ([evidence](reports/PUBLIC_FOOTAGE_RESULTS.md)) |
+| [2. Camera and image pipeline](projects/m2_camera_pipeline) | 7-12 | MOG2 + edge density, GrabCut, rectification + CLAHE, HDR merge, ISP stages, ArUco + solvePnP | real aerial car-park stills for 7; synthetic for 8-12 | Project 7: per-bay accuracy 80.5% on 891 annotated bays over 30 car parks ([evidence](reports/REAL_DATA_RESULTS.md)) |
+| [3. Deep vision](projects/m3_deep_vision) | 13, 14, 15, 18 | frozen MobileNetV3 features + trained linear heads, next to a classical kNN baseline | real: PlantVillage, AHCD, real/fake faces, RetinaMNIST | Project 13: 85.3% vs 41.1% for the kNN baseline, 38 classes ([evidence](reports/REAL_DATA_RESULTS.md)) |
+| [4. Motion and segmentation](projects/m4_motion_segmentation) | 16, 17 | MOG2 + centroid tracking + line counting; density regression on patch features | real: ShanghaiTech Part B for 17; synthetic and one public clip for 16 | Project 17: crowd-count MAE 30.76 vs 68.51 for the baseline ([evidence](reports/REAL_DATA_RESULTS.md)) |
+
+> **What is built, not just used**
+> - **Models.** Frozen MobileNetV3 features with trained linear heads for projects
+>   [13](projects/m3_deep_vision/p13_leaf_disease.py), [15](projects/m3_deep_vision/p15_deepfake.py) and
+>   [18](projects/m3_deep_vision/p18_medical.py); a CNN trained from scratch on CIFAR-10
+>   ([lab 10](labs/m3_deep_vision/lab10_cifar10_cnn.py)); MobileNetV2 transfer learning on Flowers-102
+>   ([lab 11](labs/m3_deep_vision/lab11_transfer_flowers.py)). Each has a baseline next to it: classical features + kNN
+>   for the projects, an MLP for lab 10, the same small CNN trained from scratch for lab 11.
+> - **Training and evaluation.** Train/validation/test splits, leakage checks ([`cvkit/dedupe.py`](cvkit/dedupe.py)
+>   removes duplicates across classes; project 14 builds its test words only from test-split letters), majority
+>   baselines, balanced accuracy and ROC-AUC ([`cvkit/metrics.py`](cvkit/metrics.py)), fixed seeds, and a provenance
+>   block with each dataset's SHA-256 in [`real_data_results.json`](reports/real_data_results.json).
+> - **Datasets.** Every source, licence and hash is in [DATASET_REGISTER.md](docs/DATASET_REGISTER.md); `data/` is
+>   kept under the 3 GB budget and never committed.
+> - **MCP server.** Written in [`mcp_server/server.py`](mcp_server/server.py) on the low-level `mcp` SDK (its
+>   `Server` and stdio transport, no FastMCP). It exposes every registered pipeline as a tool, with the input
+>   schema generated from the registry. A real call over stdio,
+>   recorded by [`scripts/mcp_example.py`](scripts/mcp_example.py) in
+>   [`reports/mcp_example.json`](reports/mcp_example.json):
+>
+>   ```text
+>   tools/call  cv_coin_counter  {}
+>   -> "7 coins worth EGP 5.00."   coins_found 7, count_correct true,
+>      true_total_egp 5.5, value_error_egp 0.5   (synthetic scene, seed 0)
+>   ```
+
+> **Data limitations.**
+> - **Real datasets:** projects 7 (aerial car-park stills; their source repository was not recorded), 13, 14, 15, 17
+>   and 18 ([results](#results-on-real-data)). Project 14's words are composed from isolated real letters, not
+>   handwritten words.
+> - **Public footage (not self-captured):** project 2 on two daytime Udacity dashcam clips (lane-found rate and centre
+>   stability only: no ground truth, no night clip), and project 16 on a public car-park aisle clip, not a road or
+>   junction, 4 vehicles, cars only: 12 counted vs 4 true (+200%), because background subtraction cuts each car into
+>   several boxes that are each counted. Project 16's classifier is trained on synthetic
+>   crops, so no class accuracy is reported from it.
+> - **Synthetic only:** projects 1, 3, 4, 5, 6, 8, 9, 10, 11 and 12 have no self-captured data yet; their numbers come
+>   from generated scenes and are labelled "synthetic scene". Sources and licences:
+>   [DATASET_REGISTER.md](docs/DATASET_REGISTER.md).
+> - **Camera calibration:** the TA accepted synthetic data for camera calibration (Lab 6 / project 16 scale) in place
+>   of own checkerboard photos.
+
+Two additions go beyond the brief:
 
 1. **An agent interface.** Every project is exposed as a typed [MCP](https://modelcontextprotocol.io) tool, so an
    AI assistant can chain them: *"scan this page, then grade the bubble sheet, then give me the item analysis."*
@@ -30,20 +132,6 @@ pipeline and which stretch goal from the brief it implements.
 
 The owner has approved a single monorepo with four independently documented milestone folders (rather than four separate GitHub repositories). This preserves the shared library while making each milestone easy to navigate. The course's literal four-repository recommendation remains a documented deviation; obtain TA approval if it is being graded as mandatory.
 
-> **Data limitations.**
-> - **Real datasets:** projects 7 (aerial car-park stills; their source repository was not recorded), 13, 14, 15, 17
->   and 18 ([results](#results-on-real-data)). Project 14's words are composed from isolated real letters, not
->   handwritten words.
-> - **Public footage (not self-captured):** project 2 on two daytime Udacity dashcam clips (lane-found rate and centre
->   stability only: no ground truth, no night clip), and project 16 on a public car-park aisle clip, not a road or
->   junction, 4 vehicles, cars only: 12 counted vs 4 true (+200%), because background subtraction cuts each car into
->   several boxes that are each counted. Project 16's classifier is trained on synthetic
->   crops, so no class accuracy is reported from it.
-> - **Synthetic only:** projects 1, 3, 4, 5, 6, 8, 9, 10, 11 and 12 have no self-captured data yet; their numbers come
->   from generated scenes and are labelled "synthetic scene". Sources and licences:
->   [DATASET_REGISTER.md](docs/DATASET_REGISTER.md).
-> - **Camera calibration:** the TA accepted synthetic data for camera calibration (Lab 6 / project 16 scale) in place
->   of own checkerboard photos.
 
 ## The labs
 

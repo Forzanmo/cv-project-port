@@ -227,6 +227,66 @@
       "data": "synthetic junction",
       "status": "verified",
       "note": "Written by scripts/vehicle_seeds.py, which runs seeds 0-3 and records the P16 source SHA-256; the before entry (54.4%) ran in a worktree at 66c347d, the pre-fix code (p16_source_matches_commit true; that tree held only the copied-in script), and the after entry (85.8%) on a clean tree at 963ed39; tests/test_vehicle_seeds.py fails if the after hash stops matching the current source."
+    },
+    {
+      "id": "top_p02_public",
+      "readme": "README.md",
+      "readme_text": "both lane lines found in 96.5% of 1260 frames of a public dashcam clip, no ground truth",
+      "source": "reports/PUBLIC_FOOTAGE_RESULTS.md",
+      "source_text": "| 1260 | 96.5% |",
+      "data": "public footage (not self-captured): Udacity project_video.mp4, MIT",
+      "status": "verified_local",
+      "note": "Same run as p02_public_day (scripts/public_footage.py, local); pipeline-view row of the README top."
+    },
+    {
+      "id": "top_p07_bays",
+      "readme": "README.md",
+      "readme_text": "per-bay accuracy 80.5% on 891 annotated bays over 30 car parks",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "891 annotated bays over 30 car parks, edge cue per-bay accuracy 80.5%",
+      "data": "real aerial car-park stills (source repository not recorded)",
+      "status": "verified_local",
+      "note": "Pipeline-view row of the README top. REAL_DATA_RESULTS.md carries project 7 forward from a local run (commit 522fe3e) on hand-imported stills, so no runner repeats it."
+    },
+    {
+      "id": "top_p13_leaf",
+      "readme": "README.md",
+      "readme_text": "Project 13: 85.3% vs 41.1% for the kNN baseline, 38 classes",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "classical features + kNN: 41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3%",
+      "data": "real (PlantVillage, 38 classes)",
+      "status": "verified",
+      "note": "Pipeline-view row of the README top; same run as p13_leaf_accuracy."
+    },
+    {
+      "id": "top_p17_mae",
+      "readme": "README.md",
+      "readme_text": "crowd-count MAE 30.76 vs 68.51 for the baseline",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76",
+      "data": "real (ShanghaiTech Part B)",
+      "status": "verified",
+      "note": "Pipeline-view row of the README top; same run as p17_crowd_mae."
+    },
+    {
+      "id": "top_mcp_example",
+      "readme": "README.md",
+      "readme_text": "-> \"7 coins worth EGP 5.00.\"   coins_found 7, count_correct true,",
+      "source": "reports/mcp_example.json",
+      "source_text": "\"summary\": \"7 coins worth EGP 5.00.\"",
+      "data": "synthetic scene (coin counter, seed 0)",
+      "status": "verified",
+      "note": "A real MCP call over stdio recorded by scripts/mcp_example.py; tests/test_mcp_example.py checks a fresh call gives the same answer."
+    },
+    {
+      "id": "top_mcp_example_error",
+      "readme": "README.md",
+      "readme_text": "true_total_egp 5.5, value_error_egp 0.5",
+      "source": "reports/mcp_example.json",
+      "source_text": "\"value_error_egp\": 0.5",
+      "data": "synthetic scene (coin counter, seed 0)",
+      "status": "verified",
+      "note": "Same call as top_mcp_example."
     }
   ]
 }
