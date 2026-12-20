@@ -103,6 +103,7 @@ def test_report_labels_footage_as_public_and_records_its_hash(tmp_path, road_cli
     assert "public footage (not self-captured)" in md
     assert "accuracy" not in md.replace("not accuracy", "")
     assert "No night clip" in md
+    assert "not that they are the right lines" in md
 
 
 def test_report_lists_a_registered_clip_that_is_missing(tmp_path, monkeypatch):

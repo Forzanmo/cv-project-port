@@ -85,7 +85,9 @@ def main():
               "No ground truth exists for these clips, so these are not accuracy figures: *found* is the share "
               "of frames where that frame's own Hough lines gave both lane lines; *shown* is the share where the "
               "smoothed tracker draws a lane (it holds the last lane through misses); *centre jitter* is the "
-              "frame-to-frame change of the smoothed lane centre at the bottom of the image.", "",
+              "frame-to-frame change of the smoothed lane centre at the bottom of the image. *Found* means the "
+              "detector returned two lines, not that they are the right lines: nothing here checks them against "
+              "the lane markings.", "",
               "| Clip | Shows | Frames | Found | Shown | Centre jitter median / p95 (px) | Centre offset std (px) | "
               "Matches register |", "|---|---|---|---|---|---|---|---|"]
         for r in p2:
