@@ -26,21 +26,23 @@ and 18 and labs 10 and 11 were rerun on 17 December 2026 on a GitHub Actions run
 rerun later the same day on the owner's machine, which has the hand-imported car parks and the Kaggle-only Yonsei
 set, with the same provenance plus the compute device. Project 16 is now the only project with no real data.
 
-## Code findings left for later
+## Code findings fixed
 
-Code reviews on 19 December 2026 found problems that predate the changes under review (R1-R6 in the real-data rerun, R7-R8 in the project 16 fix). They are not fixed yet,
-and none of them changes a committed number.
+Code reviews on 19 December 2026 found problems that predated the changes under review (R1-R6 in the real-data rerun,
+R7-R8 in the project 16 fix). All eight were fixed on 20 December 2026, each with a test that fails on the old code.
+None of them changed a committed number: on Linux, where CI computes the dataset hashes, the R1 fix hashes the same
+bytes as before.
 
 | # | File | Problem | Fix |
 |---|---|---|---|
-| R1 | `scripts/real_data_results.py` (`dataset_fingerprints`) | The same dataset hashes differently on Windows and Linux: the hashed relative path uses backslashes on Windows, and `sorted()` on paths ignores case on Windows only | Hash `relative_to(...).as_posix()` and sort by that string |
-| R2 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | With `annotations.json` present, `data_source` always says "clip arm synthetic", even when a real clip is passed | Build the clip half of `data_source` from `video`, as `clip_kind` does |
-| R3 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | Project 7 is marked as real data even when no still was scored (images missing or fewer than 3 bays each), so a broken import could overwrite the 80.5% entry with 0 bays | Set `is_real_data` only when `bays_scored > 0` |
-| R4 | `scripts/import_parking.py` | Tar members are flattened to their file names, so two PNGs with the same name in different folders overwrite each other or pair with the wrong overlay | Refuse or report duplicate file names before extracting |
-| R5 | `scripts/scan_secrets.py` | `git ls-files` output is split on whitespace, so a tracked file with a space or non-ASCII character in its name is skipped silently | Use `git ls-files -z` and split on `\0` |
-| R6 | `scripts/check_links.py` | Same splitting problem as R5: such Markdown files are never link-checked | Same fix as R5 |
-| R7 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | A `stills=` path that does not exist is ignored, so the run silently reports only the synthetic clip | Raise `FileNotFoundError` for an explicit `stills=` path; fall back silently only for the default |
-| R8 | `scripts/real_data_results.py` (`previous_results`) | A committed results file that exists but cannot be parsed (merge conflict, truncated write) is read as empty, so the next run drops every project it did not measure | Raise when the file exists but does not parse; read it with `encoding="utf-8"` |
+| R1 | `scripts/real_data_results.py` (`dataset_fingerprints`) | The same dataset hashed differently on Windows and Linux (backslashes, case-insensitive sort) | Hashes and sorts by `relative_to(...).as_posix()` |
+| R2 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | `data_source` said "clip arm synthetic" even with a real clip | The clip half of `data_source` is built from `video` |
+| R3 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | Marked as real data even when no still was scored | `is_real_data` only when `bays_scored > 0`; the summary says nothing was scored |
+| R4 | `scripts/import_parking.py` | Same-named PNGs in different tar folders overwrote each other | Duplicate file names are refused before extracting |
+| R5 | `scripts/scan_secrets.py` | Files with spaces or non-ASCII names were skipped | `git ls-files -z`, split on `\0` |
+| R6 | `scripts/check_links.py` | Same as R5 for Markdown link checks | Same fix as R5 |
+| R7 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | A missing explicit `stills=` path was ignored | Raises `FileNotFoundError`; only the default location may be absent |
+| R8 | `scripts/real_data_results.py` (`previous_results`) | An unparseable results file was read as empty, dropping carried results | Raises `ValueError`; reads with `encoding="utf-8"` |
 
 Rules that hold while doing these: never commit tokens (the `HF_TOKEN` and Kaggle key go only in GitHub Actions
 secrets), never commit photos of real ID cards or faces of people who did not agree, and strip GPS from photo

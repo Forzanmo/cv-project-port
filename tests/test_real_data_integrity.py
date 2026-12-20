@@ -223,12 +223,46 @@ def test_carrying_forward_twice_does_not_nest_the_origin(tmp_path):
     assert twice[15]["carried_forward"]["compute"]["device"] == "cuda"
 
 
-def test_previous_results_survives_a_missing_or_broken_file(tmp_path):
+def test_previous_results_treats_a_missing_file_as_empty(tmp_path):
     R = _load_script()
     assert R.previous_results(tmp_path / "nope.json") == {}
+
+
+@pytest.mark.parametrize("text", ["{not json", "<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> x\n", ""])
+def test_previous_results_refuses_a_file_that_exists_but_does_not_parse(tmp_path, text):
+    """R8: reading a broken file as empty would drop every project not measured this run."""
+    R = _load_script()
     bad = tmp_path / "bad.json"
-    bad.write_text("{not json", encoding="utf-8")
-    assert R.previous_results(bad) == {}
+    bad.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="not valid JSON"):
+        R.previous_results(bad)
+
+
+def test_previous_results_reads_utf8_whatever_the_locale(tmp_path):
+    R = _load_script()
+    doc = {"provenance": {"commit": "b" * 40},
+           "results": [{"id": 13, "title": "Plant – disease “leaf”", "summary": "é", "metrics": {}}]}
+    f = tmp_path / "r.json"
+    f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    assert R.previous_results(f)[13]["title"] == "Plant – disease “leaf”"
+
+
+def test_dataset_fingerprints_hash_posix_paths_in_codepoint_order(tmp_path):
+    """R1: the hash must not depend on the OS path separator or its sort order."""
+    import hashlib
+
+    R = _load_script()
+    ds = tmp_path / "ds"
+    (ds / "sub").mkdir(parents=True)
+    (ds / "sub" / "b.txt").write_bytes(b"2")
+    (ds / "a.txt").write_bytes(b"1")
+    (ds / "B.txt").write_bytes(b"3")
+    got = R.dataset_fingerprints(tmp_path)["ds"]
+    h = hashlib.sha256()
+    for rel, data in sorted([("ds/B.txt", b"3"), ("ds/a.txt", b"1"), ("ds/sub/b.txt", b"2")]):
+        h.update(rel.encode())
+        h.update(data)
+    assert got == {"sha256": h.hexdigest(), "files": 3}
 
 
 def test_committed_results_say_which_projects_are_current():

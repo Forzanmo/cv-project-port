@@ -210,7 +210,62 @@ def test_project7_summary_leads_with_the_real_stills(tmp_path):
     assert res.summary.index("Real stills") < res.summary.lower().index("synthetic clip")
 
 
-def test_project7_summary_labels_the_clip_as_synthetic(tmp_path):
+def test_project7_summary_labels_the_clip_as_synthetic(tmp_path, monkeypatch):
     from projects.m2_camera_pipeline import p07_parking as p7
-    res = p7.run(stills=str(tmp_path / "missing.json"), max_frames=10)
+    monkeypatch.setattr(p7, "DATASET_JSON", tmp_path / "missing.json")
+    res = p7.run(max_frames=10)
     assert "synthetic clip" in res.summary.lower()
+    assert "is_real_data" not in res.metrics
+
+
+def test_project7_refuses_an_explicit_stills_path_that_does_not_exist(tmp_path):
+    """R7: a typo in stills= must not quietly turn into a synthetic-only run."""
+    from projects.m2_camera_pipeline import p07_parking as p7
+    with pytest.raises(FileNotFoundError):
+        p7.run(stills=str(tmp_path / "missing.json"), max_frames=10)
+
+
+def test_project7_is_not_real_data_when_no_still_was_scored(tmp_path):
+    """R3: annotations whose images are gone must not overwrite the committed result."""
+    from projects.m2_camera_pipeline import p07_parking as p7
+    ann = _write_stills(tmp_path)
+    for png in (ann.parent / "images").glob("*.png"):
+        png.unlink()
+    res = p7.run(stills=str(ann), max_frames=10)
+    assert res.metrics["is_real_data"] is False
+    assert not res.summary.startswith("Real stills")
+    assert "0 annotated bays" in res.metrics["data_source"]
+
+
+def test_project7_data_source_names_a_real_clip_as_real(tmp_path):
+    """R2: with a real clip passed, the clip half of data_source must not say synthetic."""
+    from projects.m2_camera_pipeline import p07_parking as p7
+    from cvkit import synth
+    frames, boxes, _ = synth.parking_clip(12, 4, 0)
+    h, w = frames[0].shape[:2]
+    clip = tmp_path / "clip.avi"
+    vw = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"MJPG"), 10, (w, h))
+    for f in frames:
+        vw.write(f)
+    vw.release()
+    bays = ";".join(",".join(str(int(v)) for v in b) for b in boxes)
+    res = p7.run(video=str(clip), bays=bays, stills=str(_write_stills(tmp_path)), max_frames=10)
+    assert res.metrics["data_source"].endswith("clip arm real")
+    assert res.metrics["clip_evaluation"]["mode"] == "real clip"
+
+
+def test_importer_refuses_duplicate_png_names_in_different_folders(tmp_path):
+    """R4: flattening a/0.png and b/0.png would let one overwrite the other."""
+    import tarfile
+
+    mod = _load_script()
+    img = np.zeros((4, 4, 3), np.uint8)
+    for d in ("a", "b"):
+        (tmp_path / d).mkdir()
+        cv2.imwrite(str(tmp_path / d / "0.png"), img)
+    tar = tmp_path / "x.tar.gz"
+    with tarfile.open(tar, "w:gz") as tf:
+        tf.add(tmp_path / "a" / "0.png", arcname="a/0.png")
+        tf.add(tmp_path / "b" / "0.png", arcname="b/0.png")
+    with pytest.raises(ValueError, match="same file name"):
+        mod._extract(tar, tmp_path / "out")

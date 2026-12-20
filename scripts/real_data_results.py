@@ -62,11 +62,17 @@ def dataset_fingerprints(data_dir=ROOT / "data", max_files=200000):
     out = {}
     if not data_dir.exists():
         return out
-    for entry in sorted(data_dir.iterdir()):
-        files = [entry] if entry.is_file() else sorted(p for p in entry.rglob("*") if p.is_file())[:max_files]
+    # Paths are hashed and sorted as POSIX strings, so the same data gives the
+    # same hash on Windows (backslashes, case-insensitive path ordering) and Linux.
+    def rel(p):
+        return p.relative_to(data_dir).as_posix()
+
+    for entry in sorted(data_dir.iterdir(), key=rel):
+        files = [entry] if entry.is_file() else sorted((p for p in entry.rglob("*") if p.is_file()),
+                                                       key=rel)[:max_files]
         h = hashlib.sha256()
         for f in files:
-            h.update(str(f.relative_to(data_dir)).encode())
+            h.update(rel(f).encode())
             with open(f, "rb") as fh:
                 for chunk in iter(lambda: fh.read(1 << 20), b""):
                     h.update(chunk)
@@ -118,10 +124,13 @@ def previous_results(path=ROOT / "reports/real_data_results.json"):
     """
     if not Path(path).exists():
         return {}
+    # A file that exists but does not parse (merge conflict, truncated write) is
+    # an error, not "no results": reading it as empty would make this run drop
+    # every project it did not measure.
     try:
-        doc = json.loads(Path(path).read_text())
-    except (OSError, ValueError):
-        return {}
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise ValueError(f"{path} exists but is not valid JSON; fix or remove it before rerunning: {e}") from e
     prov = doc.get("provenance", {})
     out = {}
     for entry in doc.get("results", []):

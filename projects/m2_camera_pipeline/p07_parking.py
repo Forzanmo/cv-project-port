@@ -304,6 +304,10 @@ def run(video=None, stills=None, bays=None, calibration=None, cue="both", max_fr
     # cue on 30 unrelated car parks, the other is two cues plus smoothing on one
     # scene over time, and a single blended figure would describe neither.
     still_path = Path(stills) if stills else DATASET_JSON
+    if stills and not still_path.exists():
+        # Only the default location may be absent; an explicit path that is
+        # missing must not silently fall back to the synthetic clip alone.
+        raise FileNotFoundError(f"stills annotations not found: {still_path}")
     if still_path.exists():
         still = evaluate_still_dataset(still_path, condition=condition, enhance=enhance)
         metrics["stills_evaluation"] = {k: v for k, v in still.items() if k != "per_frame"}
@@ -315,16 +319,22 @@ def run(video=None, stills=None, bays=None, calibration=None, cue="both", max_fr
             "accuracy_pct_by_cue": metrics.get("accuracy_pct_by_cue"),
             "temporal_cues_applicable": True,
         }
-        # Real data for this project means the annotated car parks. The clip arm
-        # is still a synthetic scene, and the metrics keep the two apart.
-        metrics["is_real_data"] = True
+        # Real data for this project means the annotated car parks, and only if
+        # some were actually scored: a broken import that scored nothing must not
+        # be reported (or committed) as a real-data result.
+        clip_arm = "clip arm real" if video else "clip arm synthetic"
+        metrics["is_real_data"] = still["bays_scored"] > 0
         metrics["data_source"] = (f"aerial car park stills, {still['bays_scored']} annotated bays "
-                                  f"over {still['frames_scored']} scenes (real); clip arm synthetic")
+                                  f"over {still['frames_scored']} scenes (real); {clip_arm}")
         r = still["per_bay"]
         # Real data leads; the synthetic clip number follows, labelled as such.
-        summary = (f"Real stills: {still['bays_scored']} annotated bays over "
-                   f"{still['frames_scored']} car parks, edge cue per-bay accuracy "
-                   f"{r['accuracy']:.1%} (sens {r['sensitivity_recall']:.2f} / "
-                   f"spec {r['specificity']:.2f}), count MAE {still['occupancy_count_mae']}. "
-                   + summary)
+        if not still["bays_scored"]:
+            summary = (f"No annotated bays could be scored from {still_path} (images missing, or "
+                       f"fewer than 3 bays per frame). " + summary)
+        else:
+            summary = (f"Real stills: {still['bays_scored']} annotated bays over "
+                       f"{still['frames_scored']} car parks, edge cue per-bay accuracy "
+                       f"{r['accuracy']:.1%} (sens {r['sensitivity_recall']:.2f} / "
+                       f"spec {r['specificity']:.2f}), count MAE {still['occupancy_count_mae']}. "
+                       + summary)
     return Result(metrics=metrics, images={"result": last, "chart": chart}, frames=vis, summary=summary)

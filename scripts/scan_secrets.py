@@ -22,7 +22,9 @@ SKIP = {".png", ".jpg", ".jpeg", ".gif", ".npz", ".onnx", ".pdf", ".ico", ".woff
 
 
 def main():
-    files = subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True).split()
+    # -z: NUL-separated, unquoted, so names with spaces or non-ASCII characters survive
+    out = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True, encoding="utf-8")
+    files = [f for f in out.split("\0") if f]
     hits = []
     for name in files:
         p = ROOT / name

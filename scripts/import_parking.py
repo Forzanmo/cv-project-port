@@ -54,6 +54,15 @@ def _extract(tar_path: Path, dest: Path) -> dict:
     dest.mkdir(parents=True, exist_ok=True)
     with tarfile.open(tar_path) as tf:
         members = [m for m in tf.getmembers() if m.isfile() and m.name.lower().endswith(".png")]
+        # Flattening would let two same-named PNGs from different folders overwrite
+        # each other, or pair a frame with the wrong overlay: refuse instead.
+        seen = {}
+        for m in members:
+            seen.setdefault(Path(m.name).name, []).append(m.name)
+        dupes = {k: v for k, v in seen.items() if len(v) > 1}
+        if dupes:
+            listed = "; ".join(f"{k}: {', '.join(v)}" for k, v in sorted(dupes.items()))
+            raise ValueError(f"{tar_path} has PNGs with the same file name in different folders: {listed}")
         for m in members:
             # flatten, and never let a member escape dest
             m.name = Path(m.name).name
