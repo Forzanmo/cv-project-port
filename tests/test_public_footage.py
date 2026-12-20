@@ -153,6 +153,49 @@ def test_p16_without_a_hand_count_is_not_scored(tmp_path, monkeypatch):
     assert row["true_count"] is None and row["count_error"] is None and row["count_error_pct"] is None
 
 
+def test_a_truth_csv_saved_with_a_bom_is_still_read(tmp_path, monkeypatch):
+    """Excel and PowerShell 5.1 write a BOM; the count must not silently go unscored."""
+    S = _script()
+    folder = _p16_folder(tmp_path, monkeypatch, S)
+    (folder / "truth.csv").write_bytes("file,true_count\ncar-detection.mp4,4\n".encode("utf-8-sig"))
+    row = next(r for r in S.main()["rows"] if r["project"] == 16)
+    assert row["true_count"] == 4
+
+
+def test_an_unreadable_clip_is_reported_and_the_others_still_run(tmp_path, road_clip, monkeypatch):
+    S = _script()
+    path, _ = road_clip
+    folder = tmp_path / "captures" / "p02_lane_detector"
+    folder.mkdir(parents=True)
+    (folder / "project_video.mp4").write_bytes(path.read_bytes())
+    (folder / "challenge_video.mp4").write_bytes(b"not a video")
+    monkeypatch.setattr(S, "CAPTURES", tmp_path / "captures")
+    monkeypatch.setattr(S, "REPORTS", tmp_path)
+    out = S.main()
+    good = next(r for r in out["rows"] if r["file"] == "project_video.mp4")
+    bad = next(r for r in out["rows"] if r["file"] == "challenge_video.mp4")
+    assert good["metrics"]["frames"] == 40
+    assert bad["metrics"] is None and bad["error"]
+    md = (tmp_path / "PUBLIC_FOOTAGE_RESULTS.md").read_text(encoding="utf-8")
+    assert "could not be measured" in md and "challenge_video.mp4" in md
+
+
+def test_p16_reads_the_whole_clip_however_long(tmp_path, monkeypatch):
+    """The hand count covers the whole clip, so the counter must not stop at its 600-frame default."""
+    S = _script()
+    from projects.m4_motion_segmentation import p16_vehicle_counter as P16
+    frames, _ = synth.road_frames(3, seed=0)
+    clip = _write_clip(tmp_path / "c.avi", frames * 250)           # 750 frames
+    seen = {}
+
+    class _R:
+        metrics = {"counted_total": 0, "frames_read": 750}
+
+    monkeypatch.setattr(P16, "run", lambda **kw: seen.update(kw) or _R())
+    S.measure(16, clip)
+    assert seen["max_frames"] >= 750
+
+
 def test_report_flags_a_file_whose_hash_is_not_the_registered_one(tmp_path, road_clip, monkeypatch):
     """A different file under the same name must not inherit the registered source and licence."""
     S = _script()

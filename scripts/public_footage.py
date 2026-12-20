@@ -58,7 +58,8 @@ def hand_count(folder: Path, name: str):
     if not path.exists():
         return None
     import csv
-    with open(path, newline="", encoding="utf-8") as fh:
+    # utf-8-sig: Excel and PowerShell 5.1 save a BOM, which would hide the "file" column.
+    with open(path, newline="", encoding="utf-8-sig") as fh:
         for row in csv.DictReader(fh):
             if row.get("file") == name and row.get("true_count", "").strip():
                 return int(row["true_count"])
@@ -78,8 +79,14 @@ def measure(project: int, path: Path) -> dict:
         from projects.m1_classical_toolkit import p02_lane_detector as p2
         return p2.measure_video(path)
     if project == 16:
+        import cv2
+
         from projects.m4_motion_segmentation import p16_vehicle_counter as p16
-        m = p16.run(video=str(path)).metrics
+        # The hand count covers the whole clip, so read all of it, not the 600-frame default.
+        cap = cv2.VideoCapture(str(path))
+        n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        cap.release()
+        m = p16.run(video=str(path), max_frames=max(n, 600) + 10).metrics
         # The speed rests on an assumed metres-per-pixel scale, so it is left out.
         return {k: m[k] for k in ("frames_read", "fps_used", "frame_size", "line_y", "counted_total",
                                   "counted_by_class", "classifier_trained_on", "classifier_backbone") if k in m}
@@ -96,7 +103,13 @@ def main():
         got = sha256(path)
         row = {"project": pid, "file": path.name, "path": f"data/captures/{key}", "provenance": PROVENANCE,
                "source": source, "licence": licence, "bytes": path.stat().st_size, "sha256": got,
-               "matches_register": got == digest, "shows": what, "metrics": measure(pid, path)}
+               "matches_register": got == digest, "shows": what, "metrics": None, "error": None}
+        try:
+            row["metrics"] = measure(pid, path)
+        except (FileNotFoundError, ValueError) as exc:   # a bad download is a result, not a crash
+            row["error"] = f"{type(exc).__name__}: {exc}"
+            rows.append(row)
+            continue
         if pid == 16:
             true = hand_count(path.parent, path.name)
             counted = row["metrics"]["counted_total"]
@@ -112,7 +125,8 @@ def main():
          f"`{commit}`. The catalog allows public footage for projects 2 and 16 only; these clips are "
          "public footage (not self-captured). Sources, licences and SHA-256 are in "
          "[DATASET_REGISTER.md](../docs/DATASET_REGISTER.md) and `reports/public_footage_results.json`.", ""]
-    p2 = [r for r in rows if r["project"] == 2]
+    measured = [r for r in rows if r["error"] is None]
+    p2 = [r for r in measured if r["project"] == 2]
     if p2:
         L += ["## 2. Lane detector", "",
               "No ground truth exists for these clips, so these are not accuracy figures: *found* is the share "
@@ -130,7 +144,7 @@ def main():
                      f"{m['centre_offset_px_std']} | {'yes' if r['matches_register'] else 'NO'} |")
         L += ["", "No night clip: both clips are daytime, so the brief's day/night robustness is still untested "
               "on real footage.", ""]
-    for r in (r for r in rows if r["project"] == 16):
+    for r in (r for r in measured if r["project"] == 16):
         m = r["metrics"]
         L += ["## 16. Vehicle counter", "",
               f"Clip: `{r['file']}`, {P16_LABEL}. No public fixed camera on a road or junction with a clear "
@@ -148,6 +162,9 @@ def main():
               f"{m['classifier_trained_on'].replace('synthetic', 'synthetic crops from')}, not on real "
               "vehicles: trained on synthetic data, so its class labels are not evidence of anything and no "
               "class accuracy is reported. No speed is reported: the scale is assumed, not calibrated.", ""]
+    failed = [r for r in rows if r["error"] is not None]
+    if failed:
+        L += ["Found but could not be measured: " + "; ".join(f"`{r['path']}` ({r['error']})" for r in failed), ""]
     if missing:
         L += ["Registered but not found on this machine: " + ", ".join(f"`{m}`" for m in missing), ""]
     REPORTS.mkdir(parents=True, exist_ok=True)
