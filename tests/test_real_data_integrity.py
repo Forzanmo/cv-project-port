@@ -350,6 +350,15 @@ def test_p14_with_an_unusable_word_list_keeps_its_headline_and_says_so():
     assert r.metrics["real_words"] == "not measured: no word in ar_50k.txt can be spelled"
 
 
+def test_real_data_workflow_fetches_the_pinned_word_list():
+    """Without the word list a runner rerun would drop the README's real-word claim."""
+    wf = (ROOT / ".github/workflows/real-data.yml").read_text(encoding="utf-8")
+    assert ("hermitdave/FrequencyWords/cdd980291e6cd9ab0e5b3b78b0fe1d1f64385c23/content/2018/ar/ar_50k.txt"
+            in wf)
+    assert "bbe98b4b92902b392bdefa2e555a108fdb42a5dd79d261674be5ab666229e19f" in wf
+    assert "data/wordlists/ar_50k.txt" in wf
+
+
 def test_only_runs_just_the_named_projects():
     """Breaks if --only is ignored: then project 13 would be rerun on this
     machine and its CI-measured entry replaced by a local one."""

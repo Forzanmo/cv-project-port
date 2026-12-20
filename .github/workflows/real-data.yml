@@ -8,6 +8,7 @@ name: Real-data rerun
 # Sources (no account needed unless noted):
 #   13 PlantVillage 32x32    github.com/attaullah/downsampled-plant-disease-dataset (CC0)
 #   14 AHCD CSVs             github.com/mloey/Arabic-Handwritten-Characters-Dataset (dataset authors)
+#   14 Arabic word list      github.com/hermitdave/FrequencyWords ar_50k.txt, pinned commit (CC-BY-SA-4.0)
 #   17 ShanghaiTech          Dropbox link in github.com/desenzhou/ShanghaiTechDataset (dataset authors)
 #   18 RetinaMNIST           medmnist package, Zenodo (CC BY 4.0)
 #   15 Yonsei real/fake      Kaggle only: runs if KAGGLE_USERNAME and KAGGLE_KEY secrets exist
@@ -60,6 +61,13 @@ jobs:
                "https://github.com/mloey/Arabic-Handwritten-Characters-Dataset/raw/master/Arabic%20Handwritten%20Characters%20Dataset%20CSV.zip"; then
             mkdir -p data/ahcd && unzip -q -o /tmp/dl/ahcd.zip -d data/ahcd && log "ahcd ok $(sha256sum /tmp/dl/ahcd.zip | cut -c1-64)"
           else log "ahcd FAILED"; fi
+          # Project 14's real-word run: pinned commit, checked hash (CC-BY-SA-4.0)
+          mkdir -p data/wordlists
+          if curl -fsSL --retry 3 -o data/wordlists/ar_50k.txt \
+               https://raw.githubusercontent.com/hermitdave/FrequencyWords/cdd980291e6cd9ab0e5b3b78b0fe1d1f64385c23/content/2018/ar/ar_50k.txt \
+             && echo "bbe98b4b92902b392bdefa2e555a108fdb42a5dd79d261674be5ab666229e19f  data/wordlists/ar_50k.txt" | sha256sum -c -; then
+            log "wordlist ar_50k ok"
+          else log "wordlist ar_50k FAILED"; rm -f data/wordlists/ar_50k.txt; fi
           if curl -fsSL --retry 3 -o /tmp/dl/shanghaitech.zip \
                "https://www.dropbox.com/scl/fi/dkj5kulc9zj0rzesslck8/ShanghaiTech_Crowd_Counting_Dataset.zip?rlkey=ymbcj50ac04uvqn8p49j9af5f&dl=1"; then
             mkdir -p /tmp/dl/st && unzip -q -o /tmp/dl/shanghaitech.zip -d /tmp/dl/st
