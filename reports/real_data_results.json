@@ -1,10 +1,10 @@
 {
  "provenance": {
-  "generated_utc": "2026-12-20 14:57 UTC",
-  "commit": "eb1147bdcf28ccbed390f73a8330b32bc024c618",
+  "generated_utc": "2026-12-20 16:01 UTC",
+  "commit": "47d982a64e7b92b68000ee299274b5462c804d45",
   "working_tree_clean": true,
-  "python": "3.13.5",
-  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.18",
+  "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.43",
   "CVKIT_BACKBONE": "torch",
   "CVKIT_BACKBONE_STRICT": "1",
   "seed": 0,
@@ -14,7 +14,7 @@
    "gpu": null,
    "tf32": false,
    "CVKIT_TF32": "(unset: off)",
-   "CVKIT_DEVICE": "cpu"
+   "CVKIT_DEVICE": "(unset: auto)"
   },
   "datasets": {
    ".gitkeep": {
@@ -22,35 +22,15 @@
     "files": 1
    },
    "README.md": {
-    "sha256": "70d11429fb9b786fc8aa778d791770c3ed2d04fda0cc05297e6d899e5799cd8c",
+    "sha256": "ae54148ce0831a27a93d2b23362d47d4118bdc84df8230535265e389b59f0a9a",
     "files": 1
    },
    "ahcd": {
-    "sha256": "ba7ed83cbd2d1bb42086f0d5a1799889967112b47d833c283ce3a3e14dc2d237",
-    "files": 16805
-   },
-   "cifar10": {
-    "sha256": "6f0cbfd22c3312a129a4a80d0773e142bae12624ce08a167cd2059928081b50f",
-    "files": 8
-   },
-   "deepfake": {
-    "sha256": "67f8ac1adf5e7a2207a5f5ac0a46208bc5a5fcbb773befd22dd245f033fe0525",
-    "files": 2041
-   },
-   "flowers102": {
-    "sha256": "7758295344c46c5be9f3d37d3efc319334168213e66797d2633ed2500521b82a",
-    "files": 8191
-   },
-   "parking": {
-    "sha256": "943267d173ee7c5c3285c6e1adf98b036c13745c2ac26b17421a12266db5be6d",
-    "files": 31
+    "sha256": "0a7f3bd1ec15a3926d4511ca6975cc73fb1900073435f86b4de51cdaa7f8a00f",
+    "files": 4
    },
    "plant32.npz": {
     "sha256": "3695c5c1c9dbeaf4e54b0ad380edf0b59ac03400c4f9b4d52d40a92880f1c771",
-    "files": 1
-   },
-   "pneumoniamnist.npz": {
-    "sha256": "eecbdbcecd7303790ac79d14246db7bd8464b73f04649926f8c70cbabe944e74",
     "files": 1
    },
    "retinamnist.npz": {
@@ -58,36 +38,31 @@
     "files": 1
    },
    "shanghaitech": {
-    "sha256": "2581b2e66e6a36badee8771a66445b7af32e5e99a0025d64d3b5fa48f6190c0b",
-    "files": 2396
+    "sha256": "9ca4e2553ffc91c79ecd8080206d9489612be819e06e5d43a3f3c3f24a04ed53",
+    "files": 1432
    },
    "wordlists": {
     "sha256": "0311b15bf92188c0ab557d8a44c7a36c0870a00debf4efae3917cb5aee76985b",
     "files": 1
    }
   },
-  "runner": "local",
-  "not_found": [],
-  "only": [
-   14
-  ],
-  "not_rerun_by_choice": [
+  "runner": "GitHub Actions run 50647059826",
+  "not_found": [
    "7 Smart Parking Occupancy Counter",
-   "13 Egyptian Crop Leaf-Disease Classifier",
    "15 Deepfake / Face-Swap Frame Detector",
-   "16 Cairo Junction Vehicle Counter & Classifier",
-   "17 Hajj/Umrah Crowd Density Estimator",
-   "18 Medical Imaging Screening Classifier"
+   "16 Cairo Junction Vehicle Counter & Classifier"
   ],
+  "only": null,
+  "not_rerun_by_choice": [],
   "carried_forward": [
    "7 Smart Parking Occupancy Counter (from local, commit 522fe3e)",
-   "13 Egyptian Crop Leaf-Disease Classifier (from GitHub Actions run 50500397979, commit 037bd2a)",
-   "15 Deepfake / Face-Swap Frame Detector (from local, commit 522fe3e)",
-   "17 Hajj/Umrah Crowd Density Estimator (from GitHub Actions run 50500397979, commit 037bd2a)",
-   "18 Medical Imaging Screening Classifier (from GitHub Actions run 50500397979, commit 037bd2a)"
+   "15 Deepfake / Face-Swap Frame Detector (from local, commit 522fe3e)"
   ],
   "current_this_run": [
-   "14 Arabic OCR Character/Word Classifier"
+   "13 Egyptian Crop Leaf-Disease Classifier",
+   "14 Arabic OCR Character/Word Classifier",
+   "17 Hajj/Umrah Crowd Density Estimator",
+   "18 Medical Imaging Screening Classifier"
   ]
  },
  "results": [
@@ -1953,45 +1928,6 @@
     "n_test": 1140,
     "is_real_data": true,
     "class_names_source": "indices"
-   },
-   "carried_forward": {
-    "from_commit": "037bd2a0e6929e3d3e2cbbeadcf71c35b4a463a4",
-    "generated_utc": "2026-12-19 14:46 UTC",
-    "runner": "GitHub Actions run 50500397979",
-    "compute": {
-     "torch": "2.13.0+cpu",
-     "device": "cpu",
-     "gpu": null,
-     "tf32": false,
-     "CVKIT_TF32": "(unset: off)",
-     "CVKIT_DEVICE": "(unset: auto)"
-    },
-    "dataset_sha256": {
-     ".gitkeep": {
-      "sha256": "9a9f5dbb9a05fcdb3e1b66a350eb44d6173c38fd85a041e43ce48bac11199b8b",
-      "files": 1
-     },
-     "README.md": {
-      "sha256": "ae54148ce0831a27a93d2b23362d47d4118bdc84df8230535265e389b59f0a9a",
-      "files": 1
-     },
-     "ahcd": {
-      "sha256": "0a7f3bd1ec15a3926d4511ca6975cc73fb1900073435f86b4de51cdaa7f8a00f",
-      "files": 4
-     },
-     "plant32.npz": {
-      "sha256": "3695c5c1c9dbeaf4e54b0ad380edf0b59ac03400c4f9b4d52d40a92880f1c771",
-      "files": 1
-     },
-     "retinamnist.npz": {
-      "sha256": "07c1844ce86ff55b7529dec4daf9dcfa760302c3b7012b3e0364d4dee73af753",
-      "files": 1
-     },
-     "shanghaitech": {
-      "sha256": "9ca4e2553ffc91c79ecd8080206d9489612be819e06e5d43a3f3c3f24a04ed53",
-      "files": 1432
-     }
-    }
    }
   },
   {
@@ -2233,45 +2169,6 @@
     "reference_max_cell_count": 134.0,
     "threshold_definition": "safe / caution / overcrowded compare the densest grid cell with the densest cell seen in training (caution at 45%, overcrowded at 75% of it). These are relative demonstration levels, not a people-per-square-metre safety limit: a real limit needs each cell's ground area from camera calibration and a threshold set by the site's crowd-safety authority.",
     "use_limitation": "Educational prototype; not validated for crowd-safety decisions and must not replace trained stewards or official monitoring."
-   },
-   "carried_forward": {
-    "from_commit": "037bd2a0e6929e3d3e2cbbeadcf71c35b4a463a4",
-    "generated_utc": "2026-12-19 14:46 UTC",
-    "runner": "GitHub Actions run 50500397979",
-    "compute": {
-     "torch": "2.13.0+cpu",
-     "device": "cpu",
-     "gpu": null,
-     "tf32": false,
-     "CVKIT_TF32": "(unset: off)",
-     "CVKIT_DEVICE": "(unset: auto)"
-    },
-    "dataset_sha256": {
-     ".gitkeep": {
-      "sha256": "9a9f5dbb9a05fcdb3e1b66a350eb44d6173c38fd85a041e43ce48bac11199b8b",
-      "files": 1
-     },
-     "README.md": {
-      "sha256": "ae54148ce0831a27a93d2b23362d47d4118bdc84df8230535265e389b59f0a9a",
-      "files": 1
-     },
-     "ahcd": {
-      "sha256": "0a7f3bd1ec15a3926d4511ca6975cc73fb1900073435f86b4de51cdaa7f8a00f",
-      "files": 4
-     },
-     "plant32.npz": {
-      "sha256": "3695c5c1c9dbeaf4e54b0ad380edf0b59ac03400c4f9b4d52d40a92880f1c771",
-      "files": 1
-     },
-     "retinamnist.npz": {
-      "sha256": "07c1844ce86ff55b7529dec4daf9dcfa760302c3b7012b3e0364d4dee73af753",
-      "files": 1
-     },
-     "shanghaitech": {
-      "sha256": "9ca4e2553ffc91c79ecd8080206d9489612be819e06e5d43a3f3c3f24a04ed53",
-      "files": 1432
-     }
-    }
    }
   },
   {
@@ -2351,45 +2248,6 @@
      }
     },
     "balanced_accuracy": 0.6628
-   },
-   "carried_forward": {
-    "from_commit": "037bd2a0e6929e3d3e2cbbeadcf71c35b4a463a4",
-    "generated_utc": "2026-12-19 14:46 UTC",
-    "runner": "GitHub Actions run 50500397979",
-    "compute": {
-     "torch": "2.13.0+cpu",
-     "device": "cpu",
-     "gpu": null,
-     "tf32": false,
-     "CVKIT_TF32": "(unset: off)",
-     "CVKIT_DEVICE": "(unset: auto)"
-    },
-    "dataset_sha256": {
-     ".gitkeep": {
-      "sha256": "9a9f5dbb9a05fcdb3e1b66a350eb44d6173c38fd85a041e43ce48bac11199b8b",
-      "files": 1
-     },
-     "README.md": {
-      "sha256": "ae54148ce0831a27a93d2b23362d47d4118bdc84df8230535265e389b59f0a9a",
-      "files": 1
-     },
-     "ahcd": {
-      "sha256": "0a7f3bd1ec15a3926d4511ca6975cc73fb1900073435f86b4de51cdaa7f8a00f",
-      "files": 4
-     },
-     "plant32.npz": {
-      "sha256": "3695c5c1c9dbeaf4e54b0ad380edf0b59ac03400c4f9b4d52d40a92880f1c771",
-      "files": 1
-     },
-     "retinamnist.npz": {
-      "sha256": "07c1844ce86ff55b7529dec4daf9dcfa760302c3b7012b3e0364d4dee73af753",
-      "files": 1
-     },
-     "shanghaitech": {
-      "sha256": "9ca4e2553ffc91c79ecd8080206d9489612be819e06e5d43a3f3c3f24a04ed53",
-      "files": 1432
-     }
-    }
    }
   }
  ]
