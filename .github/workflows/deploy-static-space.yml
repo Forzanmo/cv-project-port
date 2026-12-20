@@ -31,15 +31,14 @@ jobs:
       - name: Prepare local browser runtime
         run: |
           node space-static/test-isp.mjs
-          mkdir -p outputs/static-publish/runtime
-          cp space-static/{README.md,index.html,style.css,app.mjs,isp.mjs} outputs/static-publish/
+          node space-static/test-ui.mjs
           npm install --prefix outputs/static-runtime --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0
-          cp outputs/static-runtime/node_modules/onnxruntime-web/dist/ort.min.js outputs/static-publish/runtime/
-          cp outputs/static-runtime/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm} outputs/static-publish/runtime/
       - name: Train and export the model with numerical parity checks
         run: |
           python space/flower_demo.py --out outputs/flower-demo
           python space/export_flower_onnx.py
+      - name: Assemble the site (pages, card data from reports/, model, runtime)
+        run: python scripts/build_static_site.py
       - uses: actions/upload-artifact@v4
         with:
           name: static-model-evidence

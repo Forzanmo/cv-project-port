@@ -41,3 +41,6 @@ kaggle.json
 
 # Vercel CLI link state (project and org ids)
 .vercel/
+
+# Impeccable design-tool state (local review captures, audit reports)
+.impeccable/

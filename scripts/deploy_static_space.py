@@ -9,8 +9,9 @@ api = HfApi(token=os.environ["HF_TOKEN"])
 info = api.repo_info(repo_id=SPACE_ID, repo_type="space")
 if not info.private:
     raise RuntimeError("Refusing to publish to a non-private Space")
-required = ["README.md", "index.html", "style.css", "app.mjs", "isp.mjs",
-            "model/flower.onnx", "model/flower_manifest.json", "runtime/ort.min.js",
+required = ["README.md", "index.html", "style.css", "app.mjs", "isp.mjs", "predict.mjs", "gallery.mjs",
+            "data/projects.json", "architecture.svg",
+            "model/flower.onnx", "model/flower_manifest.json", "runtime/ort.wasm.min.js",
             "runtime/ort-wasm-simd-threaded.wasm", "runtime/ort-wasm-simd-threaded.mjs"]
 for name in required:
     if not (root / name).is_file():

@@ -10,5 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --check space-static/app.mjs && node space-static/test-isp.mjs
+      - run: |
+          for f in app isp predict gallery; do node --check space-static/$f.mjs; done
+          node space-static/test-isp.mjs
+          node space-static/test-ui.mjs
       - run: python -m py_compile space/export_flower_onnx.py scripts/deploy_static_space.py
