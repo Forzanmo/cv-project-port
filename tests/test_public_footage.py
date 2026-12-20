@@ -141,6 +141,7 @@ def test_p16_count_is_scored_against_the_hand_count(tmp_path, monkeypatch):
     assert "public car-park aisle clip, not a road or junction, 4 vehicles, cars only" in md
     assert "6 counted vs 4 true (+50%)" in md
     assert "trained on synthetic" in md
+    assert "in both directions" in md and "only downward" not in md
     # a class tally from a classifier trained on synthetic crops is not a class accuracy
     assert "class accuracy" not in md.replace("no class accuracy", "")
     assert "km/h" not in md

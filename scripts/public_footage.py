@@ -159,7 +159,11 @@ def main():
         if r["count_error_pct"] is not None:
             L += [f"**{m['counted_total']} counted vs {r['true_count']} true ({r['count_error_pct']:+g}%).**", ""]
         L += ["The hand count is every vehicle that crosses the line in the whole clip, in either direction, "
-              "from `truth.csv`. The counter counts only downward crossings. Its classifier is trained on "
+              "from `truth.csv`. The counter counts crossings in both directions "
+              f"({m.get('counted_down', '?')} down, {m.get('counted_up', '?')} up here), with fragment merging "
+              f"{'off' if not m.get('merge_gap_px') else 'at ' + str(m['merge_gap_px']) + ' px'} as chosen on "
+              "synthetic seeds (`reports/P16_MERGE_SELECTION.json`): background subtraction cuts each car into "
+              "several boxes and each box is counted. Its classifier is trained on "
               f"{m['classifier_trained_on'].replace('synthetic', 'synthetic crops from')}, not on real "
               "vehicles: trained on synthetic data, so its class labels are not evidence of anything and no "
               "class accuracy is reported. No speed is reported: the scale is assumed, not calibrated.", ""]
