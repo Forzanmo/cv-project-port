@@ -89,10 +89,10 @@
   },
   "provenance": {
    "CVKIT_BACKBONE": "(unset: classical)",
-   "commit": "8af8ff5ec1daba476c61501e2ed94e404b37f344",
-   "generated_utc": "2026-12-20 20:00 UTC",
+   "commit": "68d8b059bf19d12382916ca8cdf24d9591bbe4eb",
+   "generated_utc": "2026-12-20 20:22 UTC",
    "p16_source_matches_commit": true,
-   "p16_source_sha256": "cf0bf01944fc4df3e754c2e92a7cb150f774045f32deb8e4920538eb3b3a1614",
+   "p16_source_sha256": "a04e22ffb57ed8ca4bb007b154c50af27978382e9c1202d68aec3dd1e18da010",
    "working_tree_clean": true
   },
   "seeds": [
