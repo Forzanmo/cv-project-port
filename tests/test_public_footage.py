@@ -1,0 +1,127 @@
+"""Public footage the briefs allow (P2 dashcam, P16 traffic camera): how it is measured.
+
+There is no ground truth for the dashcam clips, so P2 reports only how often a lane
+was found and how steady the lane centre is, never an accuracy.
+"""
+import cv2
+import numpy as np
+import pytest
+
+from cvkit import synth
+from projects.m1_classical_toolkit import p02_lane_detector as P2
+
+
+def _write_clip(path, frames, fps=25):
+    h, w = frames[0].shape[:2]
+    vw = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"MJPG"), fps, (w, h))
+    for f in frames:
+        vw.write(f)
+    vw.release()
+    return path
+
+
+@pytest.fixture
+def road_clip(tmp_path):
+    frames, _ = synth.road_frames(40, seed=0)
+    return _write_clip(tmp_path / "road.avi", frames), frames
+
+
+def test_measure_video_reads_every_frame_not_just_the_default_24(road_clip):
+    path, frames = road_clip
+    m = P2.measure_video(path)
+    assert m["frames"] == len(frames) == 40
+
+
+def test_measure_video_can_stop_early(road_clip):
+    path, _ = road_clip
+    assert P2.measure_video(path, max_frames=10)["frames"] == 10
+
+
+def test_found_rate_counts_only_frames_where_this_frame_found_both_lines(tmp_path):
+    """Breaks if the found rate is read from the smoothed tracker: it keeps the last
+    lane through blank frames, so 'shown' stays high while nothing was found."""
+    frames, _ = synth.road_frames(20, seed=0)
+    blank = [np.full_like(frames[0], 90) for _ in range(20)]
+    path = _write_clip(tmp_path / "gap.avi", frames + blank)
+    m = P2.measure_video(path)
+    assert m["lane_found_pct"] <= 50.0          # the 20 blank frames find nothing
+    assert m["lane_shown_pct"] > m["lane_found_pct"]   # the tracker carries the lane through them
+
+
+def test_centre_stability_is_reported_and_nothing_is_called_accuracy(road_clip):
+    path, _ = road_clip
+    m = P2.measure_video(path)
+    for k in ("centre_jitter_px_median", "centre_jitter_px_p95", "centre_offset_px_std"):
+        assert isinstance(m[k], float) and m[k] >= 0
+    assert m["ground_truth"] == "none: lane-found rate and centre stability only, not accuracy"
+    assert not [k for k in m if "accuracy" in k or "error" in k]
+
+
+def test_a_steady_road_has_less_centre_jitter_than_a_shaking_one(tmp_path):
+    # One still frame repeated is a perfectly steady camera; the same frame shifted
+    # left and right in turn is a shaking one. (The synthetic road's own lane moves
+    # from frame to frame, so it cannot serve as the steady case.)
+    frame = synth.road_frames(1, seed=0)[0][0]
+    steady = _write_clip(tmp_path / "steady.avi", [frame] * 30)
+    shaky = _write_clip(tmp_path / "shaky.avi", [np.roll(frame, 30 if i % 2 else -30, axis=1) for i in range(30)])
+    calm, shaken = P2.measure_video(steady), P2.measure_video(shaky)
+    assert calm["lane_found_pct"] > 90 and shaken["lane_found_pct"] > 90
+    assert calm["centre_jitter_px_median"] < 1.0 < shaken["centre_jitter_px_median"]
+
+
+def test_measure_video_refuses_a_missing_file(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        P2.measure_video(tmp_path / "missing.mp4")
+
+
+# --- scripts/public_footage.py: the report ---
+
+def _script():
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parent.parent / "scripts" / "public_footage.py"
+    spec = importlib.util.spec_from_file_location("public_footage", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_report_labels_footage_as_public_and_records_its_hash(tmp_path, road_clip, monkeypatch):
+    S = _script()
+    path, _ = road_clip
+    folder = tmp_path / "captures" / "p02_lane_detector"
+    folder.mkdir(parents=True)
+    (folder / "project_video.mp4").write_bytes(path.read_bytes())
+    monkeypatch.setattr(S, "CAPTURES", tmp_path / "captures")
+    monkeypatch.setattr(S, "REPORTS", tmp_path)
+    out = S.main()
+    row = next(r for r in out["rows"] if r["file"] == "project_video.mp4")
+    assert row["provenance"] == "public footage (not self-captured)"
+    assert row["sha256"] == S.sha256(folder / "project_video.mp4")
+    assert row["metrics"]["frames"] == 40
+    md = (tmp_path / "PUBLIC_FOOTAGE_RESULTS.md").read_text(encoding="utf-8")
+    assert "public footage (not self-captured)" in md
+    assert "accuracy" not in md.replace("not accuracy", "")
+    assert "No night clip" in md
+
+
+def test_report_lists_a_registered_clip_that_is_missing(tmp_path, monkeypatch):
+    S = _script()
+    monkeypatch.setattr(S, "CAPTURES", tmp_path / "captures")
+    monkeypatch.setattr(S, "REPORTS", tmp_path)
+    out = S.main()
+    assert {"p02_lane_detector/challenge_video.mp4", "p02_lane_detector/project_video.mp4"} <= set(out["missing"])
+    assert not out["rows"]
+
+
+def test_report_flags_a_file_whose_hash_is_not_the_registered_one(tmp_path, road_clip, monkeypatch):
+    """A different file under the same name must not inherit the registered source and licence."""
+    S = _script()
+    path, _ = road_clip
+    folder = tmp_path / "captures" / "p02_lane_detector"
+    folder.mkdir(parents=True)
+    (folder / "challenge_video.mp4").write_bytes(path.read_bytes())
+    monkeypatch.setattr(S, "CAPTURES", tmp_path / "captures")
+    monkeypatch.setattr(S, "REPORTS", tmp_path)
+    row = next(r for r in S.main()["rows"] if r["file"] == "challenge_video.mp4")
+    assert row["matches_register"] is False

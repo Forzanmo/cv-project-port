@@ -63,14 +63,21 @@ class LaneTracker:
         return self.left, self.right
 
 
-def detect_frame(frame, tracker: LaneTracker, top_frac: float = 0.45):
-    h, w = frame.shape[:2]
+def raw_lanes(frame, top_frac: float = 0.45):
+    """This frame's own left/right lines, before any smoothing (None where not found)."""
+    h = frame.shape[0]
     edges = classical.auto_canny(frame, sigma=0.4)
     mask, poly = roi_mask(frame.shape, top_frac)
     segs = classical.hough_segments(cv2.bitwise_and(edges, mask),
                                     min_len=int(h * 0.06), max_gap=int(h * 0.04),
                                     threshold=int(h * 0.05))
     left, right = fit_lane(segs, h, int(h * top_frac))
+    return left, right, edges, segs, poly
+
+
+def detect_frame(frame, tracker: LaneTracker, top_frac: float = 0.45):
+    h, w = frame.shape[:2]
+    left, right, edges, segs, poly = raw_lanes(frame, top_frac)
     left, right = tracker.update(left, right)
     centre = None
     if left and right:
@@ -98,6 +105,55 @@ def draw(frame, left, right, centre, poly, top_frac, warn_px):
         if abs(off) > warn_px:
             out = viz.label(out, "LANE DEPARTURE", (w // 2 - 120, 40), viz.RED, 0.9, 3)
     return out
+
+
+def measure_video(path, max_frames=None, top_frac: float = 0.45):
+    """Run the detector over a whole clip, one frame at a time, and say how it behaved.
+
+    Real dashcam footage has no lane ground truth, so nothing here is an accuracy:
+
+    * ``lane_found_pct``: frames where *that frame* found both lines (before smoothing).
+    * ``lane_shown_pct``: frames where the smoothed tracker draws a lane; it holds the
+      last lane through misses, so it is never lower than the found rate.
+    * ``centre_jitter_px_median`` / ``_p95``: frame-to-frame change of the smoothed lane
+      centre at the bottom of the image, over consecutive frames that both have one.
+    * ``centre_offset_px_std``: spread of the centre's offset from the image centre.
+
+    Frames are streamed, not held, so a 1280x720 clip of any length fits in memory.
+    """
+    cap = cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        cap.release()
+        raise FileNotFoundError(f"cannot open video: {path}")
+    fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
+    tracker = LaneTracker()
+    n = found = shown = 0
+    centres, w = [], None
+    while max_frames is None or n < max_frames:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        h, w = frame.shape[:2]
+        left, right, *_ = raw_lanes(frame, top_frac)
+        found += int(left is not None and right is not None)
+        sl, sr = tracker.update(left, right)
+        centre = None
+        if sl and sr:
+            shown += 1
+            centre = (sl[0] * (h - 1) + sl[1] + sr[0] * (h - 1) + sr[1]) / 2.0
+        centres.append(centre)
+        n += 1
+    cap.release()
+    if n == 0:
+        raise ValueError(f"no frames could be read from {path}")
+    steps = [abs(b - a) for a, b in zip(centres, centres[1:]) if a is not None and b is not None]
+    offsets = [c - w / 2.0 for c in centres if c is not None]
+    return {"frames": n, "fps": round(float(fps), 3), "frame_width": int(w),
+            "lane_found_pct": round(100 * found / n, 1), "lane_shown_pct": round(100 * shown / n, 1),
+            "centre_jitter_px_median": round(float(np.median(steps)), 2) if steps else 0.0,
+            "centre_jitter_px_p95": round(float(np.percentile(steps, 95)), 2) if steps else 0.0,
+            "centre_offset_px_std": round(float(np.std(offsets)), 2) if offsets else 0.0,
+            "ground_truth": "none: lane-found rate and centre stability only, not accuracy"}
 
 
 @register(
