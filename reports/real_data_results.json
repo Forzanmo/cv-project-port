@@ -1,7 +1,7 @@
 {
  "provenance": {
-  "generated_utc": "2026-12-19 16:16 UTC",
-  "commit": "b53fdc6dc6418a1b96fe58cad76b42d317d8801e",
+  "generated_utc": "2026-12-20 14:57 UTC",
+  "commit": "eb1147bdcf28ccbed390f73a8330b32bc024c618",
   "working_tree_clean": true,
   "python": "3.13.5",
   "platform": "Windows-11-10.0.26300-SP0",
@@ -14,31 +14,35 @@
    "gpu": null,
    "tf32": false,
    "CVKIT_TF32": "(unset: off)",
-   "CVKIT_DEVICE": "(unset: auto)"
+   "CVKIT_DEVICE": "cpu"
   },
   "datasets": {
    ".gitkeep": {
     "sha256": "9a9f5dbb9a05fcdb3e1b66a350eb44d6173c38fd85a041e43ce48bac11199b8b",
     "files": 1
    },
+   "README.md": {
+    "sha256": "70d11429fb9b786fc8aa778d791770c3ed2d04fda0cc05297e6d899e5799cd8c",
+    "files": 1
+   },
    "ahcd": {
-    "sha256": "9931135918cd01224599c54ace11d1589961ade372157f221a3b56e50c512f02",
+    "sha256": "ba7ed83cbd2d1bb42086f0d5a1799889967112b47d833c283ce3a3e14dc2d237",
     "files": 16805
    },
    "cifar10": {
-    "sha256": "1dc4869782e6183031d41ff917105f0f087b2047fd3bd87a21a792b1ced37d0e",
+    "sha256": "6f0cbfd22c3312a129a4a80d0773e142bae12624ce08a167cd2059928081b50f",
     "files": 8
    },
    "deepfake": {
-    "sha256": "b1d68b146e0224b40b48ccea5d887c2928716a1e9c45396727d5cca9868157d3",
+    "sha256": "67f8ac1adf5e7a2207a5f5ac0a46208bc5a5fcbb773befd22dd245f033fe0525",
     "files": 2041
    },
    "flowers102": {
-    "sha256": "8a5a149e8517f91838fa155715e42145a1db393ade7a9d151db619b28948d7fb",
+    "sha256": "7758295344c46c5be9f3d37d3efc319334168213e66797d2633ed2500521b82a",
     "files": 8191
    },
    "parking": {
-    "sha256": "10ea768fe6e86f4151fa54cd4b22722a835c0a7275da5c8e590818b1fed19e17",
+    "sha256": "943267d173ee7c5c3285c6e1adf98b036c13745c2ac26b17421a12266db5be6d",
     "files": 31
    },
    "plant32.npz": {
@@ -49,17 +53,17 @@
     "sha256": "eecbdbcecd7303790ac79d14246db7bd8464b73f04649926f8c70cbabe944e74",
     "files": 1
    },
-   "README.md": {
-    "sha256": "70d11429fb9b786fc8aa778d791770c3ed2d04fda0cc05297e6d899e5799cd8c",
-    "files": 1
-   },
    "retinamnist.npz": {
     "sha256": "07c1844ce86ff55b7529dec4daf9dcfa760302c3b7012b3e0364d4dee73af753",
     "files": 1
    },
    "shanghaitech": {
-    "sha256": "e8b84c0751eb2b4baed478212a9eff09e9b961566e55bb16a84224933a05be95",
+    "sha256": "2581b2e66e6a36badee8771a66445b7af32e5e99a0025d64d3b5fa48f6190c0b",
     "files": 2396
+   },
+   "wordlists": {
+    "sha256": "0311b15bf92188c0ab557d8a44c7a36c0870a00debf4efae3917cb5aee76985b",
+    "files": 1
    }
   },
   "runner": "local",
@@ -1993,7 +1997,7 @@
   {
    "id": 14,
    "title": "Arabic OCR Character/Word Classifier",
-   "summary": "Character accuracy 87.1%, word accuracy 20.0% (AHCD (real)).",
+   "summary": "Character accuracy 87.1%, word accuracy 20.0% (AHCD (real)). Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon (200 words).",
    "metrics": {
     "data_source": "AHCD (real)",
     "is_real_data": true,
@@ -2003,7 +2007,18 @@
     "in_word_char_accuracy": 0.6175,
     "segmentation_exact_pct": 89.5,
     "n_classes": 28,
-    "backbone": "mobilenetv3_small_100 (frozen, ImageNet)"
+    "backbone": "mobilenetv3_small_100 (frozen, ImageNet)",
+    "word_source": "random",
+    "real_words": {
+     "word_accuracy": 0.215,
+     "word_accuracy_lexicon": 0.75,
+     "lexicon": "closed vocabulary, 2000-word lexicon",
+     "lexicon_size": 2000,
+     "n_words": 200,
+     "in_word_char_accuracy": 0.6275,
+     "segmentation_exact_pct": 89.5,
+     "word_list": "FrequencyWords ar_50k.txt (github.com/hermitdave/FrequencyWords, content/2018/ar, OpenSubtitles 2018), CC-BY-SA-4.0"
+    }
    }
   },
   {

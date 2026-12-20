@@ -235,7 +235,8 @@ def run(n_words=200, word_len=4, seed=0, word_source="random", lexicon=False, le
         if lexicon:
             probs = np.zeros((n_letters, len(AHCD_LETTERS) if real else max(classes) + 1))
             p = head.predict_proba(f)
-            probs[:, [int(c) for c in head.classes]] = p[::-1] if word_source == "real" else p
+            # predict_proba's columns follow the fitted model's own class order
+            probs[:, [int(c) for c in head.model.classes_]] = p[::-1] if word_source == "real" else p
             lex_ok += int(list(snap_to_lexicon(pred, probs, lex)) == truth)
         if sample_line is None:
             sample_line, sample_read = line, "".join(str(p) for p in pred)

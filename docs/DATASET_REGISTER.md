@@ -15,6 +15,7 @@ run. **Needed** = the brief asks for it and nothing has been captured yet.
 | 13 | PlantVillage, downsampled 32x32, 38 classes | `data/plant32.npz` | github.com/attaullah/downsampled-plant-disease-dataset | Derived from PlantVillage (Hughes & Salathé 2015, CC0 on the original release); check the derivative repo's own licence | Used | `reports/REAL_DATA_RESULTS.md` §13, rerun 19 Dec 2026 on GitHub Actions run 50500397979 (commit `037bd2a`), SHA-256 in `reports/real_data_results.json` |
 | 13 | PlantVillage full-size | `data/plantvillage/<class>/*.jpg` | Kaggle PlantVillage mirrors | Per mirror | Supported | — |
 | 14 | AHCD (Arabic Handwritten Characters) | `data/ahcd/` | github.com/mloey/Arabic-Handwritten-Characters-Dataset (the authors' CSV release; also on Kaggle as mloey1/ahcd1) | Per Kaggle page; cite El-Sawy et al. 2017 | Used | `reports/REAL_DATA_RESULTS.md` §14, rerun 19 Dec 2026 locally on CPU at `b53fdc6` after the word-bank fix (earlier: GitHub Actions run 50500397979, commit `037bd2a`), SHA-256 in `reports/real_data_results.json` |
+| 14 (real words) | FrequencyWords Arabic frequency list `ar_50k.txt` (top 50,000 words from OpenSubtitles 2018) | `data/wordlists/ar_50k.txt` | github.com/hermitdave/FrequencyWords, `content/2018/ar/ar_50k.txt`, downloaded 20 Dec 2026 (last changed in commit `cdd9802`); 805,779 bytes, SHA-256 `bbe98b4b92902b392bdefa2e555a108fdb42a5dd79d261674be5ab666229e19f` | Content CC-BY-SA-4.0 (the repository's code is MIT); credit Hermit Dave and OpenSubtitles | Used | `reports/REAL_DATA_RESULTS.md` §14 (`real_words`), local CPU run 20 Dec 2026 at `eb1147b`: only words spelled with AHCD's 28 letters, 3-6 letters, the 2,000 most frequent |
 | 15 | Real and Fake Face Detection (Yonsei CIPLab) | `data/deepfake/{real,fake}/` | kaggle.com/datasets/ciplab/real-and-fake-face-detection | Per Kaggle page; not FaceForensics++ (which needs an access request) | Used | `reports/REAL_DATA_RESULTS.md` §15, rerun 19 Dec 2026 locally on CPU, SHA-256 in `reports/real_data_results.json`. Kaggle-only, so a CI rerun needs `KAGGLE_USERNAME` and `KAGGLE_KEY` repository secrets |
 | 17 | ShanghaiTech Part B | `data/shanghaitech/ShanghaiTech/part_B/` | the authors' Dropbox link in github.com/desenzhou/ShanghaiTechDataset (also on Kaggle as tthien/shanghaitech) | Research use; cite Zhang et al. CVPR 2016 | Used | `reports/REAL_DATA_RESULTS.md` §17, rerun 19 Dec 2026 on GitHub Actions run 50500397979 (commit `037bd2a`), SHA-256 in `reports/real_data_results.json` |
 | 18 | RetinaMNIST (MedMNIST v2) | `data/retinamnist.npz` or auto-download | medmnist.com / Zenodo | CC BY 4.0 (MedMNIST v2); cite Yang et al. 2023 | Used | `reports/REAL_DATA_RESULTS.md` §18, rerun 19 Dec 2026 on GitHub Actions run 50500397979 (commit `037bd2a`), SHA-256 in `reports/real_data_results.json` |
@@ -23,7 +24,9 @@ run. **Needed** = the brief asks for it and nothing has been captured yet.
 | 18 (alt.) | PneumoniaMNIST | `data/pneumoniamnist.npz` | medmnist.com | CC BY 4.0 | Supported | — |
 
 No dataset file is committed. `scripts/real_data_results.py` now records a SHA-256 of each dataset it reads in
-`reports/real_data_results.json`, so a rerun can be tied to the exact files.
+`reports/real_data_results.json`, so a rerun can be tied to the exact files. The folder hashes there changed on
+20 Dec 2026 without the data changing: since `8dbf544` they hash POSIX relative paths, so a Windows run now gives the
+same hash as Linux. The 19 Dec Windows run had hashed backslash paths.
 
 ## Self-captured data the briefs ask for
 

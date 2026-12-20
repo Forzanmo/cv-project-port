@@ -175,11 +175,12 @@ def add_real_words(p, r):
     The headline stays the random-string score (no language model can help it).
     A second run reads real words from a frequency list, with and without a
     closed-vocabulary lexicon, and its numbers go under ``real_words``. Without
-    the word list the headline is kept and ``real_words`` says why it is missing.
+    the word list, or with one that has no usable word, the headline is kept and
+    ``real_words`` says why it is missing.
     """
     try:
         m = p.run(word_source="real", lexicon=True).metrics
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, ValueError) as exc:
         r.metrics["real_words"] = f"not measured: {exc}"
         return
     r.metrics["real_words"] = {k: m[k] for k in REAL_WORD_KEYS if k in m}

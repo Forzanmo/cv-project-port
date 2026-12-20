@@ -37,7 +37,7 @@ it; nothing here is fine-tuned, which is what the briefs ask for.
 | # | Project | Dataset | Classical kNN baseline | Frozen MobileNetV3 + head |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32×32, 38 classes | 41.1% | **85.3%** |
-| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, **20.0%** per word (200 words from test-split letters; was 25.0% on 40 words that could reuse training letters; letters read inside words 61.8%, was 70.6%) |
+| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, **20.0%** per word (200 words from test-split letters; was 25.0% on 40 words that could reuse training letters; letters read inside words 61.8%, was 70.6%). Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon (200 frequent Arabic words spelled in isolated letters; every test word is in the lexicon) |
 | 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](../../reports/REAL_DATA_RESULTS.md)) |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
 
@@ -75,7 +75,7 @@ an occlusion map showing where the model is looking.
 
 **Learning outcomes supported by the measured results**
 
-The real-data results show that a frozen ImageNet backbone is not universally better: the plant classifier rose from 41.1% to 85.3%, while the deepfake result remained near chance. Character accuracy also does not establish word accuracy, and the OCR word experiment uses constructed words. For medical screening, the model's 70.9% is only just above the held-out always-normal baseline of 209/306 (68.3%) and below its classical baseline (72.2%); sensitivity and precision provide important complementary information. A separate hosted Flowers-102 demo will report its own validation result rather than reusing the lab's earlier score.
+The real-data results show that a frozen ImageNet backbone is not universally better: the plant classifier rose from 41.1% to 85.3%, while the deepfake result remained near chance. Character accuracy also does not establish word accuracy, and the OCR word experiment uses constructed words: random letter strings for the headline, and real Arabic words drawn as isolated letters for the lexicon comparison, never connected handwriting. For medical screening, the model's 70.9% is only just above the held-out always-normal baseline of 209/306 (68.3%) and below its classical baseline (72.2%); sensitivity and precision provide important complementary information. A separate hosted Flowers-102 demo will report its own validation result rather than reusing the lab's earlier score.
 
 ## Built with
 

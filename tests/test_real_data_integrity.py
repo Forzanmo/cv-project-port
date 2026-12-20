@@ -298,13 +298,14 @@ class _FakeProject:
 class _FakeP14:
     """Project 14 as measure() sees it: a headline run plus a real-word run."""
 
-    def __init__(self, word_list=True):
+    def __init__(self, word_list=True, real_error=FileNotFoundError("data/wordlists/ar_50k.txt not found")):
         self.id, self.title, self.needs_dataset, self.word_list, self.calls = 14, "P14", True, word_list, []
+        self.real_error = real_error
 
     def run(self, **kw):
         self.calls.append(kw)
         if kw.get("word_source") == "real" and not self.word_list:
-            raise FileNotFoundError("data/wordlists/ar_50k.txt not found")
+            raise self.real_error
         metrics = {"is_real_data": True, "word_accuracy": 0.2, "word_source": kw.get("word_source", "random")}
         if kw.get("word_source") == "real":
             metrics.update(word_accuracy=0.35, word_accuracy_lexicon=0.8, lexicon_size=2000, n_words=200,
@@ -337,6 +338,16 @@ def test_p14_without_the_word_list_keeps_its_headline_and_says_so():
     (_, r), = rows
     assert r.metrics["word_accuracy"] == 0.2
     assert r.metrics["real_words"].startswith("not measured: ")
+
+
+def test_p14_with_an_unusable_word_list_keeps_its_headline_and_says_so():
+    """A wrong or truncated word list must not abort the whole results script."""
+    R = _load_script()
+    p14 = _FakeP14(word_list=False, real_error=ValueError("no word in ar_50k.txt can be spelled"))
+    rows, _, _ = R.measure([p14], only={14})
+    (_, r), = rows
+    assert r.metrics["word_accuracy"] == 0.2
+    assert r.metrics["real_words"] == "not measured: no word in ar_50k.txt can be spelled"
 
 
 def test_only_runs_just_the_named_projects():

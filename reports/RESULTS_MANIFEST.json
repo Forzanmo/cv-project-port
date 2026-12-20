@@ -36,7 +36,17 @@
       "source_text": "Character accuracy 87.1%, word accuracy 20.0%",
       "data": "real (AHCD)",
       "status": "verified_local",
-      "note": "Word images are composed from real letters, not real handwritten words. Rerun 19 Dec 2026 locally at b53fdc6 (CPU, torch 2.13.0+cpu, TF32 off) after the word-bank fix: test words now use only test-split letters and the score rests on 200 words, so word accuracy moved from 25.0% (40 words, CI run 50500397979) to 20.0%, in-word character accuracy from 70.6% to 61.8% and exact segmentation from 92.5% to 89.5%; only the isolated-letter accuracy 87.1% is unchanged. The data is public, so the Real-data results workflow can repeat it on a runner."
+      "note": "Word images are composed from real letters, not real handwritten words. Rerun 19 Dec 2026 locally at b53fdc6 (CPU, torch 2.13.0+cpu, TF32 off) after the word-bank fix: test words now use only test-split letters and the score rests on 200 words, so word accuracy moved from 25.0% (40 words, CI run 50500397979) to 20.0%, in-word character accuracy from 70.6% to 61.8% and exact segmentation from 92.5% to 89.5%; only the isolated-letter accuracy 87.1% is unchanged. Rerun again 20 Dec 2026 locally at eb1147b (same CPU build): every headline number reproduced exactly. The data is public, so the Real-data results workflow can repeat it on a runner."
+    },
+    {
+      "id": "p14_real_words",
+      "readme": "README.md",
+      "readme_text": "Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon.",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon (200 words).",
+      "data": "real (AHCD letters; FrequencyWords ar_50k word list)",
+      "status": "verified_local",
+      "note": "Rerun 20 Dec 2026 locally at eb1147b (CPU, torch 2.13.0+cpu, TF32 off). 200 words sampled with seed 0 from the 2,000 most frequent words in FrequencyWords ar_50k.txt (CC-BY-SA-4.0) spelled only with AHCD's 28 letters, 3-6 letters; each letter is an isolated test-split AHCD glyph, so these are real spellings, not connected handwriting. The lexicon score is closed-vocabulary: every test word is in the 2000-word lexicon (edit-distance snap, ties by the classifier's letter probabilities). The headline stays the random-string 20.0%."
     },
     {
       "id": "p15_deepfake",
