@@ -42,7 +42,27 @@ PUBLIC_CLIPS = {
     "p02_lane_detector/challenge_video.mp4": (
         2, *UDACITY, 8137129, "81062ee3b472732828098c7798a6a459ff239e7add8e94de69042c806dd3369f",
         "daytime highway dashcam with patched asphalt and an overpass shadow, 16.1 s"),
+    # No public fixed camera on a road or junction with a clear licence was found, so
+    # project 16 uses this fallback, labelled as what it is everywhere it appears.
+    "p16_vehicle_counter/car-detection.mp4": (
+        16, "github.com/intel-iot-devkit/sample-videos at commit e9ab59c", "CC BY 4.0", 2811553,
+        "d31e0ebf194cc16e50eea784e7c3b0b1bb7976a4fb9b3fec26cb92a6704cca34",
+        "public car-park aisle clip, not a road or junction, 4 vehicles, cars only; fixed overhead camera, 30.2 s"),
 }
+P16_LABEL = "public car-park aisle clip, not a road or junction, 4 vehicles, cars only"
+
+
+def hand_count(folder: Path, name: str):
+    """True count for ``name`` from ``truth.csv`` (columns: file, true_count), or None."""
+    path = folder / "truth.csv"
+    if not path.exists():
+        return None
+    import csv
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("file") == name and row.get("true_count", "").strip():
+                return int(row["true_count"])
+    return None
 
 
 def sha256(path: Path) -> str:
@@ -57,6 +77,12 @@ def measure(project: int, path: Path) -> dict:
     if project == 2:
         from projects.m1_classical_toolkit import p02_lane_detector as p2
         return p2.measure_video(path)
+    if project == 16:
+        from projects.m4_motion_segmentation import p16_vehicle_counter as p16
+        m = p16.run(video=str(path)).metrics
+        # The speed rests on an assumed metres-per-pixel scale, so it is left out.
+        return {k: m[k] for k in ("frames_read", "fps_used", "frame_size", "line_y", "counted_total",
+                                  "counted_by_class", "classifier_trained_on", "classifier_backbone") if k in m}
     raise ValueError(f"no public-footage measurement for project {project}")
 
 
@@ -68,9 +94,15 @@ def main():
             missing.append(key)
             continue
         got = sha256(path)
-        rows.append({"project": pid, "file": path.name, "path": f"data/captures/{key}", "provenance": PROVENANCE,
-                     "source": source, "licence": licence, "bytes": path.stat().st_size, "sha256": got,
-                     "matches_register": got == digest, "shows": what, "metrics": measure(pid, path)})
+        row = {"project": pid, "file": path.name, "path": f"data/captures/{key}", "provenance": PROVENANCE,
+               "source": source, "licence": licence, "bytes": path.stat().st_size, "sha256": got,
+               "matches_register": got == digest, "shows": what, "metrics": measure(pid, path)}
+        if pid == 16:
+            true = hand_count(path.parent, path.name)
+            counted = row["metrics"]["counted_total"]
+            row.update(true_count=true, count_error=None if true is None else counted - true,
+                       abs_count_error=None if true is None else abs(counted - true))
+        rows.append(row)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     out = {"generated_utc": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "commit": commit,
            "provenance": PROVENANCE, "rows": rows, "missing": missing}
@@ -97,6 +129,22 @@ def main():
                      f"{m['centre_offset_px_std']} | {'yes' if r['matches_register'] else 'NO'} |")
         L += ["", "No night clip: both clips are daytime, so the brief's day/night robustness is still untested "
               "on real footage.", ""]
+    for r in (r for r in rows if r["project"] == 16):
+        m = r["metrics"]
+        L += ["## 16. Vehicle counter", "",
+              f"Clip: `{r['file']}`, {P16_LABEL}. No public fixed camera on a road or junction with a clear "
+              "licence was found, so this is a fallback, not the junction footage the brief describes.", "",
+              "| Frames | Counting line (y) | Counted | Hand count | Error (counted - true) | Matches register |",
+              "|---|---|---|---|---|---|",
+              f"| {m['frames_read']} | {m['line_y']} | {m['counted_total']} | "
+              f"{r['true_count'] if r['true_count'] is not None else 'none'} | "
+              f"{r['count_error'] if r['count_error'] is not None else 'not scored'} | "
+              f"{'yes' if r['matches_register'] else 'NO'} |", "",
+              "The hand count is every vehicle that crosses the line in the whole clip, in either direction, "
+              "from `truth.csv`. The counter counts only downward crossings. Its classifier is trained on "
+              f"{m['classifier_trained_on'].replace('synthetic', 'synthetic crops from')}, not on real "
+              "vehicles: trained on synthetic data, so its class labels are not evidence of anything and no "
+              "class accuracy is reported. No speed is reported: the scale is assumed, not calibrated.", ""]
     if missing:
         L += ["Registered but not found on this machine: " + ", ".join(f"`{m}`" for m in missing), ""]
     REPORTS.mkdir(parents=True, exist_ok=True)

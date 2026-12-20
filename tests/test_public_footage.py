@@ -115,6 +115,42 @@ def test_report_lists_a_registered_clip_that_is_missing(tmp_path, monkeypatch):
     assert not out["rows"]
 
 
+def _p16_folder(tmp_path, monkeypatch, S, truth=None):
+    folder = tmp_path / "captures" / "p16_vehicle_counter"
+    folder.mkdir(parents=True)
+    (folder / "car-detection.mp4").write_bytes(b"stand-in clip")
+    if truth is not None:
+        (folder / "truth.csv").write_text(truth, encoding="utf-8")
+    monkeypatch.setattr(S, "CAPTURES", tmp_path / "captures")
+    monkeypatch.setattr(S, "REPORTS", tmp_path)
+    real = S.measure
+    monkeypatch.setattr(S, "measure", lambda pid, path: (
+        {"counted_total": 6, "counted_by_class": {"car": 4, "bus": 0, "truck": 2, "motorcycle": 0},
+         "frames_read": 377, "line_y": 267, "classifier_trained_on": "synthetic junction detections"}
+        if pid == 16 else real(pid, path)))
+    return folder
+
+
+def test_p16_count_is_scored_against_the_hand_count(tmp_path, monkeypatch):
+    S = _script()
+    _p16_folder(tmp_path, monkeypatch, S, truth="file,true_count\ncar-detection.mp4,4\n")
+    row = next(r for r in S.main()["rows"] if r["project"] == 16)
+    assert row["true_count"] == 4 and row["count_error"] == 2 and row["abs_count_error"] == 2
+    md = (tmp_path / "PUBLIC_FOOTAGE_RESULTS.md").read_text(encoding="utf-8")
+    assert "public car-park aisle clip, not a road or junction, 4 vehicles, cars only" in md
+    assert "trained on synthetic" in md
+    # a class tally from a classifier trained on synthetic crops is not a class accuracy
+    assert "class accuracy" not in md.replace("no class accuracy", "")
+    assert "km/h" not in md
+
+
+def test_p16_without_a_hand_count_is_not_scored(tmp_path, monkeypatch):
+    S = _script()
+    _p16_folder(tmp_path, monkeypatch, S)
+    row = next(r for r in S.main()["rows"] if r["project"] == 16)
+    assert row["true_count"] is None and row["count_error"] is None
+
+
 def test_report_flags_a_file_whose_hash_is_not_the_registered_one(tmp_path, road_clip, monkeypatch):
     """A different file under the same name must not inherit the registered source and licence."""
     S = _script()
