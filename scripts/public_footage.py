@@ -101,7 +101,8 @@ def main():
             true = hand_count(path.parent, path.name)
             counted = row["metrics"]["counted_total"]
             row.update(true_count=true, count_error=None if true is None else counted - true,
-                       abs_count_error=None if true is None else abs(counted - true))
+                       abs_count_error=None if true is None else abs(counted - true),
+                       count_error_pct=(round(100 * (counted - true) / true, 1) if true else None))
         rows.append(row)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     out = {"generated_utc": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "commit": commit,
@@ -139,8 +140,10 @@ def main():
               f"| {m['frames_read']} | {m['line_y']} | {m['counted_total']} | "
               f"{r['true_count'] if r['true_count'] is not None else 'none'} | "
               f"{r['count_error'] if r['count_error'] is not None else 'not scored'} | "
-              f"{'yes' if r['matches_register'] else 'NO'} |", "",
-              "The hand count is every vehicle that crosses the line in the whole clip, in either direction, "
+              f"{'yes' if r['matches_register'] else 'NO'} |", ""]
+        if r["count_error_pct"] is not None:
+            L += [f"**{m['counted_total']} counted vs {r['true_count']} true ({r['count_error_pct']:+g}%).**", ""]
+        L += ["The hand count is every vehicle that crosses the line in the whole clip, in either direction, "
               "from `truth.csv`. The counter counts only downward crossings. Its classifier is trained on "
               f"{m['classifier_trained_on'].replace('synthetic', 'synthetic crops from')}, not on real "
               "vehicles: trained on synthetic data, so its class labels are not evidence of anything and no "

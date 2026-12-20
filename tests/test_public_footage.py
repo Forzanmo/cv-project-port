@@ -136,8 +136,10 @@ def test_p16_count_is_scored_against_the_hand_count(tmp_path, monkeypatch):
     _p16_folder(tmp_path, monkeypatch, S, truth="file,true_count\ncar-detection.mp4,4\n")
     row = next(r for r in S.main()["rows"] if r["project"] == 16)
     assert row["true_count"] == 4 and row["count_error"] == 2 and row["abs_count_error"] == 2
+    assert row["count_error_pct"] == 50.0
     md = (tmp_path / "PUBLIC_FOOTAGE_RESULTS.md").read_text(encoding="utf-8")
     assert "public car-park aisle clip, not a road or junction, 4 vehicles, cars only" in md
+    assert "6 counted vs 4 true (+50%)" in md
     assert "trained on synthetic" in md
     # a class tally from a classifier trained on synthetic crops is not a class accuracy
     assert "class accuracy" not in md.replace("no class accuracy", "")
@@ -148,7 +150,7 @@ def test_p16_without_a_hand_count_is_not_scored(tmp_path, monkeypatch):
     S = _script()
     _p16_folder(tmp_path, monkeypatch, S)
     row = next(r for r in S.main()["rows"] if r["project"] == 16)
-    assert row["true_count"] is None and row["count_error"] is None
+    assert row["true_count"] is None and row["count_error"] is None and row["count_error_pct"] is None
 
 
 def test_report_flags_a_file_whose_hash_is_not_the_registered_one(tmp_path, road_clip, monkeypatch):
