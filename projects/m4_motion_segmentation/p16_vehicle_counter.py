@@ -25,11 +25,59 @@ from cvkit import classical, geometry, harsh, learn, synth, viz
 from cvkit.registry import Param, Result, register
 
 CLASSES = ["car", "bus", "truck", "motorcycle"]
+# The detector's area threshold and morphology were built on the synthetic junction,
+# which is 820 px wide. Wider real frames are scaled down to it (never up), which also
+# keeps a 1080p clip from holding gigabytes of frames.
+WORK_WIDTH = 820
+# Gap in pixels (at the working width) within which MOG2 boxes are merged into one
+# vehicle. Chosen by scripts/p16_merge_select.py on synthetic tuning seeds only; the
+# choice and every candidate's error are in reports/P16_MERGE_SELECTION.json.
+MERGE_GAP_PX = 0
+
+
+def crossing_direction(prev_y, y, line_y):
+    """'down' or 'up' when a centroid crosses the counting line between two frames, else None."""
+    if prev_y < line_y <= y:
+        return "down"
+    if prev_y >= line_y > y:
+        return "up"
+    return None
+
+
+def merge_fragments(boxes, gap):
+    """Merge (x, y, w, h) boxes that lie within ``gap`` pixels of each other, repeatedly.
+
+    Background subtraction can cut one vehicle into several blobs (windscreen, rear
+    window, roof); merging boxes that nearly touch puts them back together.
+    """
+    boxes = [tuple(int(v) for v in b) for b in boxes]
+    if gap <= 0:
+        return boxes
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                ax, ay, aw, ah = boxes[i]
+                bx, by, bw, bh = boxes[j]
+                hgap = max(bx - (ax + aw), ax - (bx + bw))
+                vgap = max(by - (ay + ah), ay - (by + bh))
+                if hgap <= gap and vgap <= gap:
+                    x0, y0 = min(ax, bx), min(ay, by)
+                    x1, y1 = max(ax + aw, bx + bw), max(ay + ah, by + bh)
+                    boxes[i] = (x0, y0, x1 - x0, y1 - y0)
+                    del boxes[j]
+                    merged = True
+                    break
+            if merged:
+                break
+    return boxes
 
 
 def read_video(path, max_frames=600, stride=1):
-    """Read frames from a real clip. Raises if the file cannot be opened or holds no
-    frames, so a bad path can never fall back silently to the synthetic junction."""
+    """Read frames from a real clip, scaled down to ``WORK_WIDTH`` if wider. Raises if
+    the file cannot be opened or holds no frames, so a bad path can never fall back
+    silently to the synthetic junction."""
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
         raise FileNotFoundError(f"cannot open video: {path}")
@@ -40,6 +88,9 @@ def read_video(path, max_frames=600, stride=1):
         if not ok:
             break
         if i % stride == 0:
+            if f.shape[1] > WORK_WIDTH:
+                f = cv2.resize(f, (WORK_WIDTH, round(f.shape[0] * WORK_WIDTH / f.shape[1])),
+                               interpolation=cv2.INTER_AREA)
             frames.append(f)
         i += 1
     cap.release()
@@ -131,7 +182,8 @@ def detect(frames):
         m = sub.apply(f)
         m = classical.clean_mask(m, 5, 9)
         cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        out.append([cv2.boundingRect(c) for c in cnts if cv2.contourArea(c) > 250])
+        out.append(merge_fragments([cv2.boundingRect(c) for c in cnts if cv2.contourArea(c) > 250],
+                                   MERGE_GAP_PX))
     return out
 
 
@@ -212,6 +264,7 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
     pairs = []   # (predicted, true) class per counted vehicle, synthetic only
     tracker = Tracker()
     counts, speeds, vis_frames = {c: 0 for c in CLASSES}, [], []
+    directions = {"down": 0, "up": 0}
     for t, (f, boxes) in enumerate(zip(frames, dets)):
         assigned = tracker.update(boxes)
         vis = f.copy()
@@ -225,9 +278,11 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
                 fe, _ = learn.extract_features([cv2.resize(crop, (48, 48))], "torch" if "mobilenet" in used else "classical")
                 fe = np.hstack([fe, footprint([(w, h)])])
                 tr["cls"].append(int(head.predict(fe)[0]))
-            if not tr["counted"] and tr["prev"][1] < line_y <= tr["c"][1] and tr["cls"]:
+            direction = crossing_direction(tr["prev"][1], tr["c"][1], line_y)
+            if not tr["counted"] and direction and tr["cls"]:
                 cls = CLASSES[int(np.bincount(tr["cls"]).argmax())]
                 counts[cls] += 1
+                directions[direction] += 1
                 tr["counted"] = True
                 if truth is not None:
                     gt = [b for b in truth["boxes"] if b["frame"] == t]
@@ -249,6 +304,8 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
         metrics = {"data_source": f"video {pathlib.Path(str(video)).name}", "is_real_data": True,
                    "frames_read": len(frames), "frame_size": [int(w), int(h)], "fps_used": round(float(fps), 2),
                    "line_y": line_y, "counted_total": total, "counted_by_class": counts,
+                   "counted_down": directions["down"], "counted_up": directions["up"],
+                   "merge_gap_px": MERGE_GAP_PX, "work_width_px": WORK_WIDTH,
                    "ground_truth": "none supplied; counts are unverified",
                    "classifier_trained_on": train_source,
                    "mean_speed_kmh": round(float(np.mean(speeds)), 1) if speeds else None,
@@ -263,6 +320,8 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
     metrics = {"data_source": "synthetic junction", "is_real_data": False,
                "counted_total": total, "true_total": truth["total"],
                "count_error": abs(total - truth["total"]),
+               "counted_down": directions["down"], "counted_up": directions["up"],
+               "merge_gap_px": MERGE_GAP_PX,
                "counted_by_class": counts, "true_by_class": {c: tc.get(c, 0) for c in CLASSES},
                "class_correct_pct": round(100 * (1 - sum(per_class_err.values()) / max(2 * truth["total"], 1)), 1),
                "class_correct_pct_definition": "agreement of per-class tallies with the true tallies, not per-vehicle accuracy",
