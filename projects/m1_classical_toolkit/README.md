@@ -37,6 +37,25 @@ with results in [`reports/LABS.md`](../../reports/LABS.md).
 | 5 | Bubble grader | 100% mark-reading accuracy on sheets it locates; 1 of 12 sheets not located and flagged for review |
 | 6 | Court lines | court corners within ~5.3 px; **two competing detectors**, the better chosen automatically; player position projected to metres |
 
+## Project 2 on public footage (not self-captured)
+
+The catalog allows public dashcam data for project 2, so it was run on two public clips from Udacity's
+CarND-Advanced-Lane-Lines repository (MIT licence; sources and SHA-256 in
+[DATASET_REGISTER.md](../../docs/DATASET_REGISTER.md); full output in
+[PUBLIC_FOOTAGE_RESULTS.md](../../reports/PUBLIC_FOOTAGE_RESULTS.md)). These clips have no lane ground truth, so
+the numbers below are a lane-found rate and the steadiness of the lane centre, not an accuracy.
+
+| Public footage (not self-captured) | Frames | Lane found (this frame) | Centre jitter median / p95 |
+|---|---|---|---|
+| `project_video.mp4`, daytime highway | 1260 | 96.5% | 1.84 / 8.73 px |
+| `challenge_video.mp4`, patched asphalt and an overpass | 484 | 72.3% | 2.5 / 24.33 px |
+
+"Found" means the detector returned both lines in that frame, not that they are the right lines. By eye, on nine
+frames of the two clips, the lines follow the markings near the car, but the region of interest starts at 45% of
+the frame height, above these clips' horizon (about 57%), so the drawn lane crosses itself above the vanishing
+point and the departure warning fires when the car is centred. The smoothed tracker shows a lane in 100% of frames
+because it keeps the last lane through misses. Both clips are daytime: there is still no night clip.
+
 ## Project 1 — the Hough fallback, fixed
 
 Taking only the single most extreme Hough line per side is what used to put this ~50 px out on two of six pages: one

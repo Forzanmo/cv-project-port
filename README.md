@@ -30,6 +30,20 @@ pipeline and which stretch goal from the brief it implements.
 
 The owner has approved a single monorepo with four independently documented milestone folders (rather than four separate GitHub repositories). This preserves the shared library while making each milestone easy to navigate. The course's literal four-repository recommendation remains a documented deviation; obtain TA approval if it is being graded as mandatory.
 
+> **Data limitations.**
+> - **Real datasets:** projects 7 (aerial car-park stills; their source repository was not recorded), 13, 14, 15, 17
+>   and 18 ([results](#results-on-real-data)). Project 14's words are composed from isolated real letters, not
+>   handwritten words.
+> - **Public footage (not self-captured):** project 2 on two daytime Udacity dashcam clips (lane-found rate and centre
+>   stability only: no ground truth, no night clip), and project 16 on a public car-park aisle clip, not a road or
+>   junction, 4 vehicles, cars only: 8 counted vs 4 true (+100%). Project 16's classifier is trained on synthetic
+>   crops, so no class accuracy is reported from it.
+> - **Synthetic only:** projects 1, 3, 4, 5, 6, 8, 9, 10, 11 and 12 have no self-captured data yet; their numbers come
+>   from generated scenes and are labelled "synthetic scene". Sources and licences:
+>   [DATASET_REGISTER.md](docs/DATASET_REGISTER.md).
+> - **Camera calibration:** the TA accepted synthetic data for camera calibration (Lab 6 / project 16 scale) in place
+>   of own checkerboard photos.
+
 ## The labs
 
 The portfolio guide builds its four milestones from **lab** work, not from the capstone briefs, so the labs are here

@@ -29,6 +29,36 @@
       "note": "Not a calibration of the owner's phone."
     },
     {
+      "id": "p02_public_day",
+      "readme": "projects/m1_classical_toolkit/README.md",
+      "readme_text": "| `project_video.mp4`, daytime highway | 1260 | 96.5% | 1.84 / 8.73 px |",
+      "source": "reports/PUBLIC_FOOTAGE_RESULTS.md",
+      "source_text": "| 1260 | 96.5% | 100.0% | 1.84 / 8.73 |",
+      "data": "public footage (not self-captured): Udacity project_video.mp4, MIT",
+      "status": "verified_local",
+      "note": "Lane-found rate and centre stability only; no ground truth, so not an accuracy. Run locally 20 Dec 2026 at 1688ba6 by scripts/public_footage.py; the clip is not on the CI runner."
+    },
+    {
+      "id": "p02_public_hard",
+      "readme": "projects/m1_classical_toolkit/README.md",
+      "readme_text": "| `challenge_video.mp4`, patched asphalt and an overpass | 484 | 72.3% | 2.5 / 24.33 px |",
+      "source": "reports/PUBLIC_FOOTAGE_RESULTS.md",
+      "source_text": "| 484 | 72.3% | 100.0% | 2.5 / 24.33 |",
+      "data": "public footage (not self-captured): Udacity challenge_video.mp4, MIT",
+      "status": "verified_local",
+      "note": "Lane-found rate and centre stability only; no ground truth, so not an accuracy. Run locally 20 Dec 2026 at 1688ba6 by scripts/public_footage.py; the clip is not on the CI runner."
+    },
+    {
+      "id": "p16_public_count",
+      "readme": "projects/m4_motion_segmentation/README.md",
+      "readme_text": "**8 counted vs 4 true (+100%).**",
+      "source": "reports/PUBLIC_FOOTAGE_RESULTS.md",
+      "source_text": "**8 counted vs 4 true (+100%).**",
+      "data": "public footage (not self-captured): Intel car-detection.mp4, CC BY 4.0; public car-park aisle clip, not a road or junction, 4 vehicles, cars only",
+      "status": "verified_local",
+      "note": "Count error against a hand count of the whole 30 s clip (truth.csv). Classifier trained on synthetic crops: no class accuracy reported. Run locally 20 Dec 2026 at 1688ba6 by scripts/public_footage.py; the clip is not on the CI runner."
+    },
+    {
       "id": "p14_ahcd",
       "readme": "README.md",
       "readme_text": "**87.1%** per character, 20.0% per word (200 words",

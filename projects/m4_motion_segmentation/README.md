@@ -60,6 +60,22 @@ Real input: `video=junction.mp4` reads the file (frames, fps and size are report
 classifier on your own labelled crops (`crops/<car|bus|truck|motorcycle>/*.jpg`). With a real video there is no ground
 truth, so counts are reported as unverified until you count the clip by hand.
 
+**Public footage (not self-captured).** No public fixed camera on a road or junction with a clear licence was found,
+so the counter was run on a fallback: Intel's `car-detection.mp4` (CC BY 4.0; source and SHA-256 in
+[DATASET_REGISTER.md](../../docs/DATASET_REGISTER.md), full output in
+[PUBLIC_FOOTAGE_RESULTS.md](../../reports/PUBLIC_FOOTAGE_RESULTS.md)), a public car-park aisle clip, not a road or
+junction, 4 vehicles, cars only. Every vehicle crossing the counting line in the whole 30 s clip was counted by
+hand: 4 cars, 2 moving down the frame and 2 moving up.
+
+| Public car-park aisle clip, not a road or junction, 4 vehicles, cars only | Counted | Hand count | Error |
+|---|---|---|---|
+| `car-detection.mp4`, 377 frames, line at y = 267 | 8 | 4 | +4 (+100%) |
+
+**8 counted vs 4 true (+100%).** The counter only counts crossings down the frame, so it can see at most 2 of these 4 cars; counting 8 means tracks
+are broken up and recounted (not investigated further). The classifier is still trained on synthetic crops, so the
+class it gives each car is not evidence of anything, and no class accuracy is reported from this clip; real
+per-vehicle class accuracy needs labelled crops. No speed is reported: the scale is assumed, not calibrated.
+
 The speed estimate is now derived from the camera, not assumed. Pass `calibration=calibration.npz` (from
 `scripts/calibrate_camera.py`) with the mounting height and tilt, and the metres-per-pixel scale comes from the focal
 length; `scale_source` in the metrics says which was used. It matters: on the synthetic clip the previously assumed
