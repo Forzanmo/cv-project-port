@@ -189,11 +189,12 @@ def test_p16_reads_the_whole_clip_however_long(tmp_path, monkeypatch):
     seen = {}
 
     class _R:
-        metrics = {"counted_total": 0, "frames_read": 750}
+        metrics = {"counted_total": 3, "frames_read": 750, "counted_down": 2, "counted_up": 1, "merge_gap_px": 0}
 
     monkeypatch.setattr(P16, "run", lambda **kw: seen.update(kw) or _R())
-    S.measure(16, clip)
+    m = S.measure(16, clip)
     assert seen["max_frames"] >= 750
+    assert (m["counted_down"], m["counted_up"], m["merge_gap_px"]) == (2, 1, 0)
 
 
 def test_report_flags_a_file_whose_hash_is_not_the_registered_one(tmp_path, road_clip, monkeypatch):

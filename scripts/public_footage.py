@@ -89,7 +89,8 @@ def measure(project: int, path: Path) -> dict:
         m = p16.run(video=str(path), max_frames=max(n, 600) + 10).metrics
         # The speed rests on an assumed metres-per-pixel scale, so it is left out.
         return {k: m[k] for k in ("frames_read", "fps_used", "frame_size", "line_y", "counted_total",
-                                  "counted_by_class", "classifier_trained_on", "classifier_backbone") if k in m}
+                                  "counted_down", "counted_up", "merge_gap_px", "counted_by_class",
+                                  "classifier_trained_on", "classifier_backbone") if k in m}
     raise ValueError(f"no public-footage measurement for project {project}")
 
 
