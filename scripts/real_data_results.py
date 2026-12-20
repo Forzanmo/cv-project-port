@@ -165,6 +165,28 @@ def parse_only(text):
     return {int(s) for s in parts}
 
 
+REAL_WORD_KEYS = ("word_accuracy", "word_accuracy_lexicon", "lexicon", "lexicon_size", "n_words",
+                  "in_word_char_accuracy", "segmentation_exact_pct", "word_list")
+
+
+def add_real_words(p, r):
+    """Project 14: score real Arabic words too, beside the random-string headline.
+
+    The headline stays the random-string score (no language model can help it).
+    A second run reads real words from a frequency list, with and without a
+    closed-vocabulary lexicon, and its numbers go under ``real_words``. Without
+    the word list the headline is kept and ``real_words`` says why it is missing.
+    """
+    try:
+        m = p.run(word_source="real", lexicon=True).metrics
+    except FileNotFoundError as exc:
+        r.metrics["real_words"] = f"not measured: {exc}"
+        return
+    r.metrics["real_words"] = {k: m[k] for k in REAL_WORD_KEYS if k in m}
+    r.summary += (f" Real words: {m['word_accuracy']:.1%} without lexicon, {m['word_accuracy_lexicon']:.1%} "
+                  f"with a {m['lexicon_size']}-word closed-vocabulary lexicon ({m['n_words']} words).")
+
+
 def measure(projects, only=None):
     """Run the dataset projects; return ``(rows, missing, skipped)``.
 
@@ -181,6 +203,8 @@ def measure(projects, only=None):
             continue
         r = p.run()
         if r.metrics.get("is_real_data"):
+            if p.id == 14:
+                add_real_words(p, r)
             rows.append((p, r))
         else:
             missing.append(p)

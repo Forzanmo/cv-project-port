@@ -295,6 +295,50 @@ class _FakeProject:
         return _R()
 
 
+class _FakeP14:
+    """Project 14 as measure() sees it: a headline run plus a real-word run."""
+
+    def __init__(self, word_list=True):
+        self.id, self.title, self.needs_dataset, self.word_list, self.calls = 14, "P14", True, word_list, []
+
+    def run(self, **kw):
+        self.calls.append(kw)
+        if kw.get("word_source") == "real" and not self.word_list:
+            raise FileNotFoundError("data/wordlists/ar_50k.txt not found")
+        metrics = {"is_real_data": True, "word_accuracy": 0.2, "word_source": kw.get("word_source", "random")}
+        if kw.get("word_source") == "real":
+            metrics.update(word_accuracy=0.35, word_accuracy_lexicon=0.8, lexicon_size=2000, n_words=200,
+                           lexicon="closed vocabulary, 2000-word lexicon")
+
+        class _R:
+            pass
+        r = _R()
+        r.metrics, r.summary = metrics, "Character accuracy 87.1%, word accuracy 20.0% (AHCD (real))."
+        return r
+
+
+def test_p14_records_real_words_beside_the_random_string_headline():
+    """The headline stays the random-string score; the real-word scores sit beside it."""
+    R = _load_script()
+    p14 = _FakeP14()
+    rows, _, _ = R.measure([p14], only={14})
+    assert p14.calls == [{}, {"word_source": "real", "lexicon": True}]
+    (_, r), = rows
+    assert r.metrics["word_accuracy"] == 0.2 and r.metrics["word_source"] == "random"
+    assert r.metrics["real_words"]["word_accuracy"] == 0.35
+    assert r.metrics["real_words"]["word_accuracy_lexicon"] == 0.8
+    assert r.summary.endswith("Real words: 35.0% without lexicon, 80.0% with a 2000-word "
+                              "closed-vocabulary lexicon (200 words).")
+
+
+def test_p14_without_the_word_list_keeps_its_headline_and_says_so():
+    R = _load_script()
+    rows, _, _ = R.measure([_FakeP14(word_list=False)], only={14})
+    (_, r), = rows
+    assert r.metrics["word_accuracy"] == 0.2
+    assert r.metrics["real_words"].startswith("not measured: ")
+
+
 def test_only_runs_just_the_named_projects():
     """Breaks if --only is ignored: then project 13 would be rerun on this
     machine and its CI-measured entry replaced by a local one."""
