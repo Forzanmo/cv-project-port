@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-20 19:10 UTC",
- "commit": "1688ba69df9095b41448a673de2d4cd2418f073c",
+ "generated_utc": "2026-12-20 20:02 UTC",
+ "commit": "0ee5f07a81e17097b188e4449fdd1737a6f5976b",
  "provenance": "public footage (not self-captured)",
  "rows": [
   {
@@ -70,21 +70,24 @@
      432
     ],
     "line_y": 267,
-    "counted_total": 8,
+    "counted_total": 12,
+    "counted_down": 7,
+    "counted_up": 5,
+    "merge_gap_px": 0,
     "counted_by_class": {
-     "car": 5,
+     "car": 7,
      "bus": 0,
      "truck": 3,
-     "motorcycle": 0
+     "motorcycle": 2
     },
     "classifier_trained_on": "synthetic junction detections",
     "classifier_backbone": "classical colour+LBP+HOG"
    },
    "error": null,
    "true_count": 4,
-   "count_error": 4,
-   "abs_count_error": 4,
-   "count_error_pct": 100.0
+   "count_error": 8,
+   "abs_count_error": 8,
+   "count_error_pct": 200.0
   }
  ],
  "missing": []

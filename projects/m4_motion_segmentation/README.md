@@ -69,10 +69,15 @@ hand: 4 cars, 2 moving down the frame and 2 moving up.
 
 | Public car-park aisle clip, not a road or junction, 4 vehicles, cars only | Counted | Hand count | Error |
 |---|---|---|---|
-| `car-detection.mp4`, 377 frames, line at y = 267 | 8 | 4 | +4 (+100%) |
+| `car-detection.mp4`, 377 frames, line at y = 267 | 12 (7 down, 5 up) | 4 | +8 (+200%) |
 
-**8 counted vs 4 true (+100%).** The counter only counts crossings down the frame, so it can see at most 2 of these 4 cars; counting 8 means tracks
-are broken up and recounted (not investigated further). The classifier is still trained on synthetic crops, so the
+**12 counted vs 4 true (+200%).** The counter now counts crossings in both directions. Instrumenting it on this clip
+showed why it over-counts: MOG2 background subtraction cuts each slow, plain-painted car into 3-5 boxes (windscreen,
+rear window, sunroof, bumper) while the body itself fades into the background model, and every box gets its own
+track and its own count. Merging nearby boxes was tried, but the gap was chosen on synthetic junction seeds only, and
+there every positive gap merged neighbouring vehicles and raised the count error
+([`P16_MERGE_SELECTION.json`](../../reports/P16_MERGE_SELECTION.json)), so merging is off; it was not retuned on this
+clip. The earlier figure, 8 counted vs 4 true, counted only downward crossings. The classifier is still trained on synthetic crops, so the
 class it gives each car is not evidence of anything, and no class accuracy is reported from this clip; real
 per-vehicle class accuracy needs labelled crops. No speed is reported: the scale is assumed, not calibrated.
 

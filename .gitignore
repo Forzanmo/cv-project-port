@@ -38,3 +38,6 @@ kaggle.json
 *.pem
 *.p12
 *.pfx
+
+# Vercel CLI link state (project and org ids)
+.vercel/

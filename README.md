@@ -36,7 +36,8 @@ The owner has approved a single monorepo with four independently documented mile
 >   handwritten words.
 > - **Public footage (not self-captured):** project 2 on two daytime Udacity dashcam clips (lane-found rate and centre
 >   stability only: no ground truth, no night clip), and project 16 on a public car-park aisle clip, not a road or
->   junction, 4 vehicles, cars only: 8 counted vs 4 true (+100%). Project 16's classifier is trained on synthetic
+>   junction, 4 vehicles, cars only: 12 counted vs 4 true (+200%), because background subtraction cuts each car into
+>   several boxes that are each counted. Project 16's classifier is trained on synthetic
 >   crops, so no class accuracy is reported from it.
 > - **Synthetic only:** projects 1, 3, 4, 5, 6, 8, 9, 10, 11 and 12 have no self-captured data yet; their numbers come
 >   from generated scenes and are labelled "synthetic scene". Sources and licences:

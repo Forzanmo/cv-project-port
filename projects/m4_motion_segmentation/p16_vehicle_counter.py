@@ -74,6 +74,22 @@ def merge_fragments(boxes, gap):
     return boxes
 
 
+def scale_intrinsics(K, factor):
+    """Camera matrix for frames resized by ``factor``: focal lengths and principal
+    point scale with the image; the last row stays."""
+    K = np.array(K, dtype=np.float64, copy=True)
+    K[:2] *= factor
+    return K
+
+
+def source_width(path):
+    """Width in pixels of the clip as stored, before any downscale."""
+    cap = cv2.VideoCapture(str(path))
+    w = cap.get(cv2.CAP_PROP_FRAME_WIDTH)
+    cap.release()
+    return w
+
+
 def read_video(path, max_frames=600, stride=1):
     """Read frames from a real clip, scaled down to ``WORK_WIDTH`` if wider. Raises if
     the file cannot be opened or holds no frames, so a bad path can never fall back
@@ -253,6 +269,10 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
     scale_source, cal_rms = "assumed (no calibration supplied)", None
     if calibration:
         K, dist, cal_rms = geometry.load_calibration(calibration)
+        if video:   # K was calibrated on the clip's own size; follow read_video's downscale
+            src_w = source_width(video)
+            if src_w and src_w != frames[0].shape[1]:
+                K = scale_intrinsics(K, frames[0].shape[1] / src_w)
         frames = [geometry.undistort(f, K, dist) for f in frames]
         metres_per_pixel = geometry.ground_scale_from_calibration(
             K, camera_height_m * 1000.0, camera_pitch_deg)

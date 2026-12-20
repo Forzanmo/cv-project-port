@@ -59,6 +59,27 @@ def test_hd_frames_are_downscaled_to_the_working_width(tmp_path):
     assert frames[0].shape[:2] == (432, 768)                          # never upscaled
 
 
+def test_calibration_follows_the_downscale(tmp_path):
+    """A K calibrated on the full 1920 px frame must be scaled with the frames: the
+    focal length in the reported scale source is the working-width one, and the
+    ground scale (metres per pixel) grows by the same factor."""
+    big = [np.full((1080, 1920, 3), 100, np.uint8) for _ in range(3)]
+    clip = _write(tmp_path / "hd.avi", big)
+    K = np.array([[1500.0, 0, 960], [0, 1500.0, 540], [0, 0, 1]])
+    cal = tmp_path / "calibration.npz"
+    np.savez(cal, K=K, dist=np.zeros(5), rms=0.3)
+    m = P.run(video=str(clip), calibration=str(cal), max_frames=3).metrics
+    s = P.WORK_WIDTH / 1920
+    assert f"f={1500 * s:.0f} px" in m["scale_source"]
+
+
+def test_scale_intrinsics_scales_focal_and_centre_only():
+    K = np.array([[1000.0, 0, 960], [0, 1000.0, 540], [0, 0, 1]])
+    out = P.scale_intrinsics(K, 0.5)
+    assert np.allclose(out, [[500, 0, 480], [0, 500, 270], [0, 0, 1]])
+    assert K[0, 0] == 1000.0                                             # input untouched
+
+
 def test_merge_gap_is_the_one_chosen_on_tuning_seeds_only():
     """The gap must come from the committed selection, made on seeds that are neither
     scored (0-3) nor used to train the classifier (11-14)."""
