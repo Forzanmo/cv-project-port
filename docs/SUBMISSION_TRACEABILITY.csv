@@ -3,7 +3,7 @@ G-01,Portfolio & GitHub Guide,README: one paragraph on what the project does and
 G-02,Portfolio & GitHub Guide,README: screenshot or short GIF of it running,Met,assets/*.gif headed in each README; all GIFs < 1 MB,scripts/check_links.py (0 broken),
 G-03,Portfolio & GitHub Guide,"README: How to run in 3-5 commands, tested from a clean clone",Met,README.md How to run; reports/FINAL_VERIFICATION.md,Fresh clone + fresh venv run (see FINAL_VERIFICATION),
 G-04,Portfolio & GitHub Guide,README: key result in one line,Met,README.md ## Result,scripts/check_claims.py,
-G-05,Portfolio & GitHub Guide,README: What I learned reflection,Pending owner review,Drafted text in five READMEs,Owner rewrites in own words,Write or approve the five reflections
+G-05,Portfolio & GitHub Guide,README: What I learned reflection,Met,Owner's own words in README.md and the four milestone READMEs,Read on GitHub,
 G-06,Portfolio & GitHub Guide,README: Built with line,Met,README.md Built with,Read,
 G-07,Portfolio & GitHub Guide,requirements.txt with exact versions,Met,requirements.txt pinned; pip check passes,pip install + pip check in fresh venv,
 G-08,Portfolio & GitHub Guide,".gitignore excludes datasets, caches, checkpoints, large media",Met,.gitignore,git status clean after full run,

@@ -303,8 +303,7 @@ app.py            Gradio demo, one tab per project, each with a pipeline-stage s
 
 ## What I learned
 
-> **Pending owner review.** The guide asks for a short personal reflection, and only the repository's owner can
-> write it. Until then, this section lists what the measured results show, not a personal account.
+Through this portfolio I learned how to build a full computer-vision pipeline from input to result, how to train and evaluate models, how to apply what we covered in lectures to real problems, and how to turn that work into real apps people can use.
 
 **Learning outcomes supported by the measured results**
 
@@ -313,7 +312,7 @@ app.py            Gradio demo, one tab per project, each with a pipeline-stage s
 - Validation needs meaningful comparison metrics: camera calibration's reprojection RMS alone does not establish recovered focal-length accuracy. The medical model's 70.9% accuracy is only just above the held-out always-normal baseline (209/306 = 68.3%) and below its classical baseline (72.2%).
 - Shared interfaces, reproducible benchmarks and clearly labeled data provenance make the experiments easier to compare and rerun.
 
-These statements summarize repository evidence, not an account of personal actions. The owner can add a personal reflection after reviewing the demos.
+These statements summarize repository evidence.
 
 ## Built with
 

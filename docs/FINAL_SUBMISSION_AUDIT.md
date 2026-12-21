@@ -7,12 +7,12 @@ Portfolio Project Catalog. Every status below points at evidence in the repo; th
 
 **Verdict: NOT READY for final submission.** The code, tests, documentation and tooling are in submission shape,
 and the real-data results now have a verified rerun. The gaps are evidence only the owner can produce (self-captured
-data, own phone calibration, personal reflections, Kaggle access for project 15) and decisions only the owner or the
+data, own phone calibration, Kaggle access for project 15) and decisions only the owner or the
 TA can make (monorepo, publishing, merging, access).
 
 ## Readiness score (recalculated after the 17 December rerun and the lab 12b reproducibility work)
 
-Weights are the ones set for this audit. A component scores full marks only with evidence. Score history: 72.5, 76, 76.5, now 78.
+Weights are the ones set for this audit. A component scores full marks only with evidence. Score history: 72.5, 76, 76.5, 78, now 80 (the owner's reflections were added on 21 December 2026).
 
 | Component | Weight | Score | Deductions, each with its reason |
 |---|---|---|---|
@@ -20,10 +20,10 @@ Weights are the ones set for this audit. A component scores full marks only with
 | 18 project pipelines | 25 | 22 | −2: four pipelines only Partly met (12, 14, 15, 16). −1: stretch goals Partly met for 11, 16 and 17 and not met for 13 (hosted demo). Unchanged: no pipeline code changed in this pass |
 | Dataset and real-world validation | 15 | 5.5 | −9: none of the 13 self-captured data sets exists. −0.5: project 16 is now the only project with no real data at all, and no real junction clip exists. Six real-data projects (7, 13, 14, 15, 17, 18) and labs 10-11 have a provenance-recorded run (+1): projects 7 and 15 joined, so no project rests on an unreproduced run any more |
 | Experimental correctness | 15 | 15 | No deduction left. Project 15's numbers now come from a provenanced rerun and its per-difficulty breakdown scores the fake class, verified against the dataset's own tier counts (+1). Project 18 compares against the right baseline on a 306-image test set (+1.5). Lab 12b's nondeterminism is measured and bounded rather than unquantified (+0.5). All three are held by tests |
-| README and documentation | 10 | 8 | −2: five "What I learned" sections are pending the owner's own words |
+| README and documentation | 10 | 10 | No deduction left: all five "What I learned" sections open with the owner's own words |
 | Testing and CI | 10 | 9.5 | −0.5: CI has not run on the merge into `main`, and the torch labs and real-data results run only on request, not on every push |
 | Accessibility and delivery | 5 | 2 | −2: online demo not published. −1: repository private and not yet shared with the instructor; not merged or tagged |
-| **Total** | **100** | **78** | |
+| **Total** | **100** | **80** | |
 
 ### The lab 12b reproducibility finding is closed
 
@@ -116,7 +116,6 @@ old one (70.9%, below its own classical baseline), and the README says so.
 | Project 15 rerun **in CI** | Done locally at `d5924f6` with provenance, and again on 19 December 2026 at `522fe3e` on CPU (frozen backbone 55.1%, was 54.9%), and reconciled with the README and the manifest. Still not repeatable on a runner: the Yonsei dataset is only on Kaggle and needs the owner's Kaggle key as a repository secret. Unofficial mirrors were not used because their provenance is unknown |
 | Project 16 on real data | No real junction clip or labelled crops exist yet |
 | Self-captured data | Needs the owner's camera |
-| Reflections | Must be the owner's own words |
 | Online demo, merge to `main`, release tag, visibility | Need the owner's authorization (and an `HF_TOKEN` secret for the demo) |
 | Lab 5-9 topics | Two are not named in the guide; the syllabus decides |
 

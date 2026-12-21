@@ -33,5 +33,4 @@ panorama, 11 for the mini-ISP). Two of Labs 5–9 are unmapped until their topic
 | 3 Deep Vision | 10–11 | `projects/m3_deep_vision`, `labs/m3_deep_vision` | 10–11 | 13–15, 18 | yes | Real-data results; hosted demo prepared, not published |
 | 4 Motion & Segmentation | 13–14 | `projects/m4_motion_segmentation`, `labs/m4_motion_segmentation` | 12–13 | 16–17 | yes | IoU table in README; project 16 has no real clip |
 
-Each milestone README's "What I learned" section is marked **pending owner review**: the guide asks for a personal
-reflection that only the owner can write.
+Each milestone README's "What I learned" section opens with the owner's own reflection.

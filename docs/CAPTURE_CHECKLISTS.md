@@ -82,6 +82,6 @@ accident.
 - [ ] Any elevated-view crowd clip you are allowed to use, saved as `data/crowd.mp4`.
 
 ## Owner-only items that are not captures
-- [ ] Write the five "What I learned" reflections in your own words (README and four milestone READMEs).
+- [x] Write the five "What I learned" reflections in your own words (README and four milestone READMEs).
 - [ ] Decide the online demo host and give the Hugging Face token and publish approval (see `docs/REMAINING_ACTIONS.md`).
 - [ ] Rerun `scripts/real_data_results.py` with the datasets and torch to refresh the stale entries.

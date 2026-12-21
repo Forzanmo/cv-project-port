@@ -88,8 +88,7 @@ arm still finds the court**, which is the failure the old version could not surv
 
 ## What I learned
 
-> **Pending owner review.** The guide asks for a short personal reflection, and only the repository's owner can
-> write it. Until then, this section lists what the measured results show, not a personal account.
+I learned how to turn the lecture algorithms into full, working pipelines.
 
 **Learning outcomes supported by the measured results**
 

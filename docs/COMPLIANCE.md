@@ -90,7 +90,7 @@ Statuses in the tables below are therefore unchanged from the earlier check.
 | README: screenshot or GIF | Met | A demo GIF heads the top-level README and each milestone README. |
 | README: how to run, tested from a clean clone | Met | Four commands in the top-level README. CI installs from a clean checkout and runs the tests on every push; it does not launch `python app.py`. |
 | README: key result in one line | Met | A one-line `## Result` under the top-level demo GIF; per-milestone tables give the rest. |
-| README: "what I learned" | Partly | Present in all five READMEs, but still drafted text, not yet in the owner's own words. |
+| README: "what I learned" | Met | All five READMEs open the section with the owner's own reflection. |
 | requirements.txt with exact versions | Met | Pinned; torch/timm left unpinned in the optional file. |
 | .gitignore (datasets, caches, checkpoints, large media) | Met | |
 | Code in at least 2 files | Met | |

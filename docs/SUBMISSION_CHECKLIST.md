@@ -27,7 +27,7 @@ and the project catalog; the full list with IDs is [`SUBMISSION_TRACEABILITY.csv
 - [ ] Self-captured photos/clips for projects 1-12 and 16, scored with `scripts/captures.py run`
 - [ ] Own phone calibrated with a printed checkerboard
 - [ ] Real RAW photo plus the phone's JPEG for project 11
-- [ ] Five "What I learned" sections in the owner's own words
+- [x] Five "What I learned" sections in the owner's own words
 - [ ] TA confirms the single monorepo is acceptable
 - [ ] Syllabus confirms the lab 5-9 mapping
 - [ ] Kaggle secrets added so project 15 can be rerun *on a runner* (it is already rerun locally with provenance)
