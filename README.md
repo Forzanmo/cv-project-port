@@ -6,6 +6,9 @@ course's labs, built on one shared toolkit, [`cvkit`](cvkit). Every pipeline is 
 come with their provenance (commit, dataset SHA-256, seed), and CI re-runs the 18 projects and the eight classical labs on every push.
 Where a number comes from a synthetic scene, it says so.
 
+**Live demo:** [static-publish.vercel.app](https://static-publish.vercel.app): the ISP and flower classifier run in your
+browser, next to all 18 projects and their evidence.
+
 ## Architecture
 
 ```mermaid

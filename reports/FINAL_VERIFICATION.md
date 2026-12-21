@@ -54,5 +54,5 @@ This machine cannot reach the dataset hosts and has no torch, so these ran on a 
 ## Not verified here
 
 - **Self-captured data:** `scripts/captures.py check` reports every capture folder as missing (none collected yet).
-- **Online demo:** not deployed (needs the owner's `HF_TOKEN` secret and authorization).
+- **Online demo:** live on Vercel at https://static-publish.vercel.app (public), deployed on 21 December 2026. The private Hugging Face Space still needs the owner's `HF_TOKEN` secret.
 - **Merge into `main`:** CI must run again on the merge commit before tagging `v1.0.0-submission`.

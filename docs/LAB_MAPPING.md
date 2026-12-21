@@ -30,7 +30,7 @@ panorama, 11 for the mini-ISP). Two of Labs 5–9 are unmapped until their topic
 |---|---|---|---|---|---|---|
 | 1 Classical Vision Toolkit | 7 | `projects/m1_classical_toolkit`, `labs/m1_classical_toolkit` | 1–4 | 1–6 | yes | Code and README complete; data synthetic |
 | 2 Camera & Image Pipeline Suite | 8–9 | `projects/m2_camera_pipeline`, `labs/m2_camera_pipeline` | 5–9 | 7–12 | yes | Code and README complete; data synthetic; no phone calibration |
-| 3 Deep Vision | 10–11 | `projects/m3_deep_vision`, `labs/m3_deep_vision` | 10–11 | 13–15, 18 | yes | Real-data results; hosted demo prepared, not published |
+| 3 Deep Vision | 10–11 | `projects/m3_deep_vision`, `labs/m3_deep_vision` | 10–11 | 13–15, 18 | yes | Real-data results; browser demo live at https://static-publish.vercel.app |
 | 4 Motion & Segmentation | 13–14 | `projects/m4_motion_segmentation`, `labs/m4_motion_segmentation` | 12–13 | 16–17 | yes | IoU table in README; project 16 has no real clip |
 
 Each milestone README's "What I learned" section opens with the owner's own reflection.

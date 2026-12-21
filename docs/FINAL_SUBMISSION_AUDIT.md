@@ -12,7 +12,7 @@ TA can make (monorepo, publishing, merging, access).
 
 ## Readiness score (recalculated after the 17 December rerun and the lab 12b reproducibility work)
 
-Weights are the ones set for this audit. A component scores full marks only with evidence. Score history: 72.5, 76, 76.5, 78, now 80 (the owner's reflections were added on 21 December 2026).
+Weights are the ones set for this audit. A component scores full marks only with evidence. Score history: 72.5, 76, 76.5, 78, now 80 (the owner's reflections were added on 21 December 2026). The browser demo went live at https://static-publish.vercel.app on 21 December 2026; the demo deductions below predate that and are not rescored here.
 
 | Component | Weight | Score | Deductions, each with its reason |
 |---|---|---|---|

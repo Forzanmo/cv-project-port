@@ -11,7 +11,8 @@ The deployment uploads only explicit static assets, model weights, manifest and 
 
 # Vercel (static, no server)
 
-Not deployed yet: the Vercel CLI was not logged in on the build machine. The site is plain files, so Vercel needs no
+Live at **https://static-publish.vercel.app** (production, public), deployed from branch `readme-submission-fixes`
+on 21 December 2026, before it was squash-merged into `main`. The site is plain files, so Vercel needs no
 build step and no secrets. `vercel.json` in this folder sets the `.onnx` and `.wasm` content types and cache headers,
 and is copied into the built site.
 
@@ -26,6 +27,7 @@ python space/export_flower_onnx.py                         # writes outputs/stat
 python scripts/build_static_site.py                        # pages, card data, thumbnails, model, runtime
 cd outputs/static-publish
 vercel deploy                        # preview URL: open it, classify an image, check the console
+                                     # (a new project's first deploy goes straight to production)
 vercel deploy --prod                 # production URL
 ```
 
@@ -35,4 +37,5 @@ git-ignored.
 
 **Who can open the URL.** Vercel's default Deployment Protection (Standard Protection on the Hobby plan) puts preview
 URLs behind a Vercel login, while the production domain stays public. To change it: Project → Settings → Deployment
-Protection → Vercel Authentication. It was left at the default.
+Protection → Vercel Authentication. It was left at the default: the production URL above is public, while each deployment's own
+`*.vercel.app` URL redirects to a Vercel login.
