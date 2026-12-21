@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Egypt Vision Lab: 18 computer-vision pipelines, tested in the open</title>
+<meta name="description" content="Eighteen computer-vision pipelines and ten labs on one shared toolkit, with an MCP server, real-data evidence and two demos that run in your browser.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+<script type="module" src="./gallery.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <nav aria-label="Sections" class="wrap nav">
+    <a class="brand" href="#top">Egypt Vision Lab</a>
+    <ul role="list">
+      <li><a href="#demos">Demos</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#architecture">How it is built</a></li>
+      <li><a href="#limitations">Limitations</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero wrap" id="top" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title">Eighteen computer-vision pipelines, each with its evidence attached.</h1>
+      <p class="lede">The CSE381 capstone briefs and ten course labs, built on one shared toolkit (<code>cvkit</code>).
+        Every pipeline is also a typed tool on an MCP server. Results on real datasets carry their commit and dataset
+        hashes; results on generated scenes say so.</p>
+      <p class="actions">
+        <a class="btn btn-primary" href="#demos">Try the demos</a>
+        <a class="btn btn-quiet" href="https://github.com/Forzanmo/cv-project-port">Code on GitHub</a>
+      </p>
+      <p class="milestones"><span>Milestones:</span>
+        <a href="https://github.com/Forzanmo/cv-project-port/tree/main/projects/m1_classical_toolkit">1 Classical toolkit</a>
+        <a href="https://github.com/Forzanmo/cv-project-port/tree/main/projects/m2_camera_pipeline">2 Camera pipeline</a>
+        <a href="https://github.com/Forzanmo/cv-project-port/tree/main/projects/m3_deep_vision">3 Deep vision</a>
+        <a href="https://github.com/Forzanmo/cv-project-port/tree/main/projects/m4_motion_segmentation">4 Motion and segmentation</a>
+      </p>
+    </div>
+    <ul class="hero-figs" role="list" aria-label="Four project outputs, one per milestone">
+{{HERO}}
+    </ul>
+  </section>
+
+  <section class="band" id="demos" aria-labelledby="demos-title">
+    <div class="wrap">
+      <h2 id="demos-title">Two demos that run in your browser</h2>
+      <p class="section-lede">Nothing is uploaded: the image stays on your device. Choose one image for both demos.</p>
+      <div class="picker">
+        <label class="file">
+          <span class="btn btn-primary">Choose an image</span>
+          <input id="upload" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+        </label>
+        <button id="sample" type="button" class="btn btn-quiet">Use a sample (project 11 figure)</button>
+        <p id="status" role="status" class="status">JPEG, PNG or WebP, up to 20 MB.</p>
+      </div>
+
+      <div class="demo-grid">
+        <article class="demo" aria-labelledby="isp-title">
+          <h3 id="isp-title">Image signal pipeline</h3>
+          <p>Your image is sampled as an RGGB Bayer mosaic, demosaiced bilinearly, then white-balanced and
+            gamma-corrected. A simulation from an ordinary image, not a RAW sensor capture.</p>
+          <div class="controls">
+            <label for="red">Red gain <output id="red-out" for="red">1.00</output></label>
+            <input type="range" id="red" min="0.5" max="2" step="0.05" value="1">
+            <label for="blue">Blue gain <output id="blue-out" for="blue">1.00</output></label>
+            <input type="range" id="blue" min="0.5" max="2" step="0.05" value="1">
+            <label for="gamma">Gamma <output id="gamma-out" for="gamma">1.0</output></label>
+            <input type="range" id="gamma" min="0.5" max="3" step="0.1" value="1">
+          </div>
+          <div class="stages">
+            <figure><canvas id="original" role="img" aria-label="Stage 1: the original image"></canvas><figcaption>1 Original</figcaption></figure>
+            <figure><canvas id="bayer" role="img" aria-label="Stage 2: simulated Bayer mosaic"></canvas><figcaption>2 Bayer mosaic</figcaption></figure>
+            <figure><canvas id="demosaic" role="img" aria-label="Stage 3: demosaiced colour image"></canvas><figcaption>3 Demosaiced</figcaption></figure>
+            <figure><canvas id="corrected" role="img" aria-label="Stage 4: after white balance and gamma"></canvas><figcaption>4 White balance and gamma</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="demo" aria-labelledby="flower-title">
+          <h3 id="flower-title">Flower classifier</h3>
+          <p>A frozen MobileNetV2 with a trained head for the first 20 classes of Oxford Flowers-102, exported to ONNX
+            and run on your CPU. It uses the original image, not the ISP output. A photo outside those 20 flowers
+            still gets 20 scores, and they will mislead.</p>
+          <button id="classify" type="button" class="btn btn-primary" disabled>Classify the image</button>
+          <p id="prediction-status" role="status" class="status">Choose an image first. The model (about 9 MB) loads when you classify.</p>
+          <ol id="predictions" class="predictions"></ol>
+          <p id="metrics" class="fine"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title">The 18 projects</h2>
+    <p class="section-lede">Each card shows the project's committed figure and its headline result, copied from the
+      results files when the site is built. The label says where the number comes from.</p>
+    <fieldset class="filter">
+      <legend>Show</legend>
+      <label><input type="radio" name="kind" value="all" checked> All</label>
+      <label><input type="radio" name="kind" value="real"> Real data</label>
+      <label><input type="radio" name="kind" value="public"> Public footage</label>
+      <label><input type="radio" name="kind" value="synthetic"> Synthetic scene</label>
+    </fieldset>
+    <p id="filter-status" class="fine" role="status"></p>
+    {{GALLERY}}
+  </section>
+
+  <section class="band" id="architecture" aria-labelledby="arch-title">
+    <div class="wrap">
+      <h2 id="arch-title">How it is built</h2>
+      <figure class="diagram">
+        <img src="architecture.svg" width="1836" height="899" loading="lazy"
+          alt="Architecture: synthetic scenes, public datasets and public clips feed the cvkit modules and the pipelines (18 projects, 10 labs). Projects register in cvkit/registry.py, which generates the CLI runner, the MCP server and the Gradio app. The CLI writes reports and figures. The browser demo loads a flower model exported to ONNX.">
+        <figcaption>The same diagram as the README. The registry is the hub: one declaration per project generates
+          the command line, the MCP tool schema and the Gradio form.</figcaption>
+      </figure>
+      <div class="built">
+        <section aria-labelledby="b-models">
+          <h3 id="b-models">Models</h3>
+          <p>Frozen MobileNetV3 features with trained linear heads (projects 13, 15, 18), a CNN trained from scratch on
+            CIFAR-10 (lab 10) and MobileNetV2 transfer learning on Flowers-102 (lab 11). Each has a baseline to beat:
+            classical features + kNN for the projects, an MLP for lab 10, a CNN trained from scratch for lab 11.</p>
+        </section>
+        <section aria-labelledby="b-train">
+          <h3 id="b-train">Training and evaluation</h3>
+          <p>Train, validation and test splits; leakage checks (duplicates across classes are removed; project 14
+            builds its test words only from test-split letters); majority baselines, balanced accuracy and ROC-AUC;
+            fixed seeds; and a provenance block with each dataset's SHA-256.</p>
+        </section>
+        <section aria-labelledby="b-mcp">
+          <h3 id="b-mcp">MCP server</h3>
+          <p>Written in <code>mcp_server/server.py</code> on the low-level <code>mcp</code> SDK. It lists {{MCP_TOOLS}} tools: one per project, with
+            its input schema generated from the registry, plus two for discovery and robustness. A real call over
+            stdio, recorded in <code>reports/mcp_example.json</code> (synthetic scene):</p>
+          <pre class="transcript" tabindex="0"><code>{{MCP_EXAMPLE}}</code></pre>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="limitations" aria-labelledby="lim-title">
+    <h2 id="lim-title">Data limitations</h2>
+    <p class="section-lede">Copied from the README when the site is built.</p>
+    <div class="limits">
+{{LIMITATIONS}}
+    </div>
+  </section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Egypt Vision Lab, CSE381 portfolio, MSA University. Educational demo: no image leaves your browser.</p>
+    <p><a href="https://github.com/Forzanmo/cv-project-port">Source on GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

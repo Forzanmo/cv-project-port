@@ -23,18 +23,26 @@ def simulate_bayer(bgr: np.ndarray, pattern: str = "RGGB",
     img = bgr[:h, :w].astype(np.float32)
     b, g, r = img[..., 0], img[..., 1], img[..., 2]
     raw = np.zeros((h, w), np.float32)
-    # RGGB: R at (0,0), G at (0,1) and (1,0), B at (1,1)
-    raw[0::2, 0::2] = r[0::2, 0::2]
-    raw[0::2, 1::2] = g[0::2, 1::2]
-    raw[1::2, 0::2] = g[1::2, 0::2]
-    raw[1::2, 1::2] = b[1::2, 1::2]
+    # Place each channel where the named pattern puts it in the top-left 2x2.
+    chan = {"R": r, "G": g, "B": b}
+    if pattern not in ("RGGB", "BGGR", "GRBG", "GBRG"):
+        raise ValueError(f"unknown Bayer pattern {pattern!r}")
+    for k, (dy, dx) in enumerate(((0, 0), (0, 1), (1, 0), (1, 1))):
+        raw[dy::2, dx::2] = chan[pattern[k]][dy::2, dx::2]
     raw = raw ** 2.2 / (255.0 ** 1.2)          # undo display gamma -> linear
     raw = raw + black_level + rng.normal(0, noise_sigma, raw.shape)
     return np.clip(raw, 0, 255).astype(np.uint8)
 
 
+# OpenCV names a Bayer conversion after the 2x2 block starting at pixel (1, 1),
+# not (0, 0), so a sensor whose top-left 2x2 reads R G / G B ("RGGB") needs
+# COLOR_BayerBG2BGR. Using the same-named code swaps red and blue.
+BAYER_CODES = {"RGGB": cv2.COLOR_BayerBG2BGR, "BGGR": cv2.COLOR_BayerRG2BGR,
+               "GRBG": cv2.COLOR_BayerGB2BGR, "GBRG": cv2.COLOR_BayerGR2BGR}
+
+
 def isp_pipeline(raw: np.ndarray, black_level: int = 16, gamma: float = 2.2,
-                 pattern: str = "RGGB") -> dict[str, np.ndarray]:
+                 pattern: str = "RGGB", white_level: int | None = None) -> dict[str, np.ndarray]:
     """Run the mini-ISP and return the image *after every stage*.
 
     Returning the intermediates is what makes project 11's stage slider possible
@@ -43,16 +51,22 @@ def isp_pipeline(raw: np.ndarray, black_level: int = 16, gamma: float = 2.2,
     from .harsh import gray_world_white_balance
 
     stages: dict[str, np.ndarray] = {}
-    stages["raw"] = cv2.cvtColor(raw, cv2.COLOR_GRAY2BGR)
+    if pattern not in BAYER_CODES:
+        raise ValueError(f"unknown Bayer pattern {pattern!r}; use one of {sorted(BAYER_CODES)}")
+    if raw.ndim != 2:
+        raise ValueError("a RAW Bayer frame is a single-channel 2-D array")
+    white = float(white_level if white_level is not None else (255 if raw.dtype == np.uint8 else raw.max()))
+    if white <= black_level:
+        raise ValueError(f"white level {white} must be above the black level {black_level}")
+    stages["raw"] = cv2.cvtColor(np.clip(raw.astype(np.float32) * 255.0 / white, 0, 255).astype(np.uint8),
+                                 cv2.COLOR_GRAY2BGR)
 
     sub = np.clip(raw.astype(np.float32) - black_level, 0, None)
-    sub = sub * 255.0 / max(255.0 - black_level, 1.0)      # restore full scale, no per-image stretch
-    black = sub.astype(np.uint8)
+    sub = sub * 255.0 / (white - black_level)              # restore full scale, no per-image stretch
+    black = np.clip(sub, 0, 255).astype(np.uint8)
     stages["black_level"] = cv2.cvtColor(black, cv2.COLOR_GRAY2BGR)
 
-    code = {"RGGB": cv2.COLOR_BayerRG2BGR, "BGGR": cv2.COLOR_BayerBG2BGR,
-            "GRBG": cv2.COLOR_BayerGR2BGR, "GBRG": cv2.COLOR_BayerGB2BGR}[pattern]
-    demos = cv2.cvtColor(black, code)
+    demos = cv2.cvtColor(black, BAYER_CODES[pattern])
     stages["demosaic"] = demos
     stages["white_balance"] = gray_world_white_balance(demos)
 

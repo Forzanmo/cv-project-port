@@ -59,13 +59,34 @@ def shadow_flatten(bgr: np.ndarray, sigma: int = 41) -> np.ndarray:
     return np.clip(flat, 0, 255).astype(np.uint8)
 
 
-def enhance(bgr: np.ndarray, strength: str = "standard") -> np.ndarray:
+# A frame is enhanced only when it is dark or flat. The robustness table showed
+# the stage hurting well-exposed and sunny frames (white balance shifts colour
+# cues, CLAHE boosts texture) and helping dark and flat ones.
+DARK_MEAN_L = 75.0     # mean L* (0-255) below this: dark
+FLAT_RANGE_L = 40.0    # 5th-95th percentile spread of L* below this: flat
+
+
+def needs_enhancement(bgr: np.ndarray) -> bool:
+    """True when the frame is dark or has very little tonal range."""
+    L = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32)
+    p5, p95 = np.percentile(L, (5, 95))
+    return bool(L.mean() < DARK_MEAN_L or (p95 - p5) < FLAT_RANGE_L)
+
+
+def enhance(bgr: np.ndarray, strength: str = "standard", force: bool = False) -> np.ndarray:
     """The stage every project can switch on.
 
     ``light``    white balance only.
     ``standard`` white balance + CLAHE (the catalog's project-9 recipe).
     ``full``     + shadow flattening, for mixed sun/shade frames.
+
+    For ``light`` and ``standard``, frames that are neither dark nor flat are
+    returned unchanged unless ``force`` is set; see :func:`needs_enhancement`.
+    ``full`` is never gated: it targets mixed sun/shade frames, which are
+    usually neither. For video use :func:`enhance_clip`, which decides once.
     """
+    if strength != "full" and not force and not needs_enhancement(bgr):
+        return bgr.copy()
     out = gray_world_white_balance(bgr)
     if strength == "light":
         return out
@@ -73,6 +94,19 @@ def enhance(bgr: np.ndarray, strength: str = "standard") -> np.ndarray:
     if strength == "full":
         out = cv2.addWeighted(out, 0.6, shadow_flatten(out), 0.4, 0)
     return out
+
+
+def enhance_clip(frames, strength: str = "standard"):
+    """Enhance a whole clip or none of it, decided from the median frame.
+
+    Deciding per frame would let a clip near the threshold flicker between
+    enhanced and raw frames, which background subtraction reads as motion.
+    """
+    frames = list(frames)
+    if not frames:
+        return frames
+    on = needs_enhancement(np.median(np.stack(frames[::max(len(frames) // 15, 1)]), axis=0).astype(np.uint8))
+    return [enhance(f, strength, force=True) if on else f.copy() for f in frames]
 
 
 # --------------------------------------------------------------------------- #

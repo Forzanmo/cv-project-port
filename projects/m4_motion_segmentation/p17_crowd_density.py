@@ -31,6 +31,13 @@ from cvkit.registry import Param, Result, register
 
 GRID = (6, 8)       # rows, cols
 THRESH = {"caution": 0.45, "overcrowded": 0.75}   # fraction of the reference max density
+THRESHOLD_DEFINITION = (
+    "safe / caution / overcrowded compare the densest grid cell with the densest cell seen in "
+    "training (caution at 45%, overcrowded at 75% of it). These are relative demonstration "
+    "levels, not a people-per-square-metre safety limit: a real limit needs each cell's ground "
+    "area from camera calibration and a threshold set by the site's crowd-safety authority.")
+USE_LIMITATION = ("Educational prototype; not validated for crowd-safety decisions and must not "
+                  "replace trained stewards or official monitoring.")
 
 
 def cell_slices(shape, grid=GRID):
@@ -203,10 +210,15 @@ def run(n_train=200, backbone="torch", seed=0) -> Result:
     metrics.update({"density_status_example": status, "peak_cell_density_frac": round(frac, 2),
                     "max_rate_of_increase_per_step": round(float(rates.max()), 1),
                     "rate_source": rate_source,
-                    "rate_alert": bool(rates.max() > 0.5 * np.mean(series))})
+                    "rate_alert": bool(rates.max() > 0.5 * np.mean(series)),
+                    "rate_alert_definition": "largest step increase above half the mean estimated count",
+                    "rate_is_over_time": rate_source.startswith("consecutive"),
+                    "reference_max_cell_count": round(float(ref_max), 2),
+                    "threshold_definition": THRESHOLD_DEFINITION,
+                    "use_limitation": USE_LIMITATION})
     tag = "" if is_real else "[synthetic crowd] "
     return Result(metrics=metrics, images={"heatmap": hm}, frames=vis_frames,
                   summary=tag + f"MAE: baseline {metrics['baseline_mae']} -> hand-made "
                           f"{metrics['handcrafted_mae']} -> {metrics['density_method']} "
                           f"{metrics['learned_mae']} (mean true count {metrics['mean_true_count']}); "
-                          f"example scene {status}.")
+                          f"example scene {status} (relative level, not a safety limit).")

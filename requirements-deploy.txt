@@ -1,0 +1,2 @@
+# Hugging Face client, matching the version installed in successful CI run 13.
+huggingface-hub==2.7.0

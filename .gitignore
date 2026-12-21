@@ -31,3 +31,16 @@ venv/
 .env
 *.key
 kaggle.json
+
+# Local model manifests and deployment credentials are not committed
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+
+# Vercel CLI link state (project and org ids)
+.vercel/
+
+# Impeccable design-tool state (local review captures, audit reports)
+.impeccable/

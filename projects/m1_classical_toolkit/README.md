@@ -1,5 +1,25 @@
 # Milestone 1: Classical Vision Toolkit
 
+![Synthetic milestone demo](../../assets/p03_panorama_stitcher.gif)
+
+*Illustration from a synthetic smoke-test scene, not the accompanying real-data result.*
+
+[All milestones](../../README.md) · [Portfolio readiness](../../docs/internal/PORTFOLIO_READINESS.md)
+
+## Result
+
+Document scanner: page corners within 3.2 px on all 6 synthetic scenes (mean 1.9 px) · Bubble grader: 100% mark-reading accuracy on the sheets it locates (synthetic)
+
+## How to run
+
+```bash
+git clone https://github.com/Forzanmo/cv-project-port
+cd cv-project-port
+pip install -r requirements.txt
+python -c "from cvkit import registry; [print(i, registry.get(i).run().summary) for i in (1, 2, 3, 4, 5, 6,)]"
+python app.py    # the same projects, one tab each
+```
+
 Projects 1–6. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md).
@@ -16,6 +36,25 @@ with results in [`reports/LABS.md`](../../reports/LABS.md).
 | 4 | Coin counter | all 7 coins found; value off by one denomination in the default scene (25 vs 50 piastres are only 2 mm apart) |
 | 5 | Bubble grader | 100% mark-reading accuracy on sheets it locates; 1 of 12 sheets not located and flagged for review |
 | 6 | Court lines | court corners within ~5.3 px; **two competing detectors**, the better chosen automatically; player position projected to metres |
+
+## Project 2 on public footage (not self-captured)
+
+The catalog allows public dashcam data for project 2, so it was run on two public clips from Udacity's
+CarND-Advanced-Lane-Lines repository (MIT licence; sources and SHA-256 in
+[DATASET_REGISTER.md](../../docs/DATASET_REGISTER.md); full output in
+[PUBLIC_FOOTAGE_RESULTS.md](../../reports/PUBLIC_FOOTAGE_RESULTS.md)). These clips have no lane ground truth, so
+the numbers below are a lane-found rate and the steadiness of the lane centre, not an accuracy.
+
+| Public footage (not self-captured) | Frames | Lane found (this frame) | Centre jitter median / p95 |
+|---|---|---|---|
+| `project_video.mp4`, daytime highway | 1260 | 96.5% | 1.84 / 8.73 px |
+| `challenge_video.mp4`, patched asphalt and an overpass | 484 | 72.3% | 2.5 / 24.33 px |
+
+"Found" means the detector returned both lines in that frame, not that they are the right lines. By eye, on nine
+frames of the two clips, the lines follow the markings near the car, but the region of interest starts at 45% of
+the frame height, above these clips' horizon (about 57%), so the drawn lane crosses itself above the vanishing
+point and the departure warning fires when the car is centred. The smoothed tracker shows a lane in 100% of frames
+because it keeps the last lane through misses. Both clips are daytime: there is still no night clip.
 
 ## Project 1 — the Hough fallback, fixed
 
@@ -48,18 +87,13 @@ arm wins narrowly (5.3 px against 6.0 px); **repaint the floor green and the col
 arm still finds the court**, which is the failure the old version could not survive.
 
 ## What I learned
-<!-- Drafted from the build and the measured results; edit into your own voice. -->
-The classical pipelines were the easy part to get running and the hardest to make trustworthy. The Hough-line fallback
-for finding a page's corners looked fine until I measured it against known ground truth and found it was off by about
-50 pixels on two of six test pages, while the contour method was within two pixels every time. What fixed it was not
-better tuning but a different question: instead of trusting the most extreme line, generate several candidate quads and
-score each one by how much of its border actually sits on an edge — which brought the worst page from 57 px to 3 px. The
-court detector taught me the same thing from the other direction. Its colour-segmentation shortcut was more accurate
-than the Hough-line version on the court I generated, so for a while I kept only the shortcut; then I repainted the
-floor green and it found nothing at all, while the version I had nearly deleted still worked. Now both run and a score
-decides. Parameters that worked on one image quietly failing on the next is why I stopped judging by eye and started
-scoring corner error, coin value error and bubble-reading accuracy. The bubble grader also taught me to treat "I could
-not read this sheet" as a result worth reporting rather than a bug to hide: one of twelve sheets is flagged for review
-instead of being graded wrongly. And I learned how little separates two coins by size alone — a 25 and a 50 piastre coin
-are about two millimetres apart, so the colour check from the stretch goal is not a nicety, it is what makes the count
-right.
+
+I learned how to turn the lecture algorithms into full, working pipelines.
+
+**Learning outcomes supported by the measured results**
+
+The classical pipelines demonstrate the value of geometry, interpretable features and candidate scoring. Scoring Hough-based page-corner candidates reduced the reported worst-case synthetic corner error from 57.2 to 3.2 pixels. The SIFT/ORB ablation illustrates how match filtering affects correspondence precision. Real photographs remain necessary to establish robustness outside generated scenes.
+
+## Built with
+
+Python · OpenCV · NumPy · scikit-image. CSE381 Computer Vision, MSA University. MIT licence.

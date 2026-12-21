@@ -105,9 +105,35 @@ def run_all(seeds: int = 2, out_dir: str = "reports/runs") -> dict:
     return payload
 
 
-def scoreboard_markdown(payload: dict) -> str:
-    L = [f"_Generated {payload['generated']} by CI. Do not edit by hand._", "",
-         "## All 18 projects", "",
+REAL_RESULTS = Path(__file__).resolve().parent / "real_data_results.json"
+
+
+def real_data_section(path=REAL_RESULTS) -> list:
+    """The committed real-data run, read from its own file, so the scoreboard
+    shows real and synthetic results in one place without rerunning either."""
+    path = Path(path)
+    L = ["## Real-data results (latest committed run)", ""]
+    if not path.exists():
+        return L + ["No committed real-data results found.", ""]
+    data = json.loads(path.read_text())
+    prov = data.get("provenance", {})
+    L += [f"From `reports/real_data_results.json`: commit `{str(prov.get('commit', '?'))[:7]}`, "
+          f"generated {prov.get('generated_utc', '?')}. Full detail in "
+          "[`REAL_DATA_RESULTS.md`](REAL_DATA_RESULTS.md). This CI run did not rerun these; each "
+          "headline is as that run wrote it.", "",
+          "| # | Project | Real-data result |", "|---|---|---|"]
+    for r in data.get("results", []):
+        cf = r.get("carried_forward")
+        note = (f" _(carried forward from commit `{str(cf.get('from_commit', '?'))[:7]}`, "
+                f"{cf.get('generated_utc', '?')})_" if cf else "")
+        L.append(f"| {r['id']} | {r['title']} | {r['summary']}{note} |")
+    return L + [""]
+
+
+def scoreboard_markdown(payload: dict, real_results=REAL_RESULTS) -> str:
+    L = [f"_Generated {payload['generated']} by CI. Do not edit by hand._", ""]
+    L += real_data_section(real_results)
+    L += ["## All 18 projects (this CI run; synthetic unless marked real)", "",
          "| # | Project | Tier | Status | Result | Data |", "|---|---|---|---|---|---|"]
     for r in payload["results"]:
         m = r["metrics"]

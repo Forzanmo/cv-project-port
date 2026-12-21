@@ -1,0 +1,138 @@
+name: Real-data rerun
+
+# Reruns the Tier-3 real-data results and the two PyTorch labs (10, 11) with the
+# frozen pretrained backbone, from public sources only, and commits the regenerated
+# reports back to the branch. Datasets are downloaded into the runner and never
+# committed; their SHA-256 is recorded in reports/real_data_results.json.
+#
+# Sources (no account needed unless noted):
+#   13 PlantVillage 32x32    github.com/attaullah/downsampled-plant-disease-dataset (CC0)
+#   14 AHCD CSVs             github.com/mloey/Arabic-Handwritten-Characters-Dataset (dataset authors)
+#   14 Arabic word list      github.com/hermitdave/FrequencyWords ar_50k.txt, pinned commit (CC-BY-SA-4.0)
+#   17 ShanghaiTech          Dropbox link in github.com/desenzhou/ShanghaiTechDataset (dataset authors)
+#   18 RetinaMNIST           medmnist package, Zenodo (CC BY 4.0)
+#   15 Yonsei real/fake      Kaggle only: runs if KAGGLE_USERNAME and KAGGLE_KEY secrets exist
+#   Labs 10, 11              CIFAR-10 and Flowers-102 via torchvision
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [readme-submission-fixes]
+    paths:
+      - '.github/workflows/real-data.yml'
+      - '.github/real-data-request.txt'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: real-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      CVKIT_BACKBONE: torch
+      CVKIT_BACKBONE_STRICT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies (CPU torch)
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-torch.txt
+          python -m pip check
+          python -m pip freeze > /tmp/ml-environment.lock.txt
+      - name: Download public datasets
+        run: |
+          set -u
+          mkdir -p data /tmp/dl
+          log() { echo "$1" | tee -a /tmp/datasets.log; }
+          if curl -fsSL --retry 3 -o data/plant32.npz \
+               https://github.com/attaullah/downsampled-plant-disease-dataset/releases/download/v1/plant32.npz; then
+            log "plant32 ok $(sha256sum data/plant32.npz | cut -c1-64)"
+          else log "plant32 FAILED"; rm -f data/plant32.npz; fi
+          if curl -fsSL --retry 3 -o /tmp/dl/ahcd.zip \
+               "https://github.com/mloey/Arabic-Handwritten-Characters-Dataset/raw/master/Arabic%20Handwritten%20Characters%20Dataset%20CSV.zip"; then
+            mkdir -p data/ahcd && unzip -q -o /tmp/dl/ahcd.zip -d data/ahcd && log "ahcd ok $(sha256sum /tmp/dl/ahcd.zip | cut -c1-64)"
+          else log "ahcd FAILED"; fi
+          # Project 14's real-word run: pinned commit, checked hash (CC-BY-SA-4.0)
+          mkdir -p data/wordlists
+          if curl -fsSL --retry 3 -o data/wordlists/ar_50k.txt \
+               https://raw.githubusercontent.com/hermitdave/FrequencyWords/cdd980291e6cd9ab0e5b3b78b0fe1d1f64385c23/content/2018/ar/ar_50k.txt \
+             && echo "bbe98b4b92902b392bdefa2e555a108fdb42a5dd79d261674be5ab666229e19f  data/wordlists/ar_50k.txt" | sha256sum -c -; then
+            log "wordlist ar_50k ok"
+          else log "wordlist ar_50k FAILED"; rm -f data/wordlists/ar_50k.txt; fi
+          if curl -fsSL --retry 3 -o /tmp/dl/shanghaitech.zip \
+               "https://www.dropbox.com/scl/fi/dkj5kulc9zj0rzesslck8/ShanghaiTech_Crowd_Counting_Dataset.zip?rlkey=ymbcj50ac04uvqn8p49j9af5f&dl=1"; then
+            mkdir -p /tmp/dl/st && unzip -q -o /tmp/dl/shanghaitech.zip -d /tmp/dl/st
+            # the authors' archive names it part_B_final; other copies use part_B
+            partb=$(find /tmp/dl/st -type d \( -name part_B -o -name part_B_final \) | head -1)
+            if [ -n "$partb" ]; then
+              mkdir -p data/shanghaitech/ShanghaiTech && mv "$partb" data/shanghaitech/ShanghaiTech/part_B
+              # the authors' archive spells it ground_truth; the loader reads ground-truth
+              for s in train_data test_data; do
+                d=data/shanghaitech/ShanghaiTech/part_B/$s
+                [ -d "$d/ground_truth" ] && mv "$d/ground_truth" "$d/ground-truth"
+              done
+              ls data/shanghaitech/ShanghaiTech/part_B/train_data/ground-truth | head -3
+              log "shanghaitech ok $(sha256sum /tmp/dl/shanghaitech.zip | cut -c1-64)"
+            else log "shanghaitech FAILED (no part_B in archive)"; find /tmp/dl/st -maxdepth 3 -type d | head -20; fi
+          else log "shanghaitech FAILED"; fi
+          if [ -n "${KAGGLE_USERNAME:-}" ] && [ -n "${KAGGLE_KEY:-}" ]; then
+            python -m pip install -q kaggle
+            if kaggle datasets download -d ciplab/real-and-fake-face-detection -p /tmp/dl --unzip -q; then
+              mkdir -p data/deepfake
+              real=$(find /tmp/dl -type d -name 'training_real' | head -1); fake=$(find /tmp/dl -type d -name 'training_fake' | head -1)
+              mv "$real" data/deepfake/real && mv "$fake" data/deepfake/fake && log "deepfake ok (Kaggle)"
+            else log "deepfake FAILED (Kaggle)"; fi
+          else log "deepfake SKIPPED: no Kaggle secrets"; fi
+          ls -la data
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      - name: Real-data results (frozen MobileNetV3)
+        run: python scripts/real_data_results.py
+      - name: Commit real-data results
+        run: |
+          cp /tmp/ml-environment.lock.txt reports/ml-environment.lock.txt
+          cp /tmp/datasets.log reports/real_data_downloads.log
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/REAL_DATA_RESULTS.md reports/real_data_results.json \
+                     reports/ml-environment.lock.txt reports/real_data_downloads.log
+          git diff --cached --quiet || git commit -m "Real-data rerun with frozen backbone [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: PyTorch labs 10 and 11 (when the request file says with-labs)
+        id: labs
+        run: |
+          if grep -q "with-labs" .github/real-data-request.txt 2>/dev/null; then
+            python -m labs.run_all --heavy && echo "ran=yes" >> "$GITHUB_OUTPUT"
+          else echo "skipped (request file does not say with-labs)"; fi
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-data-rerun
+          path: |
+            /tmp/datasets.log
+            /tmp/ml-environment.lock.txt
+            reports/REAL_DATA_RESULTS.md
+            reports/real_data_results.json
+            reports/LABS.md
+      - name: Commit lab results
+        if: steps.labs.outputs.ran == 'yes'
+        run: |
+          git add -f reports/LABS.md assets/labs/lab10_*.png assets/labs/lab11_*.png
+          git diff --cached --quiet || git commit -m "PyTorch labs 10 and 11 rerun [skip ci]"
+          # The lab runner also rewrites the other lab panels (same pixels, new PNG encoding).
+          # They are not committed here, so set them aside or `git pull --rebase` refuses to run.
+          git stash push --include-untracked --quiet || true
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

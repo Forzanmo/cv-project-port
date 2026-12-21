@@ -77,16 +77,52 @@ def classical_features(img: np.ndarray) -> np.ndarray:
     return np.concatenate([colour_histogram(img3), lbp_histogram(img3), hog_descriptor(img3)])
 
 
+def torch_device():
+    """The device the frozen backbone runs on.
+
+    ``CVKIT_DEVICE`` overrides; otherwise CUDA is used when the installed torch
+    was built for it and a GPU answers. Feature extraction is the same arithmetic
+    either way -- this only decides where it runs -- so a result does not depend
+    on which machine produced it beyond float ordering. The device is recorded in
+    the provenance of every run for that reason.
+    """
+    import torch
+
+    want = os.environ.get("CVKIT_DEVICE", "").strip().lower()
+    if want:
+        return torch.device(want)
+    try:
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+    except Exception:                                  # noqa: BLE001 - a broken driver is not fatal
+        pass
+    return torch.device("cpu")
+
+
 def _torch_backbone():
     global _TORCH_MODEL
     if _TORCH_MODEL is None:
         import timm
         import torch
 
+        # TF32 off by default. On an Ampere GPU torch would otherwise run these
+        # convolutions in 19-bit mantissa mode, which moved features by up to
+        # 1.1e-2 (3.6% of their scale) against the same model on CPU and flipped
+        # 2.6% of held-out predictions -- enough to make a local GPU rerun
+        # disagree with the committed CI numbers for no reason anyone could see.
+        # With it off the two agree to 3.2e-5, which is ordinary float32
+        # reassociation, and it measured *faster* here besides. Set
+        # CVKIT_TF32=1 to trade that back for speed on a larger job.
+        allow_tf32 = os.environ.get("CVKIT_TF32", "") not in ("", "0", "false", "False")
+        try:
+            torch.backends.cudnn.allow_tf32 = allow_tf32
+            torch.backends.cuda.matmul.allow_tf32 = allow_tf32
+        except Exception:                              # noqa: BLE001 - older/CPU-only torch
+            pass
         model = timm.create_model("mobilenetv3_small_100", pretrained=True, num_classes=0)
         model.eval()
         torch.set_grad_enabled(False)
-        _TORCH_MODEL = model
+        _TORCH_MODEL = model.to(torch_device())
     return _TORCH_MODEL
 
 
@@ -94,6 +130,7 @@ def torch_features(images: Sequence[np.ndarray], batch: int = 32) -> np.ndarray:
     import torch
 
     model = _torch_backbone()
+    device = torch_device()
     mean = np.array([0.485, 0.456, 0.406], np.float32)
     std = np.array([0.229, 0.224, 0.225], np.float32)
     out = []
@@ -103,8 +140,8 @@ def torch_features(images: Sequence[np.ndarray], batch: int = 32) -> np.ndarray:
             img3 = img if img.ndim == 3 else cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
             rgb = cv2.cvtColor(cv2.resize(img3, (224, 224)), cv2.COLOR_BGR2RGB)
             chunk.append(((rgb.astype(np.float32) / 255.0 - mean) / std).transpose(2, 0, 1))
-        feats = model(torch.from_numpy(np.stack(chunk)))
-        out.append(feats.numpy())
+        feats = model(torch.from_numpy(np.stack(chunk)).to(device))
+        out.append(feats.detach().cpu().numpy())
     return np.concatenate(out).astype(np.float32)
 
 
@@ -179,6 +216,47 @@ def fit_head(features: np.ndarray, labels: Sequence[int], kind: str = "linear",
     return Head(model=model, scaler=scaler, classes=sorted(set(labels)), backbone=backbone)
 
 
+def save_head(head: Head, path, class_names=None, input_size=None) -> str:
+    """Save a linear head as a plain ``.npz`` (no pickle), so a trained model can be
+    reloaded for inference on a new photo without retraining.
+
+    Only the logistic-regression head is supported; the kNN baseline keeps its whole
+    training set and is not meant to be shipped.
+    """
+    from sklearn.linear_model import LogisticRegression
+
+    if not isinstance(head.model, LogisticRegression):
+        raise TypeError("save_head supports the linear (logistic-regression) head only")
+    names = list(class_names) if class_names is not None else [str(c) for c in head.classes]
+    np.savez(path, coef=head.model.coef_, intercept=head.model.intercept_,
+             classes=np.asarray(head.model.classes_), mean=head.scaler.mean_,
+             scale=head.scaler.scale_, backbone=np.asarray(head.backbone),
+             class_names=np.asarray(names),
+             input_size=np.asarray(input_size if input_size is not None else (0, 0)))
+    return str(path)
+
+
+def load_head(path):
+    """Inverse of :func:`save_head`. Returns ``(head, class_names, input_size)``;
+    ``input_size`` is ``(w, h)`` of the training images, or None if not recorded."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+
+    z = np.load(path, allow_pickle=False)
+    model = LogisticRegression()
+    model.coef_, model.intercept_ = z["coef"], z["intercept"]
+    model.classes_ = z["classes"]
+    model.n_features_in_ = z["coef"].shape[1]
+    scaler = StandardScaler()
+    scaler.mean_, scaler.scale_ = z["mean"], z["scale"]
+    scaler.var_ = z["scale"] ** 2
+    scaler.n_features_in_ = z["mean"].shape[0]
+    head = Head(model=model, scaler=scaler, classes=[int(c) for c in z["classes"]],
+                backbone=str(z["backbone"]))
+    size = tuple(int(v) for v in z["input_size"]) if "input_size" in z.files else (0, 0)
+    return head, [str(n) for n in z["class_names"]], (size if size[0] else None)
+
+
 def split(n: int, test_frac: float = 0.3, seed: int = 0):
     rng = np.random.default_rng(seed)
     idx = rng.permutation(n)
@@ -186,16 +264,39 @@ def split(n: int, test_frac: float = 0.3, seed: int = 0):
     return idx[:cut], idx[cut:]
 
 
+def split3(n: int, test_frac: float = 0.3, val_frac: float = 0.0, seed: int = 0):
+    """Train / validation / test, carved out of the same permutation as :func:`split`.
+
+    The test block is taken from the end exactly as ``split`` takes it, with the
+    same seed, so ``split3(..., val_frac=0)`` reproduces ``split`` and any
+    validation block comes out of the training data only. That matters here: the
+    committed test numbers must not move when a project starts using a
+    validation set to investigate itself.
+    """
+    tr, te = split(n, test_frac, seed)
+    if val_frac <= 0:
+        return tr, np.array([], dtype=tr.dtype), te
+    cut = int(round(len(tr) * (1 - val_frac)))
+    return tr[:cut], tr[cut:], te
+
+
 def baseline_vs_learned(images: Sequence[np.ndarray], labels: Sequence[int],
-                        seed: int = 0, test_frac: float = 0.3) -> dict:
+                        seed: int = 0, test_frac: float = 0.3,
+                        val_frac: float = 0.0) -> dict:
     """Run both arms the briefs ask for and return the accuracy delta.
 
     Arm A: classical features + kNN (Week 11).
     Arm B: the configured backbone's features + a linear head (Week 12).
+
+    ``val_frac`` splits a validation block off the *training* data, leaving the
+    test block byte-identical to the ``val_frac=0`` case. Both heads are still
+    fitted on the training block alone, so a validation set costs some training
+    data but never touches test. Use it to look into why a model is weak without
+    reading the test set, which may be looked at once.
     """
     from .metrics import classification_report
 
-    tr, te = split(len(images), test_frac, seed)
+    tr, va, te = split3(len(images), test_frac, val_frac, seed)
     y = np.asarray(labels)
 
     feats_c = np.stack([classical_features(images[i]) for i in range(len(images))])
@@ -210,8 +311,9 @@ def baseline_vs_learned(images: Sequence[np.ndarray], labels: Sequence[int],
         "baseline": {"method": "classical features + kNN", **rep_c},
         "learned": {"method": f"{used} + linear head", **rep_l},
         "accuracy_delta": round(rep_l["accuracy"] - rep_c["accuracy"], 4),
-        "n_train": int(len(tr)), "n_test": int(len(te)),
-        "head": head_l, "features": feats_l, "test_idx": te,
+        "n_train": int(len(tr)), "n_test": int(len(te)), "n_val": int(len(va)),
+        "head": head_l, "features": feats_l, "test_idx": te, "val_idx": va,
+        "train_idx": tr, "baseline_head": head_c, "baseline_features": feats_c,
     }
 
 

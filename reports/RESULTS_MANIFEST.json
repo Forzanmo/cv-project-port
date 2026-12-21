@@ -1,0 +1,292 @@
+{
+  "description": "Every headline number in the READMEs, the file it comes from, and whether that file is current. Checked by scripts/check_claims.py (run in CI): each readme_text must appear in its README and each source_text in its source.",
+  "status_values": {
+    "verified": "the source file records it and is current",
+    "stale": "the number stands but other fields of the source entry are out of date; rerun noted",
+    "carried_forward": "from an earlier committed run that CI cannot repeat (needs torch or data)",
+    "not_reproduced": "from an earlier committed run that could not be repeated; kept in a separate file with the reason",
+    "verified_local": "the source file records it and is current, but the run was local because the data is account-gated or imported by hand, so no GitHub runner can repeat it"
+  },
+  "claims": [
+    {
+      "id": "p13_leaf_accuracy",
+      "readme": "README.md",
+      "readme_text": "Leaf-disease classifier: **85.3%** with a frozen MobileNetV3 vs **41.1%** classical kNN",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3%",
+      "data": "real (PlantVillage 32x32)",
+      "status": "verified",
+      "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) and again 19 Dec 2026 (run 50500397979, commit 037bd2a, the entry now committed), with commit, backbone and dataset hashes recorded. Reproduced the earlier number exactly."
+    },
+    {
+      "id": "lab06_calibration",
+      "readme": "README.md",
+      "readme_text": "RMS reprojection error **0.415 px**, focal length recovered to within 0.29%",
+      "source": "reports/LABS.md",
+      "source_text": "RMS reprojection error 0.415 px over 15 views; recovered focal length is 0.29% off",
+      "data": "synthetic checkerboard through a known camera",
+      "status": "verified",
+      "note": "Not a calibration of the owner's phone."
+    },
+    {
+      "id": "p02_public_day",
+      "readme": "projects/m1_classical_toolkit/README.md",
+      "readme_text": "| `project_video.mp4`, daytime highway | 1260 | 96.5% | 1.84 / 8.73 px |",
+      "source": "reports/PUBLIC_FOOTAGE_RESULTS.md",
+      "source_text": "| 1260 | 96.5% | 100.0% | 1.84 / 8.73 |",
+      "data": "public footage (not self-captured): Udacity project_video.mp4, MIT",
+      "status": "verified_local",
+      "note": "Lane-found rate and centre stability only; no ground truth, so not an accuracy. Run locally 20 Dec 2026 at 0ee5f07 by scripts/public_footage.py; the clip is not on the CI runner."
+    },
+    {
+      "id": "p02_public_hard",
+      "readme": "projects/m1_classical_toolkit/README.md",
+      "readme_text": "| `challenge_video.mp4`, patched asphalt and an overpass | 484 | 72.3% | 2.5 / 24.33 px |",
+      "source": "reports/PUBLIC_FOOTAGE_RESULTS.md",
+      "source_text": "| 484 | 72.3% | 100.0% | 2.5 / 24.33 |",
+      "data": "public footage (not self-captured): Udacity challenge_video.mp4, MIT",
+      "status": "verified_local",
+      "note": "Lane-found rate and centre stability only; no ground truth, so not an accuracy. Run locally 20 Dec 2026 at 0ee5f07 by scripts/public_footage.py; the clip is not on the CI runner."
+    },
+    {
+      "id": "p16_public_count",
+      "readme": "projects/m4_motion_segmentation/README.md",
+      "readme_text": "**12 counted vs 4 true (+200%).**",
+      "source": "reports/PUBLIC_FOOTAGE_RESULTS.md",
+      "source_text": "**12 counted vs 4 true (+200%).**",
+      "data": "public footage (not self-captured): Intel car-detection.mp4, CC BY 4.0; public car-park aisle clip, not a road or junction, 4 vehicles, cars only",
+      "status": "verified_local",
+      "note": "Count error against a hand count of the whole 30 s clip (truth.csv); counts both directions, fragment merge off (chosen on synthetic seeds). Classifier trained on synthetic crops: no class accuracy reported. Run locally 20 Dec 2026 at 0ee5f07 by scripts/public_footage.py; the clip is not on the CI runner."
+    },
+    {
+      "id": "p14_ahcd",
+      "readme": "README.md",
+      "readme_text": "**87.1%** per character, 20.0% per word (200 words",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "Character accuracy 87.1%, word accuracy 20.0%",
+      "data": "real (AHCD)",
+      "status": "verified",
+      "note": "Word images are composed from real letters, not real handwritten words. Rerun 19 Dec 2026 locally at b53fdc6 (CPU, torch 2.13.0+cpu, TF32 off) after the word-bank fix: test words now use only test-split letters and the score rests on 200 words, so word accuracy moved from 25.0% (40 words, CI run 50500397979) to 20.0%, in-word character accuracy from 70.6% to 61.8% and exact segmentation from 92.5% to 89.5%; only the isolated-letter accuracy 87.1% is unchanged. Rerun again 20 Dec 2026 locally at eb1147b (same CPU build): every headline number reproduced exactly. Reproduced exactly on GitHub Actions run 50647059826 (20 Dec 2026, commit 47d982a) from public sources, so it is repeatable in CI."
+    },
+    {
+      "id": "p14_real_words",
+      "readme": "README.md",
+      "readme_text": "Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon.",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon (200 words).",
+      "data": "real (AHCD letters; FrequencyWords ar_50k word list)",
+      "status": "verified",
+      "note": "Rerun 20 Dec 2026 locally at eb1147b (CPU, torch 2.13.0+cpu, TF32 off). 200 words sampled with seed 0 from the 2,000 most frequent words in FrequencyWords ar_50k.txt (CC-BY-SA-4.0) spelled only with AHCD's 28 letters, 3-6 letters; each letter is an isolated test-split AHCD glyph, so these are real spellings, not connected handwriting. The lexicon score is closed-vocabulary: every test word is in the 2000-word lexicon (edit-distance snap, ties by the classifier's letter probabilities). The headline stays the random-string 20.0%. Reproduced exactly on GitHub Actions run 50647059826 (20 Dec 2026, commit 47d982a) from public sources, so it is repeatable in CI."
+    },
+    {
+      "id": "p15_deepfake",
+      "readme": "README.md",
+      "readme_text": "| 56.1% | 55.1% (rerun locally, not on the runner",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "56.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 55.1%",
+      "data": "real (Yonsei real/fake faces)",
+      "status": "verified_local",
+      "note": "Rerun 19 Dec 2026 at 522fe3e on CPU (torch 2.13.0+cpu, TF32 off, dataset SHA-256 recorded); the earlier GPU run at d5924f6 (RTX 3070, torch 2.15.0+cu132) gave 54.9%, so the learned score moved +0.2 points between builds while the classical 56.1% reproduced exactly. The Yonsei set is Kaggle-only, so CI cannot repeat it. The per-difficulty recall now scores the fake class: easy 0.50, mid 0.47, hard 0.65 over 240/480/240 fakes."
+    },
+    {
+      "id": "p15_face_detection",
+      "readme": "README.md",
+      "readme_text": "86.1% detection rate",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "\"face_detection_rate\": 0.8612",
+      "data": "real (Yonsei real/fake faces)",
+      "status": "verified_local",
+      "note": "Detector agreement on pre-cropped faces, not detection performance in the wild. Reproduced at d5924f6 and again on 19 Dec 2026 at 522fe3e on CPU, both 0.8612; local run because the data is Kaggle-only."
+    },
+    {
+      "id": "p17_crowd_mae",
+      "readme": "README.md",
+      "readme_text": "| MAE 68.5 | **MAE 30.8** |",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76",
+      "data": "real (ShanghaiTech Part B)",
+      "status": "verified",
+      "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) and again 19 Dec 2026 (run 50500397979, commit 037bd2a, the entry now committed), with commit, backbone and dataset hashes recorded. Reproduced exactly."
+    },
+    {
+      "id": "p18_retina_accuracy",
+      "readme": "README.md",
+      "readme_text": "| 72.2% | 70.9% |",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "classical features + kNN: 72.2% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 70.9%",
+      "data": "real (RetinaMNIST)",
+      "status": "verified",
+      "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) and again 19 Dec 2026 (run 50500397979, commit 037bd2a, the entry now committed), with commit, backbone and dataset hashes recorded. Larger sample than the earlier run (306 test images instead of 75), so the number changed from 72.0%."
+    },
+    {
+      "id": "p18_test_baseline",
+      "readme": "README.md",
+      "readme_text": "(209 of 306 are\ngrade 0, so 68.3%)",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "\"always_predict_normal_accuracy\": 0.683",
+      "data": "real (RetinaMNIST)",
+      "status": "verified",
+      "note": "Majority-class accuracy on the held-out test set, reported directly by the code."
+    },
+    {
+      "id": "bench_bubble_night",
+      "readme": "README.md",
+      "readme_text": "bubble grader goes from 0% to 100% mark-reading",
+      "source": "reports/SCOREBOARD.md",
+      "source_text": "| night | 0.0 | 100.0 | 100.0 | yes |",
+      "data": "synthetic scenes (CI)",
+      "status": "verified",
+      "note": ""
+    },
+    {
+      "id": "bench_scanner_night",
+      "readme": "README.md",
+      "readme_text": "ink IoU from 0.58 to 0.85",
+      "source": "reports/SCOREBOARD.md",
+      "source_text": "| night | 0.58 | 0.851 |",
+      "data": "synthetic scenes (CI)",
+      "status": "verified",
+      "note": ""
+    },
+    {
+      "id": "bench_parking_night",
+      "readme": "README.md",
+      "readme_text": "per-bay accuracy falls from 90.2% to 44.6%",
+      "source": "reports/SCOREBOARD.md",
+      "source_text": "| night | 90.205 | 44.585 |",
+      "data": "synthetic scenes (CI)",
+      "status": "verified",
+      "note": ""
+    },
+    {
+      "id": "p09_ocr_tesseract",
+      "readme": "README.md",
+      "readme_text": "(86.9% to 31.6%)",
+      "source": "reports/ocr_results.json",
+      "source_text": "\"mean_after\": 0.3157",
+      "data": "synthetic ID cards",
+      "status": "verified",
+      "note": "Tesseract 5.3.4. The earlier easyocr figures are not counted."
+    },
+    {
+      "id": "lab13_grabcut_shadow",
+      "readme": "README.md",
+      "readme_text": "IoU 0.982 under shadow",
+      "source": "reports/LABS.md",
+      "source_text": "\"iou\": 0.9822",
+      "data": "synthetic scenes with exact masks",
+      "status": "verified",
+      "note": ""
+    },
+    {
+      "id": "lab12b_knn",
+      "readme": "README.md",
+      "readme_text": "(KNN, 0.764)",
+      "source": "reports/LABS.md",
+      "source_text": "Best overall IoU: knn at 0.764",
+      "data": "synthetic clip with known masks",
+      "status": "verified",
+      "note": ""
+    },
+    {
+      "id": "lab10_cifar",
+      "readme": "docs/COMPLIANCE.md",
+      "readme_text": "Conv net **69.5%** vs MLP **39.5%**",
+      "source": "reports/LABS.md",
+      "source_text": "CNN 69.5% vs MLP 39.5%",
+      "data": "real (CIFAR-10)",
+      "status": "verified",
+      "note": "Lab 10 needs torch; CI skips it. Rerun 17 Dec 2026 on GitHub Actions run 50014593871 (MLP moved from 39.8% to 39.5%)."
+    },
+    {
+      "id": "lab11_flowers",
+      "readme": "docs/COMPLIANCE.md",
+      "readme_text": "**88.5%** against **43.5%**",
+      "source": "reports/LABS.md",
+      "source_text": "88.5% on 200 held-out flowers across 20 classes (chance 5.0%), against 43.5%",
+      "data": "real (Flowers-102)",
+      "status": "verified",
+      "note": "Lab 11 needs torch; CI skips it. Rerun 17 Dec 2026 on GitHub Actions run 50014593871 (from-scratch arm moved from 44.5% to 43.5%)."
+    },
+    {
+      "id": "p11_isp_psnr",
+      "readme": "projects/m2_camera_pipeline/README.md",
+      "readme_text": "PSNR ~28.9 dB",
+      "source": "reports/SCOREBOARD.md",
+      "source_text": "PSNR 28.",
+      "data": "synthetic scene (round trip)",
+      "status": "verified",
+      "note": "Round-trip loss through our own pipeline, not a comparison with a phone ISP."
+    },
+    {
+      "id": "p16_counter",
+      "readme": "README.md",
+      "readme_text": "junction averages 85.8% over seeds 0-3 (was 54.4%",
+      "source": "reports/P16_SEEDS.json",
+      "source_text": "\"mean_per_vehicle_class_accuracy_pct\": 85.8",
+      "data": "synthetic junction",
+      "status": "verified",
+      "note": "Written by scripts/vehicle_seeds.py, which runs seeds 0-3 and records the P16 source SHA-256; the before entry (54.4%) ran in a worktree at 66c347d, the pre-fix code (p16_source_matches_commit true; that tree held only the copied-in script), and the after entry (85.8%) on a clean tree at 963ed39; tests/test_vehicle_seeds.py fails if the after hash stops matching the current source."
+    },
+    {
+      "id": "top_p02_public",
+      "readme": "README.md",
+      "readme_text": "both lane lines found in 96.5% of 1260 frames of a public dashcam clip, no ground truth",
+      "source": "reports/PUBLIC_FOOTAGE_RESULTS.md",
+      "source_text": "| 1260 | 96.5% |",
+      "data": "public footage (not self-captured): Udacity project_video.mp4, MIT",
+      "status": "verified_local",
+      "note": "Same run as p02_public_day (scripts/public_footage.py, local); pipeline-view row of the README top."
+    },
+    {
+      "id": "top_p07_bays",
+      "readme": "README.md",
+      "readme_text": "per-bay accuracy 80.5% on 891 annotated bays over 30 car parks",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "891 annotated bays over 30 car parks, edge cue per-bay accuracy 80.5%",
+      "data": "real aerial car-park stills (source repository not recorded)",
+      "status": "verified_local",
+      "note": "Pipeline-view row of the README top. REAL_DATA_RESULTS.md carries project 7 forward from a local run (commit 522fe3e) on hand-imported stills, so no runner repeats it."
+    },
+    {
+      "id": "top_p13_leaf",
+      "readme": "README.md",
+      "readme_text": "Project 13: 85.3% vs 41.1% for the kNN baseline, 38 classes",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "classical features + kNN: 41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3%",
+      "data": "real (PlantVillage, 38 classes)",
+      "status": "verified",
+      "note": "Pipeline-view row of the README top; same run as p13_leaf_accuracy."
+    },
+    {
+      "id": "top_p17_mae",
+      "readme": "README.md",
+      "readme_text": "crowd-count MAE 30.76 vs 68.51 for the baseline",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76",
+      "data": "real (ShanghaiTech Part B)",
+      "status": "verified",
+      "note": "Pipeline-view row of the README top; same run as p17_crowd_mae."
+    },
+    {
+      "id": "top_mcp_example",
+      "readme": "README.md",
+      "readme_text": "-> \"7 coins worth EGP 5.00.\"   coins_found 7, count_correct true,",
+      "source": "reports/mcp_example.json",
+      "source_text": "\"summary\": \"7 coins worth EGP 5.00.\"",
+      "data": "synthetic scene (coin counter, seed 0)",
+      "status": "verified",
+      "note": "A real MCP call over stdio recorded by scripts/mcp_example.py; tests/test_mcp_example.py checks a fresh call gives the same answer."
+    },
+    {
+      "id": "top_mcp_example_error",
+      "readme": "README.md",
+      "readme_text": "true_total_egp 5.5, value_error_egp 0.5",
+      "source": "reports/mcp_example.json",
+      "source_text": "\"value_error_egp\": 0.5",
+      "data": "synthetic scene (coin counter, seed 0)",
+      "status": "verified",
+      "note": "Same call as top_mcp_example."
+    }
+  ]
+}

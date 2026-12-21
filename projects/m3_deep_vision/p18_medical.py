@@ -17,6 +17,23 @@ from cvkit.registry import Param, Result, register
 
 from ._common import classifier_result
 
+USE_LIMITATION = ("Research and educational use only; not a medical device and not validated for clinical "
+                  "screening or diagnosis.")
+
+
+def majority_baseline(labels, test_idx):
+    """Accuracy of always predicting the most common class, measured on the SAME
+    held-out test images the learned model is scored on.
+
+    An earlier version took the class share over the whole sampled pool instead,
+    which made a model that was below the baseline on its own test set look above
+    it (RetinaMNIST: 72.0% learned vs 70.2% pool share, but 74.7% on the test set)."""
+    y = np.asarray(labels)[np.asarray(test_idx, dtype=int)]
+    if y.size == 0:
+        return 0.0, None
+    counts = np.bincount(y)
+    return float(counts.max() / y.size), int(counts.argmax())
+
 
 @register(
     id=18, slug="medical_screening", title="Medical Imaging Screening Classifier", tier=3,
@@ -77,13 +94,23 @@ def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, stratify=True, 
 
     cm = np.array(res.metrics["confusion_matrix"])
     tn, fp, fn, tp = (cm[0, 0], cm[0, 1], cm[1, 0], cm[1, 1]) if cm.shape == (2, 2) else (0, 0, 0, 0)
-    majority = max(res.metrics["class_counts"]) / sum(res.metrics["class_counts"])
+    majority, majority_class = majority_baseline(labels, out["test_idx"])
+    pool_share = max(res.metrics["class_counts"]) / sum(res.metrics["class_counts"])
+    prec = tp / max(tp + fp, 1)
+    rec = tp / max(tp + fn, 1)
+    test_counts = np.bincount(np.asarray(labels)[np.asarray(out["test_idx"], dtype=int)], minlength=2).tolist()
     res.metrics.update({
         "abnormal_recall_sensitivity": round(float(tp / max(tp + fn, 1)), 4),
         "normal_recall_specificity": round(float(tn / max(tn + fp, 1)), 4),
         "abnormal_precision": round(float(tp / max(tp + fp, 1)), 4),
+        "abnormal_f1": round(float(2 * prec * rec / max(prec + rec, 1e-9)), 4),
+        "test_class_counts": test_counts,
         "always_predict_normal_accuracy": round(majority, 4),
-        "beats_majority_baseline": bool(res.metrics["learned_accuracy"] > majority),
+        "always_predict_normal_definition": "majority-class accuracy on the held-out test set",
+        "majority_class": majority_class,
+        "majority_share_of_whole_pool": round(pool_share, 4),
+        "use_limitation": USE_LIMITATION,
+        "beats_majority_baseline": bool(res.metrics["learned_accuracy"] > round(majority, 4)),
     })
     if grades is not None:
         # Stretch goal: results stratified by severity, not just normal/abnormal.
@@ -98,6 +125,14 @@ def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, stratify=True, 
             hit = (pred[sel] == 0) if level == 0 else (pred[sel] == 1)
             by[f"{level}: {name}"] = {"n_test": int(sel.sum()), "correct_pct": round(100 * float(hit.mean()), 1)}
         res.metrics["by_severity"] = by
-    res.summary += (f" Sensitivity {res.metrics['abnormal_recall_sensitivity']:.1%} "
-                    f"vs a 'always normal' accuracy of {majority:.1%}.")
+    sens, spec = res.metrics["abnormal_recall_sensitivity"], res.metrics["normal_recall_specificity"]
+    res.metrics["balanced_accuracy"] = round((sens + spec) / 2, 4)
+    # On skewed data plain accuracy flatters; the baseline and the per-class
+    # rates lead, and the baseline-vs-learned line follows.
+    tag = "[SMOKE TEST on synthetic data, not a result] "
+    body = res.summary[len(tag):] if res.summary.startswith(tag) else res.summary
+    head = (f"Always-normal baseline {majority:.1%} vs learned {res.metrics['learned_accuracy']:.1%} "
+            f"on the same test set; balanced accuracy {res.metrics['balanced_accuracy']:.1%}, "
+            f"sensitivity {sens:.1%}, specificity {spec:.1%}. ")
+    res.summary = (tag if res.summary.startswith(tag) else "") + head + body + f" {USE_LIMITATION}"
     return res

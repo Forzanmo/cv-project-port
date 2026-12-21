@@ -1,0 +1,8 @@
+real-data rerun requested 2026-12-19 (no labs: lab code unchanged)
+
+Why. Projects 13, 14, 17 and 18 changed headline format (18 now leads with the
+always-normal baseline and balanced accuracy) and the shared enhancement stage is
+now gated, so the committed summaries are stale. Projects 7 and 15 need the
+owner's local data and are not rerun here.
+
+Earlier requests are in this file's git history.

@@ -1,0 +1,217 @@
+{
+ "after": {
+  "mean_per_vehicle_class_accuracy_pct": 85.8,
+  "per_seed": {
+   "0": {
+    "class_correct_pct": 100.0,
+    "classifier_backbone": "classical colour+LBP+HOG",
+    "classifier_trained_on": "synthetic junction detections",
+    "counted_by_class": {
+     "bus": 2,
+     "car": 1,
+     "motorcycle": 2,
+     "truck": 2
+    },
+    "counted_total": 7,
+    "per_vehicle_class_accuracy_pct": 100.0,
+    "per_vehicle_pairs": 7,
+    "true_by_class": {
+     "bus": 2,
+     "car": 1,
+     "motorcycle": 2,
+     "truck": 2
+    },
+    "true_total": 7
+   },
+   "1": {
+    "class_correct_pct": 92.9,
+    "classifier_backbone": "classical colour+LBP+HOG",
+    "classifier_trained_on": "synthetic junction detections",
+    "counted_by_class": {
+     "bus": 1,
+     "car": 1,
+     "motorcycle": 3,
+     "truck": 1
+    },
+    "counted_total": 6,
+    "per_vehicle_class_accuracy_pct": 83.3,
+    "per_vehicle_pairs": 6,
+    "true_by_class": {
+     "bus": 1,
+     "car": 1,
+     "motorcycle": 4,
+     "truck": 1
+    },
+    "true_total": 7
+   },
+   "2": {
+    "class_correct_pct": 71.4,
+    "classifier_backbone": "classical colour+LBP+HOG",
+    "classifier_trained_on": "synthetic junction detections",
+    "counted_by_class": {
+     "bus": 1,
+     "car": 2,
+     "motorcycle": 1,
+     "truck": 1
+    },
+    "counted_total": 5,
+    "per_vehicle_class_accuracy_pct": 60.0,
+    "per_vehicle_pairs": 5,
+    "true_by_class": {
+     "bus": 2,
+     "car": 3,
+     "motorcycle": 2,
+     "truck": 0
+    },
+    "true_total": 7
+   },
+   "3": {
+    "class_correct_pct": 100.0,
+    "classifier_backbone": "classical colour+LBP+HOG",
+    "classifier_trained_on": "synthetic junction detections",
+    "counted_by_class": {
+     "bus": 3,
+     "car": 1,
+     "motorcycle": 2,
+     "truck": 1
+    },
+    "counted_total": 7,
+    "per_vehicle_class_accuracy_pct": 100.0,
+    "per_vehicle_pairs": 7,
+    "true_by_class": {
+     "bus": 3,
+     "car": 1,
+     "motorcycle": 2,
+     "truck": 1
+    },
+    "true_total": 7
+   }
+  },
+  "provenance": {
+   "CVKIT_BACKBONE": "(unset: classical)",
+   "commit": "68d8b059bf19d12382916ca8cdf24d9591bbe4eb",
+   "generated_utc": "2026-12-20 20:22 UTC",
+   "p16_source_matches_commit": true,
+   "p16_source_sha256": "a04e22ffb57ed8ca4bb007b154c50af27978382e9c1202d68aec3dd1e18da010",
+   "working_tree_clean": true
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "seeds_with_no_car_found": [],
+  "seeds_with_no_vehicle_scored": []
+ },
+ "before": {
+  "mean_per_vehicle_class_accuracy_pct": 54.4,
+  "per_seed": {
+   "0": {
+    "class_correct_pct": 71.4,
+    "classifier_backbone": "classical colour+LBP+HOG",
+    "classifier_trained_on": "synthetic junction crops",
+    "counted_by_class": {
+     "bus": 4,
+     "car": 0,
+     "motorcycle": 1,
+     "truck": 2
+    },
+    "counted_total": 7,
+    "per_vehicle_class_accuracy_pct": 57.1,
+    "per_vehicle_pairs": 7,
+    "true_by_class": {
+     "bus": 2,
+     "car": 1,
+     "motorcycle": 2,
+     "truck": 2
+    },
+    "true_total": 7
+   },
+   "1": {
+    "class_correct_pct": 78.6,
+    "classifier_backbone": "classical colour+LBP+HOG",
+    "classifier_trained_on": "synthetic junction crops",
+    "counted_by_class": {
+     "bus": 2,
+     "car": 0,
+     "motorcycle": 3,
+     "truck": 1
+    },
+    "counted_total": 6,
+    "per_vehicle_class_accuracy_pct": 83.3,
+    "per_vehicle_pairs": 6,
+    "true_by_class": {
+     "bus": 1,
+     "car": 1,
+     "motorcycle": 4,
+     "truck": 1
+    },
+    "true_total": 7
+   },
+   "2": {
+    "class_correct_pct": 42.9,
+    "classifier_backbone": "classical colour+LBP+HOG",
+    "classifier_trained_on": "synthetic junction crops",
+    "counted_by_class": {
+     "bus": 1,
+     "car": 0,
+     "motorcycle": 1,
+     "truck": 3
+    },
+    "counted_total": 5,
+    "per_vehicle_class_accuracy_pct": 20.0,
+    "per_vehicle_pairs": 5,
+    "true_by_class": {
+     "bus": 2,
+     "car": 3,
+     "motorcycle": 2,
+     "truck": 0
+    },
+    "true_total": 7
+   },
+   "3": {
+    "class_correct_pct": 85.7,
+    "classifier_backbone": "classical colour+LBP+HOG",
+    "classifier_trained_on": "synthetic junction crops",
+    "counted_by_class": {
+     "bus": 3,
+     "car": 0,
+     "motorcycle": 2,
+     "truck": 2
+    },
+    "counted_total": 7,
+    "per_vehicle_class_accuracy_pct": 57.1,
+    "per_vehicle_pairs": 7,
+    "true_by_class": {
+     "bus": 3,
+     "car": 1,
+     "motorcycle": 2,
+     "truck": 1
+    },
+    "true_total": 7
+   }
+  },
+  "provenance": {
+   "CVKIT_BACKBONE": "(unset: classical)",
+   "commit": "66c347d77e1e28a0567b80671e12b7b255771374",
+   "generated_utc": "2026-12-19 16:32 UTC",
+   "p16_source_matches_commit": true,
+   "p16_source_sha256": "71a7e9ca82e635bd25f35e8759ca9270a795fdd6196b9cf38e6a5211081a05f5",
+   "working_tree_clean": false
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "seeds_with_no_car_found": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "seeds_with_no_vehicle_scored": []
+ }
+}

@@ -1,7 +1,13 @@
 # Handoff: what is done, and what is still left
 
+> Picking up after 17 December 2026: start from [`HANDOFF_SESSION_2026-12-17.md`](HANDOFF_SESSION_2026-12-17.md),
+> which lists what that session finished, the one task it left unfinished (`reports/LABS.md` still lacks the
+> lab 12b variability evidence), and the traps it hit.
+
+> Portfolio preparation update: the owner has confirmed a private monorepo, evidence-based reflections, and a private Hugging Face staging target. For the new staged model-training and deployment workflow and current checklist see [PORTFOLIO_READINESS.md](PORTFOLIO_READINESS.md); the historical handoff below predates these changes. Do not use its old one-command deployment sequence.
+
 Updated after a working session that cleared most of Part C. Repo:
-https://github.com/Forzanmo/cv-project-port | Status per requirement: [`COMPLIANCE.md`](COMPLIANCE.md)
+https://github.com/Forzanmo/cv-project-port | Status per requirement: [`COMPLIANCE.md`](../COMPLIANCE.md)
 
 **Setup**
 
@@ -9,7 +15,7 @@ https://github.com/Forzanmo/cv-project-port | Status per requirement: [`COMPLIAN
 git clone https://github.com/Forzanmo/cv-project-port && cd cv-project-port
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                                                  # 50 tests, ~4 min
+pytest                                                  # 69 tests, ~4 min
 ```
 
 Python 3.13. Run a project from Python (`run` returns `.summary`, `.metrics`, `.images`, `.frames`):
@@ -39,7 +45,7 @@ leave it on.
 ## Done since the last handoff
 
 **C1 — the pretrained backbone now actually runs.** `pip install -r requirements-torch.txt`, then
-`CVKIT_BACKBONE=torch`. Every Tier-3 number in [`reports/REAL_DATA_RESULTS.md`](../reports/REAL_DATA_RESULTS.md)
+`CVKIT_BACKBONE=torch`. Every Tier-3 number in [`reports/REAL_DATA_RESULTS.md`](../../reports/REAL_DATA_RESULTS.md)
 is from a frozen ImageNet MobileNetV3. Project 13 went 69.7% → **85.3%** (baseline 41.1%). Project 15 did
 **not** improve (53.6%, slightly below its own classical baseline) — see below, that is a real finding.
 
@@ -79,8 +85,8 @@ hand-made cell statistics (65.6), and ridge on frozen-backbone features per cell
   at all. The old 8.7% figure was a scoring bug: the full OCR output was compared against the card's title
   alone.
 
-**C6 — the guide's lab milestones are in.** New [`labs/`](../labs) tree, ten labs grouped into the guide's
-four milestones, results generated into [`reports/LABS.md`](../reports/LABS.md), the eight light ones run in
+**C6 — the guide's lab milestones are in.** New [`labs/`](../../labs) tree, ten labs grouped into the guide's
+four milestones, results generated into [`reports/LABS.md`](../../reports/LABS.md), the eight light ones run in
 CI and covered by `tests/test_labs.py`. Headlines:
 
 | Lab | Result |
@@ -90,8 +96,8 @@ CI and covered by `tests/test_labs.py`. Headlines:
 | 3 Harris from scratch | correlates **1.0000** with `cv2.cornerHarris` using OpenCV's own box window |
 | 4 SIFT/ORB ablation | ratio test lifts SIFT precision 23% → 67%, ORB 16% → 69%; full table per threshold |
 | 6 Camera calibration | RMS **0.415 px**, focal length recovered to 0.29%. RMS stays flat 3→15 views while focal error moves 3× — RMS measures self-consistency, not accuracy |
-| 10 CIFAR-10 from scratch | CNN **69.5%** vs MLP **39.8%**, with the MLP holding 7.7x the parameters |
-| 11 Transfer on flowers | frozen MobileNetV2 **88.5%** vs **44.5%** from scratch, in a tenth of the time |
+| 10 CIFAR-10 from scratch | CNN **69.5%** vs MLP **39.5%**, with the MLP holding 7.7x the parameters |
+| 11 Transfer on flowers | frozen MobileNetV2 **88.5%** vs **43.5%** from scratch, in a small fraction of the training time |
 | 12 Lucas–Kanade | 0.22 px endpoint error; the pyramid is worth nothing below ~10 px/step and everything above it |
 | 12b Background subtraction | KNN best overall IoU (0.76) but loses a parked object entirely; slow running average scores 0.69 and keeps 94% of it |
 | 13 Segmentation IoU/Dice | clean: k-means 0.980 > GrabCut 0.971 > Otsu 0.914 > watershed 0.803 > adaptive 0.446. Under shadow only GrabCut holds (0.982); everything else falls below 0.25 |
@@ -106,13 +112,17 @@ have been rewritten around the new measurements, so the facts are current — bu
 Rewrite them. Keep the numbers; change anything that is not true for you.
 
 ### A2. Deploy the Hugging Face Space
+
+> **Update, 2026-12-16:** these steps were run through the deploy workflow and failed. Hugging Face now
+> requires a PRO plan to host Gradio Spaces on its free CPU tier; Static Spaces are still free. The steps below
+> only work with a PRO account or after switching to a Static Space or another host.
 1. Account at https://huggingface.co/join, then a **write** token at https://huggingface.co/settings/tokens.
 2. `pip install huggingface_hub`
 3. `HF_TOKEN=hf_xxx python scripts/deploy_space.py <your-hf-username>/egypt-vision-lab`
    (PowerShell: `$env:HF_TOKEN="hf_xxx"; python scripts/deploy_space.py <user>/egypt-vision-lab`)
 4. Open the printed URL, wait for the build, click through a few tabs, put the link at the top of `README.md`.
 
-The upload script has still never been run. If it errors, paste the error to Claude Code.
+The upload was attempted on 2026-12-16 and stopped at Hugging Face's PRO-plan check (see the note above).
 
 ### A3. LinkedIn post
 Use a GIF from `assets/`. Draft:
@@ -174,7 +184,7 @@ does not tell you the calibration is accurate.
    `reports/REAL_DATA_RESULTS.md`, `reports/LABS.md`).
 3. No secrets and no personal photos (`git status`, `git ls-files | head -100`). `data/` is git-ignored —
    keep it that way; the datasets in it are 850 MB.
-4. Re-read [`COMPLIANCE.md`](COMPLIANCE.md), update anything you changed, and keep the remaining "Partly"
+4. Re-read [`COMPLIANCE.md`](../COMPLIANCE.md), update anything you changed, and keep the remaining "Partly"
    rows visible. An examiner respects an honest gap more than an overstated claim.
 
 ## Source documents

@@ -14,6 +14,12 @@ on:
 permissions:
   contents: write
 
+# Two pushes close together used to race: the second run's scoreboard commit was
+# rejected as non-fast-forward. One run per branch at a time, newest wins.
+concurrency:
+  group: run-all-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -29,7 +35,13 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt
 
-      - name: Tests
+      - name: Secret scan
+        run: python scripts/scan_secrets.py
+
+      - name: Relative links in Markdown
+        run: python scripts/check_links.py
+
+      - name: Tests (includes MCP over stdio and the app's runner)
         run: pytest -q
 
       - name: Run all 18 projects + robustness benchmark
@@ -37,6 +49,19 @@ jobs:
 
       - name: Run the classical labs
         run: python -m labs.run_all
+
+      - name: README numbers still match their result files
+        run: python scripts/check_claims.py
+
+      - name: Demo app starts and serves its page
+        run: |
+          python app.py > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7860/ || true)
+            [ "$code" = 200 ] && break; sleep 2
+          done
+          kill %1 || true
+          echo "HTTP $code"; [ "$code" = 200 ] || { cat app.log; exit 1; }
 
       - name: Publish scoreboard to the job summary
         if: always()
@@ -59,4 +84,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f reports/SCOREBOARD.md reports/LABS.md
           git diff --cached --quiet || git commit -m "ci: regenerate scoreboard and lab results [skip ci]"
+          git pull --rebase origin main
           git push

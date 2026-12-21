@@ -1,0 +1,94 @@
+{
+ "transport": "stdio",
+ "server": "python -m mcp_server.server",
+ "tools_listed": 20,
+ "tool_names": [
+  "cv_list_projects",
+  "cv_robustness",
+  "cv_document_scanner",
+  "cv_lane_detector",
+  "cv_panorama_stitcher",
+  "cv_coin_counter",
+  "cv_bubble_grader",
+  "cv_court_lines",
+  "cv_parking_occupancy",
+  "cv_produce_sizer",
+  "cv_id_rectifier",
+  "cv_hdr_fusion",
+  "cv_isp_demo",
+  "cv_ar_guide",
+  "cv_leaf_disease",
+  "cv_arabic_ocr",
+  "cv_deepfake_detector",
+  "cv_vehicle_counter",
+  "cv_crowd_density",
+  "cv_medical_screening"
+ ],
+ "request": {
+  "name": "cv_coin_counter",
+  "arguments": {}
+ },
+ "input_schema": {
+  "properties": {
+   "image": {
+    "type": "string",
+    "description": "Overhead coin photo (omit for synthetic) (path to an image file)"
+   },
+   "mm_per_px": {
+    "type": "number",
+    "description": "Scale in mm per pixel; measure your reference object's pixel width and divide (skips reference detection, needed for real photos)"
+   },
+   "use_colour": {
+    "type": "boolean",
+    "description": "Colour tie-break for near-equal sizes",
+    "default": false
+   },
+   "condition": {
+    "type": "string",
+    "description": "clean|harsh_sun|night|shadow",
+    "default": "clean"
+   },
+   "enhance": {
+    "type": "boolean",
+    "description": "Apply the harsh-conditions stage",
+    "default": false
+   },
+   "seed": {
+    "type": "integer",
+    "description": "Seed",
+    "default": 0
+   }
+  },
+  "required": [],
+  "type": "object"
+ },
+ "response": {
+  "is_error": false,
+  "result": {
+   "project": 4,
+   "title": "Egyptian Currency Coin Counter & Sorter",
+   "summary": "7 coins worth EGP 5.00.",
+   "metrics": {
+    "coins_found": 7,
+    "total_egp": 5.0,
+    "counts": {
+     "0.25": 2,
+     "0.50": 1,
+     "1.00": 4
+    },
+    "mm_per_px": 0.2872,
+    "condition": "clean",
+    "enhanced": false,
+    "true_total_egp": 5.5,
+    "value_error_egp": 0.5,
+    "count_correct": true
+   },
+   "files": {
+    "input": "coin_counter_<time>_input.png",
+    "result": "coin_counter_<time>_result.png",
+    "demo_gif": "coin_counter_<time>.gif"
+   }
+  }
+ },
+ "data": "synthetic scene (default seed 0)"
+}

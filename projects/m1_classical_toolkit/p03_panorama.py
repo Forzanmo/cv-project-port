@@ -131,6 +131,7 @@ def run(folder: str | None = None, detector: str = "SIFT", n_images: int = 4,
     metrics["ratio_test_kept_pct"] = round(100 * ngood / max(nraw, 1), 1)
     metrics["ransac_inlier_pct"] = round(100 * inl / max(ngood, 1), 1)
     match_vis = cv2.drawMatches(ordered[0], kp_a, ordered[1], kp_b, good[:60], None,
+                                matchColor=(0, 255, 0),  # fixed colour: default is random
                                 flags=cv2.DrawMatchesFlags_NOT_DRAW_SINGLE_POINTS)
     return Result(metrics=metrics, images={"panorama": pano, "matches": match_vis,
                                            "inputs": viz.grid(images, cols=len(images))},

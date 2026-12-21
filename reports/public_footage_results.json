@@ -1,0 +1,94 @@
+{
+ "generated_utc": "2026-12-20 20:02 UTC",
+ "commit": "0ee5f07a81e17097b188e4449fdd1737a6f5976b",
+ "provenance": "public footage (not self-captured)",
+ "rows": [
+  {
+   "project": 2,
+   "file": "project_video.mp4",
+   "path": "data/captures/p02_lane_detector/project_video.mp4",
+   "provenance": "public footage (not self-captured)",
+   "source": "github.com/udacity/CarND-Advanced-Lane-Lines at commit bdc7b23",
+   "licence": "MIT",
+   "bytes": 25268015,
+   "sha256": "651949922042c223375d40bf8929def97dbb62c6ade651d1f5b08eea47127d5f",
+   "matches_register": true,
+   "shows": "daytime highway dashcam, 50.4 s",
+   "metrics": {
+    "frames": 1260,
+    "fps": 25.0,
+    "frame_width": 1280,
+    "lane_found_pct": 96.5,
+    "lane_shown_pct": 100.0,
+    "centre_jitter_px_median": 1.84,
+    "centre_jitter_px_p95": 8.73,
+    "centre_offset_px_std": 32.97,
+    "ground_truth": "none: lane-found rate and centre stability only, not accuracy"
+   },
+   "error": null
+  },
+  {
+   "project": 2,
+   "file": "challenge_video.mp4",
+   "path": "data/captures/p02_lane_detector/challenge_video.mp4",
+   "provenance": "public footage (not self-captured)",
+   "source": "github.com/udacity/CarND-Advanced-Lane-Lines at commit bdc7b23",
+   "licence": "MIT",
+   "bytes": 8137129,
+   "sha256": "81062ee3b472732828098c7798a6a459ff239e7add8e94de69042c806dd3369f",
+   "matches_register": true,
+   "shows": "daytime highway dashcam with patched asphalt and an overpass shadow, 16.1 s",
+   "metrics": {
+    "frames": 484,
+    "fps": 29.97,
+    "frame_width": 1280,
+    "lane_found_pct": 72.3,
+    "lane_shown_pct": 100.0,
+    "centre_jitter_px_median": 2.5,
+    "centre_jitter_px_p95": 24.33,
+    "centre_offset_px_std": 87.67,
+    "ground_truth": "none: lane-found rate and centre stability only, not accuracy"
+   },
+   "error": null
+  },
+  {
+   "project": 16,
+   "file": "car-detection.mp4",
+   "path": "data/captures/p16_vehicle_counter/car-detection.mp4",
+   "provenance": "public footage (not self-captured)",
+   "source": "github.com/intel-iot-devkit/sample-videos at commit e9ab59c",
+   "licence": "CC BY 4.0",
+   "bytes": 2811553,
+   "sha256": "d31e0ebf194cc16e50eea784e7c3b0b1bb7976a4fb9b3fec26cb92a6704cca34",
+   "matches_register": true,
+   "shows": "public car-park aisle clip, not a road or junction, 4 vehicles, cars only; fixed overhead camera, 30.2 s",
+   "metrics": {
+    "frames_read": 377,
+    "fps_used": 12.5,
+    "frame_size": [
+     768,
+     432
+    ],
+    "line_y": 267,
+    "counted_total": 12,
+    "counted_down": 7,
+    "counted_up": 5,
+    "merge_gap_px": 0,
+    "counted_by_class": {
+     "car": 7,
+     "bus": 0,
+     "truck": 3,
+     "motorcycle": 2
+    },
+    "classifier_trained_on": "synthetic junction detections",
+    "classifier_backbone": "classical colour+LBP+HOG"
+   },
+   "error": null,
+   "true_count": 4,
+   "count_error": 8,
+   "abs_count_error": 8,
+   "count_error_pct": 200.0
+  }
+ ],
+ "missing": []
+}

@@ -289,7 +289,10 @@ def produce_photo(seed: int = 0, size=(560, 720), diameter_mm: float = 62.0):
     H, W = size
     img = np.full((H, W, 3), (236, 236, 232), np.uint8)
     ref_px = 300
-    cv2.rectangle(img, (W - ref_px - 40, H - 120), (W - 40, H - 60), (140, 110, 80), -1)
+    # An ID-1 card (85.6 x 53.98 mm, the size of a bank or student card), drawn at
+    # its true aspect ratio so the sizer's shape check sees a real card outline.
+    card_h = int(round(ref_px * 53.98 / 85.6))
+    cv2.rectangle(img, (W - ref_px - 20, H - card_h - 30), (W - 20, H - 30), (140, 110, 80), -1)
     px_per_mm = ref_px / 85.6
     radius = int(diameter_mm / 2 * px_per_mm)
     centre = (int(W * 0.38), int(H * 0.45))

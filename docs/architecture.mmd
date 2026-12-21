@@ -1,0 +1,39 @@
+flowchart LR
+  subgraph SRC["Data sources"]
+    SYN["Synthetic scenes<br/>cvkit/synth.py"]
+    PUB["Public datasets in data/<br/>(DATASET_REGISTER)"]
+    CLIP["Public clips in data/captures/<br/>(projects 2 and 16)"]
+  end
+  subgraph KIT["cvkit: shared modules"]
+    LOAD["datasets"]
+    CORE["classical · geometry<br/>imaging · harsh"]
+    ML["learn · metrics · dedupe"]
+    OUTV["viz"]
+  end
+  subgraph WORK["Pipelines"]
+    PROJ["projects/m1-m4<br/>18 projects"]
+    LABS["labs/m1-m4<br/>10 labs"]
+  end
+  REG["cvkit/registry.py<br/>one declaration per project"]
+  subgraph UI["Interfaces"]
+    CLI["CLI: reports.benchmark<br/>labs.run_all · scripts/"]
+    MCP["MCP server<br/>mcp_server/server.py"]
+    GR["Gradio app.py"]
+    WEB["space-static/<br/>browser demo, ONNX"]
+  end
+  subgraph OUT["Outputs"]
+    REP["reports/<br/>SCOREBOARD · LABS<br/>real_data_results.json"]
+    ASSET["assets/<br/>figures and GIFs"]
+  end
+  SYN --> WORK
+  PUB --> LOAD
+  CLIP --> PROJ
+  KIT --> WORK
+  PROJ -- "register()" --> REG
+  REG --> CLI
+  REG --> MCP
+  REG --> GR
+  LABS --> CLI
+  CLI --> REP
+  CLI --> ASSET
+  PUB -. "space/flower_demo.py:<br/>MobileNetV2 + head on Flowers-102" .-> WEB

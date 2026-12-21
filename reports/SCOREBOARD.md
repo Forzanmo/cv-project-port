@@ -1,4 +1,4 @@
-_Generated 2026-12-16 18:51 UTC by CI. Do not edit by hand._
+_Generated 2026-12-17 06:54 UTC by CI. Do not edit by hand._
 
 ## All 18 projects
 
@@ -11,17 +11,17 @@ _Generated 2026-12-16 18:51 UTC by CI. Do not edit by hand._
 | 5 | Automated Bubble-Sheet Exam Grader | 1 | pass | Graded 11 sheets, mean 3.73/10, mark accuracy 100.0%. | synthetic scene |
 | 6 | Sports Court Line Detector & Top-Down View | 1 | pass | Court found via colour segmentation; warped to top-down. Player at [16.2, 13.9] m. | synthetic scene |
 | 7 | Smart Parking Occupancy Counter | 2 | pass | Per-bay accuracy 99.17%. | synthetic scene |
-| 8 | Photogrammetric Fruit & Produce Sizer | 2 | pass | Diameter 68.0 mm, ripe. | synthetic scene |
+| 8 | Photogrammetric Fruit & Produce Sizer | 2 | pass | Diameter 68.0 mm, ripe. | synthetic |
 | 9 | Pilgrim ID & Luggage-Tag Rectifier | 2 | pass | Text legibility (ink IoU vs clean) 0.1338 -> 0.1479. | synthetic scene |
 | 10 | Multi-Exposure HDR Fusion | 2 | pass | Clipped pixels 6.73% -> 0.17%. | synthetic scene |
-| 11 | Build-Your-Own-ISP Demo | 2 | pass | ISP output vs source image: PSNR 17.77 dB, SSIM 0.9143. | synthetic scene |
+| 11 | Build-Your-Own-ISP Demo | 2 | pass | ISP output vs source image: PSNR 28.86 dB, SSIM 0.9293. | synthetic scene |
 | 12 | AR Museum & Campus Exhibit Guide | 2 | pass | Detected 100.0% of markers; pose recovered with solvePnP. | synthetic scene |
 | 13 | Egyptian Crop Leaf-Disease Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 56.7% -> classical colour+LBP+HOG + linear head: 100.0% (delta +43.3%); data: synthetic stand-in (real dataset not found). | synthetic |
 | 14 | Arabic OCR Character/Word Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] Character accuracy 97.0%, word accuracy 7.5% (synthetic glyph alphabet (real AHCD not found)). | synthetic |
-| 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Video-level vote accuracy 1.0. | synthetic |
+| 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Pseudo-video vote accuracy 1.0. | synthetic |
 | 16 | Cairo Junction Vehicle Counter & Classifier | 3 | pass | [synthetic junction] counted 7 of 7; by class {'car': 0, 'bus': 4, 'truck': 2, 'motorcycle': 1}. | synthetic |
-| 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE: baseline 12.02 -> hand-made 8.02 -> ridge on classical colour+LBP+HOG cell features 20.23 (mean true count 135.0); example scene caution. | synthetic |
-| 18 | Medical Imaging Screening Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 77.8% -> classical colour+LBP+HOG + linear head: 85.2% (delta +7.4%); data: synthetic stand-in (real dataset not found). Sensitivity 60.0% vs a 'always normal' accuracy of 70.5%. | synthetic |
+| 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE: baseline 12.02 -> hand-made 8.02 -> ridge on classical colour+LBP+HOG cell features 20.23 (mean true count 135.0); example scene caution (relative level, not a safety limit). | synthetic |
+| 18 | Medical Imaging Screening Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 77.8% -> classical colour+LBP+HOG + linear head: 85.2% (delta +7.4%); data: synthetic stand-in (real dataset not found). Sensitivity 60.0% vs a test-set 'always normal' accuracy of 63.0%. Research and educational use only; not a medical device and not validated for clinical screening or diagnosis. | synthetic |
 
 ## Robustness: with vs without the shared enhancement stage
 
@@ -91,10 +91,10 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 
 | condition | without | with | change | helped |
 |---|---|---|---|---|
-| clean | 1.665 | 1.665 | 0.0 | no |
-| harsh_sun | no result (2/2 failed) | 1958.305 | - | yes |
+| clean | 1.71 | 1.71 | 0.0 | no |
+| harsh_sun | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | night | no result (2/2 failed) | no result (2/2 failed) | - | - |
-| shadow | 8000.215 | 24.01 | -7976.205 | yes |
+| shadow | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | low_contrast | no result (2/2 failed) | no result (2/2 failed) | - | - |
 
 ### Project 9: Pilgrim ID & Luggage-Tag Rectifier (ID text ink IoU, higher is better)

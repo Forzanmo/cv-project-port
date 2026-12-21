@@ -1,5 +1,25 @@
 # Milestone 4: Motion & Segmentation Toolkit
 
+![Synthetic milestone demo](../../assets/p17_crowd_density.gif)
+
+*Illustration from a synthetic smoke-test scene, not the accompanying real-data result.*
+
+[All milestones](../../README.md) · [Portfolio readiness](../../docs/internal/PORTFOLIO_READINESS.md)
+
+## Result
+
+Crowd count: MAE 30.8 with frozen-backbone cell features vs 68.5 baseline (real ShanghaiTech Part B) · Segmentation under shadow: GrabCut IoU 0.982 (Lab 13)
+
+## How to run
+
+```bash
+git clone https://github.com/Forzanmo/cv-project-port
+cd cv-project-port
+pip install -r requirements.txt
+python -c "from cvkit import registry; [print(i, registry.get(i).run().summary) for i in (16, 17,)]"
+python app.py    # the same projects, one tab each
+```
+
 Projects 16–17. Each module's docstring states the pipeline from the course brief and which stretch goal it implements.
 Run any of them with `python -c "from cvkit import registry; print(registry.get(<id>).run().summary)"`, through
 `python app.py`, or through the MCP server. Results live in [`reports/SCOREBOARD.md`](../../reports/SCOREBOARD.md) and
@@ -29,9 +49,37 @@ elevated-view clip at `data/crowd.mp4` and it switches to consecutive frames.
 
 ## Project 16 — vehicle counter
 
-Runs on a synthetic junction: it counts correctly but classifies poorly (~70% per class), because MOG2 merges adjacent
-vehicles into one blob and the classifier then sees two cars as one truck. Correct totals and correct classes are
-separate problems, and only the first is solved.
+Runs on a synthetic junction. Per-vehicle class accuracy, which matches each counted vehicle to the nearest true one,
+averages 85.8% over seeds 0-3 (100.0%, 83.3%, 60.0%, 100.0%; [`reports/P16_SEEDS.json`](../../reports/P16_SEEDS.json)).
+It was 54.4% (57.1% at seed 0), with no car found on any seed: the classifier was trained on ground-truth boxes but
+shown MOG2 boxes, which are shorter than the vehicle and split buses and trucks, so a detected car had a bus's aspect
+ratio. It now trains on the detector's own boxes, each labelled by the true box it overlaps most; the training clips
+(seeds 11-14) never overlap the scored ones. Counting is not perfect either: seeds 1 and 2 count 6 and 5 of 7.
+
+Real input: `video=junction.mp4` reads the file (frames, fps and size are reported), and `crops_dir=` trains the
+classifier on your own labelled crops (`crops/<car|bus|truck|motorcycle>/*.jpg`). With a real video there is no ground
+truth, so counts are reported as unverified until you count the clip by hand.
+
+**Public footage (not self-captured).** No public fixed camera on a road or junction with a clear licence was found,
+so the counter was run on a fallback: Intel's `car-detection.mp4` (CC BY 4.0; source and SHA-256 in
+[DATASET_REGISTER.md](../../docs/DATASET_REGISTER.md), full output in
+[PUBLIC_FOOTAGE_RESULTS.md](../../reports/PUBLIC_FOOTAGE_RESULTS.md)), a public car-park aisle clip, not a road or
+junction, 4 vehicles, cars only. Every vehicle crossing the counting line in the whole 30 s clip was counted by
+hand: 4 cars, 2 moving down the frame and 2 moving up.
+
+| Public car-park aisle clip, not a road or junction, 4 vehicles, cars only | Counted | Hand count | Error |
+|---|---|---|---|
+| `car-detection.mp4`, 377 frames, line at y = 267 | 12 (7 down, 5 up) | 4 | +8 (+200%) |
+
+**12 counted vs 4 true (+200%).** The counter now counts crossings in both directions. Instrumenting it on this clip
+showed why it over-counts: MOG2 background subtraction cuts each slow, plain-painted car into 3-5 boxes (windscreen,
+rear window, sunroof, bumper) while the body itself fades into the background model, and every box gets its own
+track and its own count. Merging nearby boxes was tried, but the gap was chosen on synthetic junction seeds only, and
+there every positive gap merged neighbouring vehicles and raised the count error
+([`P16_MERGE_SELECTION.json`](../../reports/P16_MERGE_SELECTION.json)), so merging is off; it was not retuned on this
+clip. The earlier figure, 8 counted vs 4 true, counted only downward crossings. The classifier is still trained on synthetic crops, so the
+class it gives each car is not evidence of anything, and no class accuracy is reported from this clip; real
+per-vehicle class accuracy needs labelled crops. No speed is reported: the scale is assumed, not calibrated.
 
 The speed estimate is now derived from the camera, not assumed. Pass `calibration=calibration.npz` (from
 `scripts/calibrate_camera.py`) with the mounting height and tilt, and the metres-per-pixel scale comes from the focal
@@ -60,16 +108,13 @@ swapped the top two places. The RNG is now pinned in `segment()`: three consecut
 ranking that changes when you re-run it is not a ranking.
 
 ## What I learned
-<!-- Drafted from the build and the measured results; edit into your own voice. -->
-Motion is where a method's assumptions show up fastest. Background subtraction counted every vehicle correctly on my
-synthetic junction, but when two vehicles drove close together it merged them into one blob and the classifier then
-mislabelled cars as trucks, so correct totals and correct classes turned out to be separate problems. I tried to fix it
-by slowing the background model and widening the morphological close, and it got worse, which was a useful reminder to
-keep the version that worked and write down the limit rather than keep tuning. The background-subtraction lab then
-taught me the sharper version of the same lesson: KNN has the best overall foreground IoU of the four methods I
-compared, but it has completely lost an object that parks and stays parked, while a slow running average scores worse
-overall and keeps 94% of it. "Which subtractor is best" has no answer until you say best at what. The crowd estimator
-was the clearest measurement of all: my hand-made cell features barely improved on an edge-density baseline (65.6
-against 68.5 mean absolute error on crowds of about 116), and swapping them for a frozen CNN's features cut the error to
-31. Finally, the speed estimate in the vehicle counter was quietly wrong the whole time — the 0.06 metres per pixel I
-had assumed was about four times too large, and I only found that out once I derived the scale from a real calibration.
+
+I learned how to build full pipelines and turn them into real apps.
+
+**Learning outcomes supported by the measured results**
+
+The motion and segmentation comparisons show that the preferred method depends on the objective: strong overall foreground IoU did not guarantee retention of a stationary object. GrabCut's synthetic shadow performance remained considerably stronger than the other tested segmentation methods. On ShanghaiTech Part B, learned cell features reduced crowd-count MAE from 68.51 to 30.76, while the rate-of-increase estimate still requires genuine temporal validation.
+
+## Built with
+
+Python · OpenCV · NumPy · scikit-learn. CSE381 Computer Vision, MSA University. MIT licence.

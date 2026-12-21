@@ -1,7 +1,112 @@
 # Egypt Vision Lab
 
-All 18 CSE381 computer-vision capstone projects **and the course's thirteen labs** (MSA University, Prof. Ghada
-Abdelhady), in one repository organised as the four portfolio milestones, with two additions that go beyond the brief:
+Eighteen computer-vision pipelines (the CSE381 capstone briefs, MSA University, Prof. Ghada Abdelhady) and ten of the
+course's labs, built on one shared toolkit, [`cvkit`](cvkit). Every pipeline is also a typed tool on an
+[MCP](https://modelcontextprotocol.io) server, so an AI assistant can call and chain them. Results on real datasets
+come with their provenance (commit, dataset SHA-256, seed), and CI re-runs the 18 projects and the eight classical labs on every push.
+Where a number comes from a synthetic scene, it says so.
+
+**Live demo:** [static-publish.vercel.app](https://static-publish.vercel.app): the ISP and flower classifier run in your
+browser, next to all 18 projects and their evidence.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph SRC["Data sources"]
+    SYN["Synthetic scenes<br/>cvkit/synth.py"]
+    PUB["Public datasets in data/<br/>(DATASET_REGISTER)"]
+    CLIP["Public clips in data/captures/<br/>(projects 2 and 16)"]
+  end
+  subgraph KIT["cvkit: shared modules"]
+    LOAD["datasets"]
+    CORE["classical · geometry<br/>imaging · harsh"]
+    ML["learn · metrics · dedupe"]
+    OUTV["viz"]
+  end
+  subgraph WORK["Pipelines"]
+    PROJ["projects/m1-m4<br/>18 projects"]
+    LABS["labs/m1-m4<br/>10 labs"]
+  end
+  REG["cvkit/registry.py<br/>one declaration per project"]
+  subgraph UI["Interfaces"]
+    CLI["CLI: reports.benchmark<br/>labs.run_all · scripts/"]
+    MCP["MCP server<br/>mcp_server/server.py"]
+    GR["Gradio app.py"]
+    WEB["space-static/<br/>browser demo, ONNX"]
+  end
+  subgraph OUT["Outputs"]
+    REP["reports/<br/>SCOREBOARD · LABS<br/>real_data_results.json"]
+    ASSET["assets/<br/>figures and GIFs"]
+  end
+  SYN --> WORK
+  PUB --> LOAD
+  CLIP --> PROJ
+  KIT --> WORK
+  PROJ -- "register()" --> REG
+  REG --> CLI
+  REG --> MCP
+  REG --> GR
+  LABS --> CLI
+  CLI --> REP
+  CLI --> ASSET
+  PUB -. "space/flower_demo.py:<br/>MobileNetV2 + head on Flowers-102" .-> WEB
+```
+
+The registry is the hub: each project declares its parameters once, and the CLI runner, the MCP tool schemas and the
+Gradio form are all generated from that declaration. The browser demo runs without Python: it loads a flower
+classifier (frozen MobileNetV2 and a trained head, the method of lab 11) exported to ONNX.
+
+## Pipeline view
+
+| Milestone | Projects | Core algorithms | Data | Headline on real or public data |
+|---|---|---|---|---|
+| [1. Classical toolkit](projects/m1_classical_toolkit) | 1-6 | Canny, contours, homography, HoughLinesP, SIFT/ORB + RANSAC, HoughCircles | synthetic; public dashcam clips for 2 | Project 2: both lane lines found in 96.5% of 1260 frames of a public dashcam clip, no ground truth ([evidence](reports/PUBLIC_FOOTAGE_RESULTS.md)) |
+| [2. Camera and image pipeline](projects/m2_camera_pipeline) | 7-12 | MOG2 + edge density, GrabCut, rectification + CLAHE, HDR merge, ISP stages, ArUco + solvePnP | real aerial car-park stills for 7; synthetic for 8-12 | Project 7: per-bay accuracy 80.5% on 891 annotated bays over 30 car parks ([evidence](reports/REAL_DATA_RESULTS.md)) |
+| [3. Deep vision](projects/m3_deep_vision) | 13, 14, 15, 18 | frozen MobileNetV3 features + trained linear heads, next to a classical kNN baseline | real: PlantVillage, AHCD, real/fake faces, RetinaMNIST | Project 13: 85.3% vs 41.1% for the kNN baseline, 38 classes ([evidence](reports/REAL_DATA_RESULTS.md)) |
+| [4. Motion and segmentation](projects/m4_motion_segmentation) | 16, 17 | MOG2 + centroid tracking + line counting; density regression on patch features | real: ShanghaiTech Part B for 17; synthetic and one public clip for 16 | Project 17: crowd-count MAE 30.76 vs 68.51 for the baseline ([evidence](reports/REAL_DATA_RESULTS.md)) |
+
+> **What is built, not just used**
+> - **Models.** Frozen MobileNetV3 features with trained linear heads for projects
+>   [13](projects/m3_deep_vision/p13_leaf_disease.py), [15](projects/m3_deep_vision/p15_deepfake.py) and
+>   [18](projects/m3_deep_vision/p18_medical.py); a CNN trained from scratch on CIFAR-10
+>   ([lab 10](labs/m3_deep_vision/lab10_cifar10_cnn.py)); MobileNetV2 transfer learning on Flowers-102
+>   ([lab 11](labs/m3_deep_vision/lab11_transfer_flowers.py)). Each has a baseline next to it: classical features + kNN
+>   for the projects, an MLP for lab 10, the same small CNN trained from scratch for lab 11.
+> - **Training and evaluation.** Train/validation/test splits, leakage checks ([`cvkit/dedupe.py`](cvkit/dedupe.py)
+>   removes duplicates across classes; project 14 builds its test words only from test-split letters), majority
+>   baselines, balanced accuracy and ROC-AUC ([`cvkit/metrics.py`](cvkit/metrics.py)), fixed seeds, and a provenance
+>   block with each dataset's SHA-256 in [`real_data_results.json`](reports/real_data_results.json).
+> - **Datasets.** Every source, licence and hash is in [DATASET_REGISTER.md](docs/DATASET_REGISTER.md); `data/` is
+>   kept under the 3 GB budget and never committed.
+> - **MCP server.** Written in [`mcp_server/server.py`](mcp_server/server.py) on the low-level `mcp` SDK (its
+>   `Server` and stdio transport, no FastMCP). It exposes every registered pipeline as a tool, with the input
+>   schema generated from the registry. A real call over stdio,
+>   recorded by [`scripts/mcp_example.py`](scripts/mcp_example.py) in
+>   [`reports/mcp_example.json`](reports/mcp_example.json):
+>
+>   ```text
+>   tools/call  cv_coin_counter  {}
+>   -> "7 coins worth EGP 5.00."   coins_found 7, count_correct true,
+>      true_total_egp 5.5, value_error_egp 0.5   (synthetic scene, seed 0)
+>   ```
+
+> **Data limitations.**
+> - **Real datasets:** projects 7 (aerial car-park stills; their source repository was not recorded), 13, 14, 15, 17
+>   and 18 ([results](#results-on-real-data)). Project 14's words are composed from isolated real letters, not
+>   handwritten words.
+> - **Public footage (not self-captured):** project 2 on two daytime Udacity dashcam clips (lane-found rate and centre
+>   stability only: no ground truth, no night clip), and project 16 on a public car-park aisle clip, not a road or
+>   junction, 4 vehicles, cars only: 12 counted vs 4 true (+200%), because background subtraction cuts each car into
+>   several boxes that are each counted. Project 16's classifier is trained on synthetic
+>   crops, so no class accuracy is reported from it.
+> - **Synthetic only:** projects 1, 3, 4, 5, 6, 8, 9, 10, 11 and 12 have no self-captured data yet; their numbers come
+>   from generated scenes and are labelled "synthetic scene". Sources and licences:
+>   [DATASET_REGISTER.md](docs/DATASET_REGISTER.md).
+> - **Camera calibration:** the TA accepted synthetic data for camera calibration (Lab 6 / project 16 scale) in place
+>   of own checkerboard photos.
+
+Two additions go beyond the brief:
 
 1. **An agent interface.** Every project is exposed as a typed [MCP](https://modelcontextprotocol.io) tool, so an
    AI assistant can chain them: *"scan this page, then grade the bubble sheet, then give me the item analysis."*
@@ -9,7 +114,12 @@ Abdelhady), in one repository organised as the four portfolio milestones, with t
    benchmark on every push, and writes [`reports/SCOREBOARD.md`](reports/SCOREBOARD.md) and
    [`reports/LABS.md`](reports/LABS.md). Numbers in this repo come from a run, not from a hand edit.
 
-![demo](assets/p01_document_scanner.png)
+![demo](assets/p01_document_scanner.gif)
+
+## Result
+
+Leaf-disease classifier: **85.3%** with a frozen MobileNetV3 vs **41.1%** classical kNN baseline (real PlantVillage,
+38 classes) · Camera calibration: RMS reprojection error **0.415 px**, focal length recovered to within 0.29%
 
 ## The 18 projects
 
@@ -22,6 +132,9 @@ Abdelhady), in one repository organised as the four portfolio milestones, with t
 
 Tiers from the catalog: Tier 1 = projects 1-6, Tier 2 = 7-12, Tier 3 = 13-18. Each project's module docstring states its
 pipeline and which stretch goal from the brief it implements.
+
+The owner has approved a single monorepo with four independently documented milestone folders (rather than four separate GitHub repositories). This preserves the shared library while making each milestone easy to navigate. The course's literal four-repository recommendation remains a documented deviation; obtain TA approval if it is being graded as mandatory.
+
 
 ## The labs
 
@@ -38,10 +151,13 @@ against a reference implementation or exact ground truth rather than judged by e
 git clone https://github.com/Forzanmo/cv-project-port
 cd cv-project-port
 pip install -r requirements.txt   # Python 3.13, the version the pins were tested on
+python app.py                     # one Gradio app, 18 tabs, opens in the browser
+```
 
-python app.py                     # one Gradio app, 18 tabs
-HF_TOKEN=hf_... python scripts/deploy_space.py <user>/egypt-vision-lab   # publish as a free Space
-pytest                            # 50 tests, ~4 minutes
+More commands:
+
+```bash
+pytest                            # 69 tests, ~4 minutes
 python -m reports.benchmark 2     # all 18 projects + robustness table
 python -m labs.run_all            # the eight classical labs  (--heavy adds labs 10 and 11)
 python -m mcp_server.server       # MCP server on stdio
@@ -55,8 +171,16 @@ CVKIT_BACKBONE=torch CVKIT_BACKBONE_STRICT=1 python scripts/real_data_results.py
 ```
 
 `CVKIT_BACKBONE_STRICT=1` makes a broken torch install raise instead of quietly reverting to classical features. The
-silent version of that fallback is how this repo went a long time reporting "learned" numbers that were nothing of the
-kind.
+silent version of that fallback is how this repo once reported "learned" numbers that were nothing of the kind.
+
+### Online demo
+
+Not live yet. Deploying `app.py` as a Hugging Face Gradio Space was tried on 16 December 2026 and failed: Hugging Face
+now requires a paid PRO plan to host Gradio Spaces on its free CPU tier. Static Spaces are still free, so a
+browser-only demo is prepared in [`space-static/`](space-static) (ISP preview plus a 20-class flower classifier, a frozen
+MobileNetV2 with an exported head, run with ONNX Runtime Web; the uploaded image never leaves the browser). Its
+workflow, `Deploy free private Static Space`, needs an `HF_TOKEN` Actions secret and the owner's decision to publish;
+see [`space-static/DEPLOYMENT.md`](space-static/DEPLOYMENT.md). Until then, run the full demo locally with `python app.py`.
 
 Every project runs with no data downloaded, on synthetic scenes with exact ground truth. Real data, when present
 under `data/`, is used instead (see [`data/README.md`](data/README.md)).
@@ -83,7 +207,7 @@ and without the stage and reports both.
 - It helps a lot where the failure is *darkness*: at night the bubble grader goes from 0% to 100% mark-reading
   accuracy, and the document scanner's ink IoU from 0.58 to 0.85.
 - It does little, or nothing, for shadow, glare and low contrast in most projects.
-- It can **hurt**: for the parking counter at night, per-bay accuracy falls from about 99% to about 22%, because CLAHE
+- It can **hurt**: for the parking counter at night, per-bay accuracy falls from 90.2% to 44.6%, because CLAHE
   amplifies sensor noise into the edge-density signal that project relies on.
 - Several projects (coin counter, produce sizer, court lines) find nothing at all under some conditions, with or without
   the stage. Those cells say "failed", they are not averaged away.
@@ -91,9 +215,18 @@ and without the stage and reports both.
 So the finding is not "a shared enhancement stage helps everything". It is "it helps darkness-limited projects and can
 break noise-limited ones, so it should be chosen per project", which the benchmark makes measurable.
 
-Project 9's OCR, once it was finally run, says the same thing with real character accuracy rather than a proxy: the
-stage lifts a clean card from 98.6% to 99.3% and a shadowed one from 90.2% to 91.0%, but **drops a night card from
-93.8% to 92.4%**.
+Acting on that, the stage now gates itself: `cvkit.harsh.enhance` in `light` and `standard` mode only touches a frame
+that is dark (mean L* < 75) or flat (5th-95th percentile L* spread < 40), and returns any other frame unchanged
+(`force=True` overrides; `full`, the shadow mode, is not gated). Video projects (2, 7, 16) decide once per clip with
+`enhance_clip`, so frames do not flicker between enhanced and raw. On the 10-project benchmark (2 seeds) the cells where
+enhancement made the metric worse fell from 13 to 6, and no cell where it helped lost that gain. Parking at night
+still drops, because those frames are dark and so are still enhanced.
+
+Project 9's OCR says the same thing with real character accuracy rather than a proxy, and it depends on the OCR engine.
+With Tesseract 5.3 (recorded in [`reports/ocr_results.json`](reports/ocr_results.json), 3 seeded synthetic cards per
+condition) the stage leaves a clean card about the same (100% to 99.5%) but **lowers shadow (34.9% to 22.0%) and night
+(86.9% to 31.6%)**; under harsh sun the card is found in only 1 of 3 runs. An earlier local easyocr run reported the
+stage helping under shadow (90.2% to 91.0%); no file records that run, so only the Tesseract numbers are evidence.
 
 The labs ask the same kind of question of the methods themselves, and get the same shape of answer. Lab 13 finds
 GrabCut is the only one of five segmentation methods that survives bad light (IoU 0.982 under shadow, where Otsu,
@@ -104,31 +237,38 @@ a single headline number hides which question it won.
 
 ## Results on real data
 
-All four Tier-3 projects run on real datasets with a **frozen ImageNet MobileNetV3** backbone and a linear head.
+Five Tier-3 projects run on real datasets with a **frozen ImageNet MobileNetV3** backbone and a linear head.
 Nothing anywhere in this repo is fine-tuned; the briefs ask for a frozen backbone plus a new head, and every metric
-names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md).
+names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md),
+where projects 13, 17 and 18 come from GitHub Actions run 50500397979 (19 December 2026, commit `037bd2a`) on public
+sources, with the commit, backbone and dataset hashes recorded; 13 and 17 had already reproduced their numbers exactly
+on the 17 December runner rerun, as 14 did before the fix described below. Projects 7 and 15 joined later, in a local run with the same provenance recorded (commit, dataset hashes, torch build and compute device): project 15's data is on Kaggle only, so no GitHub runner can fetch it, and project 7's annotated car parks were imported on the same machine. Their numbers are therefore reproduced and provenanced, but not independently repeatable in CI. Both were rerun again on 19 December 2026 on the same machine on CPU (torch 2.13.0+cpu, the pinned build CI uses, TF32 off): project 7 reproduced exactly, and project 15's frozen-backbone score moved from 54.9% (earlier GPU run, torch 2.15.0+cu132) to 55.1%. Project 14 was rerun locally the same day after a fix: its test words had been built partly from letters the classifier was trained on, and the word score rested on 40 words. Built from test-split letters only and scored on 200 words, word accuracy is 20.0% (was 25.0%), characters read inside words fell from 70.6% to 61.8% and exact segmentation from 92.5% to 89.5%; only the isolated-letter accuracy (87.1%) is unchanged. The 20.0% headline is on random letter strings, which no vocabulary can help. On 20 December 2026 project 14 was also run locally (at `eb1147b`, CPU) on 200 real Arabic words: the 2,000 most frequent words in the FrequencyWords list (OpenSubtitles 2018, CC-BY-SA-4.0) that AHCD's 28 letters can spell, 3-6 letters long, each letter drawn as an isolated test-split glyph. Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon. The lexicon score is closed-vocabulary: every test word is in the lexicon, so it is not comparable with the 20.0% headline. GitHub Actions run 50647059826 (20 December 2026, commit `47d982a`) then reproduced every project 14 number exactly on a runner, from the public AHCD release and the pinned word list, so project 14 is repeatable in CI.
 
 | # | Project | Dataset | Classical baseline | Frozen MobileNetV3 |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32x32, 38 classes | 41.1% | **85.3%** |
-| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 25.0% per word |
-| 15 | Deepfake detector | Yonsei real-and-fake faces | 54.4% | 53.6% |
+| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 20.0% per word (200 words, GitHub Actions run 50647059826) |
+| 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](reports/REAL_DATA_RESULTS.md)) |
 | 17 | Crowd density | ShanghaiTech Part B | MAE 68.5 | **MAE 30.8** |
-| 18 | Medical screening | RetinaMNIST, 5 severity grades | 70.7% | 72.0% |
+| 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
 
 **The two rows that did not improve are the most useful ones.** A pretrained ImageNet backbone made the deepfake
 detector slightly *worse* than its own classical baseline, and both are barely above chance. ImageNet features describe
 what an image is *of*, and are trained to be invariant to exactly the compression and blending artefacts a face swap
-leaves behind. A Haar face-crop stage runs first, but I did not record its hit rate in a results file, so I make no claim about it here. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
+leaves behind. A Haar face-crop stage reports an 86.1% detection rate on already-cropped real/fake faces; it is not an in-the-wild detection benchmark. Fake recall by the dataset's own difficulty tiers is easy 0.50, mid 0.47, hard 0.65 -- the tiers do not order the way the names suggest, which is itself a sign the features are not reading the artefacts. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
 
-On RetinaMNIST, 72.0% accuracy sits just above what "always predict normal" scores (70.2%). Stratified by severity, with grade 0 counted as normal, the model gets 71% of grade-0 cases right, 50% of 4 grade-1 cases, 100% of 4 grade-2, 67% of 9 grade-3 and 100% of 2 grade-4. Those counts are tiny, so the severity pattern is not yet reliable.
+On RetinaMNIST the rerun uses 1,020 images (306 held out). The frozen backbone scores 70.9%, a little **below** its
+own classical baseline (72.2%) and only just above always predicting "normal" on the same test set (209 of 306 are
+grade 0, so 68.3%). It catches 53.6% of abnormal cases. Stratified by severity, with grade 0 counted as normal, it gets
+78.9% of 209 grade-0 cases right, 33.3% of 15 grade-1, 43.3% of 30 grade-2, 63.2% of 38 grade-3 and 71.4% of 14
+grade-4. The earlier run (72.0% on 75 test images, below a 74.7% baseline) used a smaller sample and is superseded.
 
 ## Read this before quoting any number
 
 - **Tier 1 and 2 results are on synthetic scenes.** They are useful because ground truth is exact (a generated coin
   scene *knows* it holds EGP 5.50) and because CI can run with no data at all. They are not evidence about real
   photographs. Every brief in those tiers says "self-captured", and that is still the largest outstanding gap — see
-  [`docs/HANDOFF.md`](docs/HANDOFF.md).
+  [`docs/internal/HANDOFF.md`](docs/internal/HANDOFF.md).
 - **`reports/SCOREBOARD.md` is the synthetic run; `reports/REAL_DATA_RESULTS.md` is the real one.** CI has no
   datasets, so its scoreboard stays synthetic by construction. Synthetic runs of the learned projects are prefixed
   `[SMOKE TEST on synthetic data, not a result]` and carry `is_real_data: false`, because their stand-ins are easy to
@@ -137,15 +277,19 @@ On RetinaMNIST, 72.0% accuracy sits just above what "always predict normal" scor
   calibration against real photos can only report RMS reprojection error, which measures self-consistency rather than
   accuracy — lab 6 shows RMS staying flat at 0.41 px from 3 to 15 views while the focal-length error moves by a factor
   of three. See [`labs/README.md`](labs/README.md).
-- **Known weak spot:** project 16's classifier mislabels cars on the synthetic junction (MOG2 merges adjacent vehicles
-  into one blob); counting is right, per-class accuracy is about 70%.
+- **Known weak spot, partly fixed:** project 16's classifier was trained on ground-truth boxes but scored on MOG2
+  boxes, which come out shorter than the vehicle and split large ones, so the footprint it learned was not the one it
+  was shown and it never found a car. Trained on the detector's own boxes, per-vehicle class accuracy on the synthetic
+  junction averages 85.8% over seeds 0-3 (was 54.4%, and 57.1% at seed 0), with a car found on every seed
+  ([`reports/P16_SEEDS.json`](reports/P16_SEEDS.json)). Seed 2 is still at 60.0%, and seeds 1 and 2 count 6 and 5 of
+  their 7 vehicles.
 - **Project 11's PSNR is a round-trip number unless you give it a phone JPEG.** With one file, the source is both what
-  the Bayer frame was simulated from and the reference, so the 17.8 dB figure measures loss through our own pipeline,
-  not our ISP against a phone's. `comparison_reference` in the metrics says which ran.
+  the Bayer frame was simulated from and the reference, so the 28.9 dB figure measures loss through our own pipeline,
+  not our ISP against a phone's. Real RAW input (`raw=` a `.npy` mosaic, or a camera RAW with rawpy) is also accepted. `comparison_reference` in the metrics says which ran.
 - **Calibration is validated but not yours.** Lab 6 recovers a known camera's focal length to 0.29%, and projects 7, 12
   and 16 consume a `calibration.npz`. None of it has been run on a real phone yet, which needs a printed checkerboard.
 
-See [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
+See [portfolio readiness](docs/internal/PORTFOLIO_READINESS.md), [security review](docs/SECURITY_REVIEW.md) and [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
 
 ## Layout
 
@@ -162,30 +306,16 @@ app.py            Gradio demo, one tab per project, each with a pipeline-stage s
 
 ## What I learned
 
-<!-- Drafted from the build and the measured results; edit into your own voice. -->
-The most useful thing this project taught me is how easily a good-looking number can be meaningless. On my synthetic
-deepfake set a simple classifier scored 100%; on the real faces the same code scored about 54%, barely above a coin
-flip, so the synthetic number had only proved that my generator was easy. Then I added the pretrained backbone that was
-supposed to fix it, and the score went *down*. That was the moment the project stopped being about getting results and
-started being about understanding them: ImageNet features are trained to describe what a photo is of and to ignore
-exactly the compression and blending artefacts a face swap leaves behind, so a better general-purpose model is not a
-better forgery detector. The same swap took my leaf-disease classifier from 41% (kNN baseline) to 85%, which is what made the contrast
-legible.
+Through this portfolio I learned how to build a full computer-vision pipeline from input to result, how to train and evaluate models, how to apply what we covered in lectures to real problems, and how to turn that work into real apps people can use.
 
-I also learned to distrust the error measures themselves. I had been quoting RMS reprojection error as the quality
-figure for camera calibration because that is the number the course asks for; then I calibrated a camera whose true
-focal length I knew, and RMS stayed flat at 0.41 px whether I used 3 views or 15 while the focal-length error moved by
-a factor of three. RMS measures how well a fit explains its own corners, not whether it is right, and I could only have
-discovered that by generating the data. The vehicle counter had a quieter version of the same problem: it reported
-speeds in km/h for months from a metres-per-pixel figure I had simply assumed, and which turned out to be about four
-times too large.
+**Learning outcomes supported by the measured results**
 
-Two habits came out of this that I expect to keep. The first is scoring candidates instead of trusting a heuristic: my
-page-corner detector was 50 pixels out on a third of pages because it trusted the most extreme Hough line, and
-generating several candidates and scoring each by how much of its border actually sits on an edge brought the worst case
-from 57 px to 3 px. The second is reporting the cases where something did not work. It is tempting to keep only the
-arms that won, and the repo would read better for it, but the parking counter that CLAHE wrecked and the deepfake
-detector the backbone did not save are the two things in here I actually understand.
+- Synthetic benchmarks provide reproducible ground truth, but do not establish real-world accuracy. The real face dataset dropped the deepfake result to near chance and the pretrained backbone did not improve it.
+- Method selection depends on failure modes: enhancement improved night document scans, while the synthetic parking benchmark showed it can amplify noise and reduce occupancy accuracy.
+- Validation needs meaningful comparison metrics: camera calibration's reprojection RMS alone does not establish recovered focal-length accuracy. The medical model's 70.9% accuracy is only just above the held-out always-normal baseline (209/306 = 68.3%) and below its classical baseline (72.2%).
+- Shared interfaces, reproducible benchmarks and clearly labeled data provenance make the experiments easier to compare and rerun.
+
+These statements summarize repository evidence.
 
 ## Built with
 
