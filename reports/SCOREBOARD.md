@@ -1,6 +1,19 @@
-_Generated 2026-12-17 06:54 UTC by CI. Do not edit by hand._
+_Generated 2026-12-21 05:28 UTC by CI. Do not edit by hand._
 
-## All 18 projects
+## Real-data results (latest committed run)
+
+From `reports/real_data_results.json`: commit `47d982a`, generated 2026-12-20 16:01 UTC. Full detail in [`REAL_DATA_RESULTS.md`](REAL_DATA_RESULTS.md). This CI run did not rerun these; each headline is as that run wrote it.
+
+| # | Project | Real-data result |
+|---|---|---|
+| 7 | Smart Parking Occupancy Counter | Real stills: 891 annotated bays over 30 car parks, edge cue per-bay accuracy 80.5% (sens 0.76 / spec 0.92), count MAE 4.867. Synthetic clip: per-bay accuracy 99.17%. _(carried forward from commit `522fe3e`, 2026-12-19 15:32 UTC)_ |
+| 13 | Egyptian Crop Leaf-Disease Classifier | classical features + kNN: 41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3% (delta +44.1%); data: PlantVillage 32x32, 38 classes (real). |
+| 14 | Arabic OCR Character/Word Classifier | Character accuracy 87.1%, word accuracy 20.0% (AHCD (real)). Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon (200 words). |
+| 15 | Deepfake / Face-Swap Frame Detector | classical features + kNN: 56.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 55.1% (delta -1.0%); data: real/fake faces (real). Fake vs real: balanced accuracy 55.1%, ROC-AUC 0.560. _(carried forward from commit `522fe3e`, 2026-12-19 15:32 UTC)_ |
+| 17 | Hajj/Umrah Crowd Density Estimator | MAE: baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76 (mean true count 115.9); example scene safe (relative level, not a safety limit). |
+| 18 | Medical Imaging Screening Classifier | Always-normal baseline 68.3% vs learned 70.9% on the same test set; balanced accuracy 66.3%, sensitivity 53.6%, specificity 79.0%. classical features + kNN: 72.2% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 70.9% (delta -1.3%); data: retinamnist (real, 5 grades). Research and educational use only; not a medical device and not validated for clinical screening or diagnosis. |
+
+## All 18 projects (this CI run; synthetic unless marked real)
 
 | # | Project | Tier | Status | Result | Data |
 |---|---|---|---|---|---|
@@ -10,7 +23,7 @@ _Generated 2026-12-17 06:54 UTC by CI. Do not edit by hand._
 | 4 | Egyptian Currency Coin Counter & Sorter | 1 | pass | 7 coins worth EGP 5.00. | synthetic scene |
 | 5 | Automated Bubble-Sheet Exam Grader | 1 | pass | Graded 11 sheets, mean 3.73/10, mark accuracy 100.0%. | synthetic scene |
 | 6 | Sports Court Line Detector & Top-Down View | 1 | pass | Court found via colour segmentation; warped to top-down. Player at [16.2, 13.9] m. | synthetic scene |
-| 7 | Smart Parking Occupancy Counter | 2 | pass | Per-bay accuracy 99.17%. | synthetic scene |
+| 7 | Smart Parking Occupancy Counter | 2 | pass | Synthetic clip: per-bay accuracy 99.17%. | synthetic scene |
 | 8 | Photogrammetric Fruit & Produce Sizer | 2 | pass | Diameter 68.0 mm, ripe. | synthetic |
 | 9 | Pilgrim ID & Luggage-Tag Rectifier | 2 | pass | Text legibility (ink IoU vs clean) 0.1338 -> 0.1479. | synthetic scene |
 | 10 | Multi-Exposure HDR Fusion | 2 | pass | Clipped pixels 6.73% -> 0.17%. | synthetic scene |
@@ -18,10 +31,10 @@ _Generated 2026-12-17 06:54 UTC by CI. Do not edit by hand._
 | 12 | AR Museum & Campus Exhibit Guide | 2 | pass | Detected 100.0% of markers; pose recovered with solvePnP. | synthetic scene |
 | 13 | Egyptian Crop Leaf-Disease Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 56.7% -> classical colour+LBP+HOG + linear head: 100.0% (delta +43.3%); data: synthetic stand-in (real dataset not found). | synthetic |
 | 14 | Arabic OCR Character/Word Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] Character accuracy 97.0%, word accuracy 7.5% (synthetic glyph alphabet (real AHCD not found)). | synthetic |
-| 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Pseudo-video vote accuracy 1.0. | synthetic |
-| 16 | Cairo Junction Vehicle Counter & Classifier | 3 | pass | [synthetic junction] counted 7 of 7; by class {'car': 0, 'bus': 4, 'truck': 2, 'motorcycle': 1}. | synthetic |
+| 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Fake vs real: balanced accuracy 100.0%, ROC-AUC 1.000. | synthetic |
+| 16 | Cairo Junction Vehicle Counter & Classifier | 3 | pass | [synthetic junction] counted 7 of 7; by class {'car': 1, 'bus': 2, 'truck': 2, 'motorcycle': 2}. | synthetic |
 | 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE: baseline 12.02 -> hand-made 8.02 -> ridge on classical colour+LBP+HOG cell features 20.23 (mean true count 135.0); example scene caution (relative level, not a safety limit). | synthetic |
-| 18 | Medical Imaging Screening Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 77.8% -> classical colour+LBP+HOG + linear head: 85.2% (delta +7.4%); data: synthetic stand-in (real dataset not found). Sensitivity 60.0% vs a test-set 'always normal' accuracy of 63.0%. Research and educational use only; not a medical device and not validated for clinical screening or diagnosis. | synthetic |
+| 18 | Medical Imaging Screening Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] Always-normal baseline 63.0% vs learned 85.2% on the same test set; balanced accuracy 80.0%, sensitivity 60.0%, specificity 100.0%. classical features + kNN: 77.8% -> classical colour+LBP+HOG + linear head: 85.2% (delta +7.4%); data: synthetic stand-in (real dataset not found). Research and educational use only; not a medical device and not validated for clinical screening or diagnosis. | synthetic |
 
 ## Robustness: with vs without the shared enhancement stage
 
@@ -51,7 +64,7 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 
 | condition | without | with | change | helped |
 |---|---|---|---|---|
-| clean | 0.5 | 1.125 | 0.625 | no |
+| clean | 0.5 | 0.5 | 0.0 | no |
 | harsh_sun | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | night | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | shadow | 4.75 | 4.75 | 0.0 | no |
@@ -65,14 +78,14 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 | harsh_sun | 100.0 | 100.0 | 0.0 | no |
 | night | 0.0 | 100.0 | 100.0 | yes |
 | shadow | 93.75 | 93.75 | 0.0 | no |
-| low_contrast | 94.445 | 90.91 | -3.535 | no |
+| low_contrast | 94.445 | 94.445 | 0.0 | no |
 
 ### Project 6: Sports Court Line Detector & Top-Down View (court corner error (px), lower is better)
 
 | condition | without | with | change | helped |
 |---|---|---|---|---|
-| clean | 5.415 | 6.31 | 0.895 | no |
-| harsh_sun | 5.44 | 6.22 | 0.78 | no |
+| clean | 5.415 | 5.415 | 0.0 | no |
+| harsh_sun | 5.44 | 5.44 | 0.0 | no |
 | night | no result (2/2 failed) | no result (2/2 failed) | - | - |
 | shadow | 261.095 | 267.815 | 6.72 | no |
 | low_contrast | no result (2/2 failed) | no result (2/2 failed) | - | - |
@@ -81,8 +94,8 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 
 | condition | without | with | change | helped |
 |---|---|---|---|---|
-| clean | 98.96 | 97.92 | -1.04 | no |
-| harsh_sun | 99.375 | 89.79 | -9.585 | no |
+| clean | 98.96 | 98.96 | 0.0 | no |
+| harsh_sun | 99.375 | 99.375 | 0.0 | no |
 | night | 90.205 | 44.585 | -45.62 | no |
 | shadow | 98.335 | 96.665 | -1.67 | no |
 | low_contrast | 74.17 | 88.96 | 14.79 | yes |
@@ -121,8 +134,8 @@ Each cell is the mean over the seeded scenes. 'with' applies `cvkit.harsh.enhanc
 
 | condition | without | with | change | helped |
 |---|---|---|---|---|
-| clean | 75.0 | 75.0 | 0.0 | no |
-| harsh_sun | 64.3 | 57.15 | -7.15 | no |
+| clean | 96.45 | 89.3 | -7.15 | no |
+| harsh_sun | 64.3 | 64.3 | 0.0 | no |
 | night | 50.0 | 50.0 | 0.0 | no |
-| shadow | 67.85 | 75.0 | 7.15 | yes |
+| shadow | 53.55 | 75.0 | 21.45 | yes |
 | low_contrast | 75.0 | 67.85 | -7.15 | no |
