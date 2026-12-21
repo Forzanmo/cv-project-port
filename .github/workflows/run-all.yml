@@ -84,5 +84,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f reports/SCOREBOARD.md reports/LABS.md
           git diff --cached --quiet || git commit -m "ci: regenerate scoreboard and lab results [skip ci]"
-          git pull --rebase origin main
+          # The lab run also rewrites tracked figures in assets/labs/; set them aside so the
+          # rebase can run, then put them back (they are not committed).
+          git pull --rebase --autostash origin main
           git push
