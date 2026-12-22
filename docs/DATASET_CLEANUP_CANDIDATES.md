@@ -10,7 +10,9 @@ Checked on 22 December 2026. **Nothing has been deleted.** All 14 files are the 
 | Keep | 2 | 44,357,321 | Their download page was not recorded, so they may not be replaceable |
 | **All** | **14** | **5,413,487,607** | |
 
-@@AFTER@@
+The repository's own data is 1,403,499,696 bytes, so everything together is 6,816,987,303 bytes against a budget of
+2,000,000,000. Deleting only the already extracted files leaves 5,430,604,293, still over. Deleting both groups leaves
+**1,447,857,017**, which is within budget. The BloodMNIST and ChestMNIST files can be downloaded again from MedMNIST.
 
 ## Already extracted in `data/`
 

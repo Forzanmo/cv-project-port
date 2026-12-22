@@ -93,8 +93,8 @@ classifier (frozen MobileNetV2 and a trained head, the method of lab 11) exporte
 
 > **Data limitations.**
 > - **Real datasets:** projects 7 (aerial car-park stills; their source repository was not recorded), 13, 14, 15, 17
->   and 18 ([results](#results-on-real-data)). Project 14's words are composed from isolated real letters, not
->   handwritten words.
+>   and 18 ([results](#results-on-real-data)). Project 14's headline words are composed from isolated real letters. On 1,000
+>   real handwritten words it reads **0.1%** ([`P14_HANDWRITING.json`](reports/P14_HANDWRITING.json)): it does not read joined writing.
 > - **Public footage (not self-captured):** project 2 on two daytime Udacity dashcam clips (lane-found rate and centre
 >   stability only: no ground truth, no night clip), and project 16 on a public car-park aisle clip, not a road or
 >   junction, 4 vehicles, cars only: 12 counted vs 4 true (+200%), because background subtraction cuts each car into
@@ -104,8 +104,8 @@ classifier (frozen MobileNetV2 and a trained head, the method of lab 11) exporte
 > - **Synthetic only:** projects 1, 3, 4, 5, 6, 8, 9, 10, 11 and 12 have no self-captured data yet; their numbers come
 >   from generated scenes and are labelled "synthetic scene". Sources and licences:
 >   [DATASET_REGISTER.md](docs/DATASET_REGISTER.md).
-> - **Camera calibration:** the TA accepted synthetic data for camera calibration (Lab 6 / project 16 scale) in place
->   of own checkerboard photos.
+> - **Camera calibration:** shown on synthetic checkerboards only (Lab 6 / project 16 scale). Whether the TA accepts
+>   that in place of own checkerboard photos is not documented yet.
 
 Two additions go beyond the brief:
 
@@ -255,7 +255,7 @@ real connected handwriting has not been measured.
 | # | Project | Dataset | Classical baseline | Frozen MobileNetV3 |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32x32, 38 classes | 41.1% | **85.3%** |
-| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 47.5% per word (200 words composed from isolated letters, GitHub Actions run 51115954553) |
+| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 47.5% per word (200 words composed from isolated letters, GitHub Actions run 51115954553); **0.1%** on 1,000 real handwritten words |
 | 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](reports/REAL_DATA_RESULTS.md)) |
 | 17 | Crowd density | ShanghaiTech Part B | MAE 68.5 | **MAE 30.8** |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |

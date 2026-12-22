@@ -14,6 +14,12 @@
    "files": 5
   },
   {
+   "entry": "data/captures_public",
+   "used_by": "CV16 independent public clip",
+   "bytes": 6031199,
+   "files": 1
+  },
+  {
    "entry": "data/cifar10",
    "used_by": "lab 10",
    "bytes": 186214114,
@@ -24,6 +30,12 @@
    "used_by": "CV15",
    "bytes": 225792495,
    "files": 2041
+  },
+  {
+   "entry": "data/egyptian_handwriting",
+   "used_by": "CV14 (evaluation only)",
+   "bytes": 121157193,
+   "files": 1
   },
   {
    "entry": "data/flowers102",
@@ -68,14 +80,9 @@
    "files": 1
   }
  ],
- "caches": [
-  {
-   "entry": "outputs/p15_features_8ffa02f2bfa2cb44.npz",
-   "bytes": 45491246
-  }
- ],
- "repository_managed_bytes": 1321802550,
- "remaining_bytes": 678197450,
+ "caches": [],
+ "repository_managed_bytes": 1403499696,
+ "remaining_bytes": 596500304,
  "within_budget": true,
  "outside_repository": [
   {
@@ -136,7 +143,7 @@
   }
  ],
  "outside_repository_bytes": 5413487607,
- "all_storage_bytes": 6735290157,
+ "all_storage_bytes": 6816987303,
  "all_storage_within_budget": false,
- "generated_utc": "2026-12-22 17:02 UTC"
+ "generated_utc": "2026-12-22 17:57 UTC"
 }

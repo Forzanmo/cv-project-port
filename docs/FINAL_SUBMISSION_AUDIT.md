@@ -1,6 +1,76 @@
-# Final submission audit (17 December 2026)
+# Final submission audit (22 December 2026)
 
-> Historical record. The current assessment is in [`FINAL_IMPROVEMENT_REPORT.md`](FINAL_IMPROVEMENT_REPORT.md) (22 December 2026).
+**Verdict: not ready for final submission. Verified score: 84/100.** The software is finished to a submission standard. What
+is missing is mostly evidence that only the owner can collect. No new release tag was made, because the gates below are not
+all met; `v1.0.0-submission` is unchanged. This is a self-assessment against the rubric, not a grade.
+
+## Score
+
+| Category | Weight | Verified | Technical work could add | Owner could add | Instructor must confirm |
+|---|---:|---:|---:|---:|---:|
+| Four portfolio milestones | 20 | 17 | 0 | 2 | 1 |
+| Eighteen pipelines | 25 | 22.5 | 1.5 | 1 | 0 |
+| Dataset and real-world validation | 15 | 7 | 0.5 | 7.5 | 0 |
+| Experimental correctness | 15 | 14.5 | 0 | 0.5 | 0 |
+| README and documentation | 10 | 9.5 | 0.5 | 0 | 0 |
+| Testing and CI | 10 | 9.5 | 0 | 0.5 | 0 |
+| Accessibility and delivery | 5 | 4 | 0 | 0.5 | 0.5 |
+| **Total** | **100** | **84** | **2.5** | **12** | **1.5** |
+
+It was 83.5. The half point is for real-world validation: project 14 now has a real handwriting result and project 16 an
+independent public clip. The handwriting result is poor (0.1%); the credit is for measuring it, not for the score it got.
+
+| Missing points | Reason |
+|---|---|
+| Milestones, 3 | No calibration of the owner's phone and no RAW/JPEG pair (2). One repository instead of four is not confirmed (1) |
+| Pipelines, 2.5 | Project 14 cannot read joined writing, project 15 is weak, project 13's diagnosis demo is not hosted (1.5). Projects 12 and 16 have no real markers or junction (1) |
+| Data, 8 | No self-captured data for projects 1 to 12 and 16 (7.5). Project 14's handwriting is evaluated but not trained on (0.5) |
+| Correctness, 0.5 | No blind test of the vehicle counter on a real junction |
+| Documentation, 0.5 | The README is long for a 30-second read |
+| Testing, 0.5 | Project 15 cannot be repeated on a runner without the owner's Kaggle key |
+| Delivery, 1 | The instructor has no recorded access |
+
+## Release gates
+
+| Gate | State | Evidence |
+|---|---|---|
+| All 18 pipelines run | Pass | `python -m reports.benchmark 2` in [run 51126113608](https://github.com/Forzanmo/cv-project-port/actions/runs/51126113608) |
+| Tests | Pass: 224 passed, 2 skipped, 0 failed | Same run. The skips need data that is not committed (projects 7 and 15) |
+| Claims, links, secrets | Pass | Same run |
+| Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review |
+| Online demo | Pass | https://static-publish.vercel.app answers HTTP 200: the browser ISP and flower demo, not all 18 projects. Its limitations box is older than this audit and still says the TA accepted synthetic calibration, until the owner redeploys it |
+| Dataset storage in the repository | Pass | 1,403,499,696 of 2,000,000,000 bytes ([report](DATASET_BUDGET_REPORT.md)) |
+| Dataset storage on the whole machine | **Fail** | 6,816,987,303 bytes with the owner's loose archives ([cleanup register](DATASET_CLEANUP_CANDIDATES.md)) |
+| Self-captured evidence | **Fail** | [Owner checklist](OWNER_CAPTURE_CHECKLIST.md) |
+| TA answers | **Open** | No confirmation is documented anywhere in the repository |
+| Instructor access | **Open** | The repository is private and its only collaborator is the owner |
+
+## Review of pull request #4
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| The project 16 clip count was copied from console output made before the tracker code moved | Medium | Recounted by `scripts/p16_public_trackers.py`: 7 and 12 again |
+| The head commit had no CI run | Medium | A new head commit was pushed and all checks passed before merging |
+| Project 15's new head trains on training plus validation images, the old one on training only | Low | Disclosed in the improvement report |
+| `scripts/check_claims.py` crashed on Windows once a README held Arabic text | Low | Fixed after the merge |
+| The README said the TA had accepted synthetic calibration, with nothing to document it | Medium, older than the pull request | Reworded |
+| `scripts/captures.py` never passed the owner's calibration to projects 7, 8 and 12 | Medium, older than the pull request | Fixed, with a test |
+
+No data leakage was found: penalties, thresholds and tracker settings come from training images or tuning seeds only.
+
+## Repeat checks on the learned projects
+
+- **Project 15:** the JPEG-control experiment was repeated from cached features. Balanced accuracy 60.0% and ROC-AUC 0.642 came
+  out the same, and no figure moved by more than 0.0007. Against fakes saved with the real photos' JPEG table it scores 61.0%
+  and 0.652, so the result does not come from that shortcut. It remains a weak detector.
+- **Project 18:** the official 400-image RetinaMNIST test split was repeated and matched to every recorded digit: sensitivity
+  86.7%, specificity 71.3%, balanced accuracy 79.0%. On this project's own split, sensitivity is 90.7% and specificity 65.1%:
+  more cases caught, more healthy eyes flagged. It is an educational prototype, not a validated medical system.
+- **Projects 13 and 17:** unchanged at 85.3% accuracy and a count error of 30.76. Not retrained.
+
+# Earlier audit (17 December 2026)
+
+> Historical record, kept unchanged.
 
 Branch `readme-submission-fixes`. Checked against the CSE381 Student Portfolio & GitHub Guide and the Capstone &
 Portfolio Project Catalog. Every status below points at evidence in the repo; the requirement-by-requirement list is

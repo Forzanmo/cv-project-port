@@ -26,7 +26,7 @@ from . import classical
 # From reports/P16_TRACKER_SELECTION.json (a test checks they agree).
 KALMAN_CONFIG = {"history": 300, "stack_gap": 0.5, "gain": False}
 # From reports/P16_SCENE_SELECTION.json (a test checks they agree).
-ELONGATION_THRESHOLD = 1.0
+ELONGATION_THRESHOLD = 0.5
 
 
 def even_exposure(frames):

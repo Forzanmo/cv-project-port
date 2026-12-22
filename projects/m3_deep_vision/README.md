@@ -37,9 +37,24 @@ it; nothing here is fine-tuned, which is what the briefs ask for.
 | # | Project | Dataset | Classical kNN baseline | Frozen MobileNetV3 + head |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32×32, 38 classes | 41.1% | **85.3%** |
-| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character; words composed from isolated letters: **47.5%** on random strings (was 20.0% before letters cut from words were trimmed like the training letters), 49.5% on real spellings, 83.5% with a 2000-word closed-vocabulary lexicon that contains every test word. Not measured on connected handwriting |
+| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character; words composed from isolated letters: **47.5%** on random strings (was 20.0% before letters cut from words were trimmed like the training letters), 49.5% on real spellings, 83.5% with a 2000-word closed-vocabulary lexicon that contains every test word. **Real joined handwriting: 0.1%** of 1,000 words (table below) |
 | 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](../../reports/REAL_DATA_RESULTS.md)) |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
+
+### Project 14 on real handwriting
+
+The same reader, unchanged, on 1,000 word images from the Egyptian Handwriting Dataset (CC BY 4.0, 89 writers), and on the
+same words composed from held-out AHCD letters ([`P14_HANDWRITING.json`](../../reports/P14_HANDWRITING.json)):
+
+| Same 1,000 words | Word accuracy (95% interval) | Character error rate | Word error rate | Pieces found per word (5.4 letters) | Word accuracy with a 2,759-word closed vocabulary (300 words) |
+|---|---:|---:|---:|---:|---:|
+| Composed from separate letters | 48.6% (45.5 to 51.6) | 12.5% | 51.4% | 5.5 | 97.0% |
+| **Handwritten** | **0.1% (0.0 to 0.3)** | **87.4%** | **99.9%** | **2.4** | **0.3%** |
+
+Arabic letters join. Connected components return joined groups, not letters, and the classifier only knows isolated forms, so
+composed-word accuracy says nothing about reading handwriting. The one success was `أك`, two letters that do not join. A
+typical failure: `أخباركم` was read as `كا`. Reading joined words needs a model that does not cut letters first, such as a
+CTC sequence model trained on whole words. No image from this dataset was used for training or tuning.
 
 Three things in that table are worth reading carefully rather than skipping.
 

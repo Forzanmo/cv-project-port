@@ -1,0 +1,556 @@
+{
+ "generated_utc": "2026-12-22 17:54 UTC",
+ "commit": "e3664987202f5c8f3710e3db50dbe7600da89415",
+ "tracking_sha256": "950341c83b3209a42673215c92e58679d435504d1b2c801e78bfd181c1628eaa",
+ "tuning_seeds": [
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27
+ ],
+ "held_out_seeds": [
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79
+ ],
+ "threshold": 0.5,
+ "equally_good_thresholds": [
+  0.45,
+  0.55
+ ],
+ "tuning_total_abs_count_error": 16,
+ "held_out": {
+  "junction": {
+   "true": 140,
+   "clips": 20,
+   "total_abs_count_error": {
+    "centroid": 18,
+    "kalman": 41,
+    "auto": 20
+   },
+   "auto_chose_kalman": 3
+  },
+  "overhead": {
+   "true": 129,
+   "clips": 20,
+   "total_abs_count_error": {
+    "centroid": 44,
+    "kalman": 20,
+    "auto": 23
+   },
+   "auto_chose_kalman": 12
+  },
+  "both": {
+   "true": 269,
+   "clips": 40,
+   "total_abs_count_error": {
+    "centroid": 62,
+    "kalman": 61,
+    "auto": 43
+   },
+   "auto_chose_kalman": 15
+  }
+ },
+ "public_clips": [
+  {
+   "file": "data/captures/p16_vehicle_counter/car-detection.mp4",
+   "vehicles": 4,
+   "other_moving_objects": 0,
+   "independent": false,
+   "note": "the comparison tracker was designed after studying this clip",
+   "sha256": "d31e0ebf194cc16e50eea784e7c3b0b1bb7976a4fb9b3fec26cb92a6704cca34",
+   "frames": 377,
+   "elongation": 1.067,
+   "kalman": 7,
+   "centroid": 12,
+   "auto_choice": "kalman",
+   "auto": 7
+  },
+  {
+   "file": "data/captures_public/person-bicycle-car-detection.mp4",
+   "vehicles": 2,
+   "other_moving_objects": 1,
+   "independent": true,
+   "note": "car park; two cars and one pedestrian cross the line, cyclists stay above it",
+   "sha256": "452b11b7e0efbd019f1d9570d0c790e90416ad4ad29eec6003872d08443140ef",
+   "frames": 647,
+   "elongation": 1.168,
+   "kalman": 4,
+   "centroid": 7,
+   "auto_choice": "kalman",
+   "auto": 4
+  }
+ ],
+ "rows": [
+  {
+   "scene": "junction",
+   "seed": 20,
+   "true": 7,
+   "elongation": 0.298,
+   "kalman": 4,
+   "centroid": 8
+  },
+  {
+   "scene": "overhead",
+   "seed": 20,
+   "true": 6,
+   "elongation": 0.551,
+   "kalman": 6,
+   "centroid": 11
+  },
+  {
+   "scene": "junction",
+   "seed": 21,
+   "true": 7,
+   "elongation": 0.236,
+   "kalman": 5,
+   "centroid": 6
+  },
+  {
+   "scene": "overhead",
+   "seed": 21,
+   "true": 5,
+   "elongation": 0.541,
+   "kalman": 6,
+   "centroid": 5
+  },
+  {
+   "scene": "junction",
+   "seed": 22,
+   "true": 7,
+   "elongation": 0.547,
+   "kalman": 6,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 22,
+   "true": 5,
+   "elongation": 0.58,
+   "kalman": 5,
+   "centroid": 8
+  },
+  {
+   "scene": "junction",
+   "seed": 23,
+   "true": 7,
+   "elongation": 0.236,
+   "kalman": 4,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 23,
+   "true": 7,
+   "elongation": 0.514,
+   "kalman": 7,
+   "centroid": 10
+  },
+  {
+   "scene": "junction",
+   "seed": 24,
+   "true": 7,
+   "elongation": 0.368,
+   "kalman": 3,
+   "centroid": 6
+  },
+  {
+   "scene": "overhead",
+   "seed": 24,
+   "true": 4,
+   "elongation": 0.531,
+   "kalman": 5,
+   "centroid": 6
+  },
+  {
+   "scene": "junction",
+   "seed": 25,
+   "true": 7,
+   "elongation": 0.533,
+   "kalman": 5,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 25,
+   "true": 5,
+   "elongation": 0.271,
+   "kalman": 6,
+   "centroid": 11
+  },
+  {
+   "scene": "junction",
+   "seed": 26,
+   "true": 7,
+   "elongation": 0.413,
+   "kalman": 5,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 26,
+   "true": 5,
+   "elongation": 0.57,
+   "kalman": 5,
+   "centroid": 9
+  },
+  {
+   "scene": "junction",
+   "seed": 27,
+   "true": 7,
+   "elongation": 0.434,
+   "kalman": 4,
+   "centroid": 8
+  },
+  {
+   "scene": "overhead",
+   "seed": 27,
+   "true": 6,
+   "elongation": 0.516,
+   "kalman": 7,
+   "centroid": 7
+  },
+  {
+   "scene": "junction",
+   "seed": 60,
+   "true": 7,
+   "elongation": 0.547,
+   "kalman": 6,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 60,
+   "true": 7,
+   "elongation": 0.534,
+   "kalman": 9,
+   "centroid": 11
+  },
+  {
+   "scene": "junction",
+   "seed": 61,
+   "true": 7,
+   "elongation": 0.5,
+   "kalman": 6,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 61,
+   "true": 5,
+   "elongation": 0.468,
+   "kalman": 5,
+   "centroid": 6
+  },
+  {
+   "scene": "junction",
+   "seed": 62,
+   "true": 7,
+   "elongation": 0.346,
+   "kalman": 3,
+   "centroid": 8
+  },
+  {
+   "scene": "overhead",
+   "seed": 62,
+   "true": 8,
+   "elongation": 0.34,
+   "kalman": 11,
+   "centroid": 10
+  },
+  {
+   "scene": "junction",
+   "seed": 63,
+   "true": 7,
+   "elongation": 0.405,
+   "kalman": 5,
+   "centroid": 9
+  },
+  {
+   "scene": "overhead",
+   "seed": 63,
+   "true": 8,
+   "elongation": 0.583,
+   "kalman": 10,
+   "centroid": 14
+  },
+  {
+   "scene": "junction",
+   "seed": 64,
+   "true": 7,
+   "elongation": 0.288,
+   "kalman": 6,
+   "centroid": 6
+  },
+  {
+   "scene": "overhead",
+   "seed": 64,
+   "true": 6,
+   "elongation": 0.344,
+   "kalman": 7,
+   "centroid": 8
+  },
+  {
+   "scene": "junction",
+   "seed": 65,
+   "true": 7,
+   "elongation": 0.385,
+   "kalman": 5,
+   "centroid": 8
+  },
+  {
+   "scene": "overhead",
+   "seed": 65,
+   "true": 6,
+   "elongation": 0.607,
+   "kalman": 6,
+   "centroid": 8
+  },
+  {
+   "scene": "junction",
+   "seed": 66,
+   "true": 7,
+   "elongation": 0.547,
+   "kalman": 5,
+   "centroid": 5
+  },
+  {
+   "scene": "overhead",
+   "seed": 66,
+   "true": 7,
+   "elongation": 0.584,
+   "kalman": 7,
+   "centroid": 9
+  },
+  {
+   "scene": "junction",
+   "seed": 67,
+   "true": 7,
+   "elongation": 0.236,
+   "kalman": 2,
+   "centroid": 5
+  },
+  {
+   "scene": "overhead",
+   "seed": 67,
+   "true": 5,
+   "elongation": 0.522,
+   "kalman": 6,
+   "centroid": 6
+  },
+  {
+   "scene": "junction",
+   "seed": 68,
+   "true": 7,
+   "elongation": 0.247,
+   "kalman": 6,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 68,
+   "true": 6,
+   "elongation": 0.505,
+   "kalman": 7,
+   "centroid": 9
+  },
+  {
+   "scene": "junction",
+   "seed": 69,
+   "true": 7,
+   "elongation": 0.233,
+   "kalman": 5,
+   "centroid": 5
+  },
+  {
+   "scene": "overhead",
+   "seed": 69,
+   "true": 6,
+   "elongation": 0.481,
+   "kalman": 8,
+   "centroid": 7
+  },
+  {
+   "scene": "junction",
+   "seed": 70,
+   "true": 7,
+   "elongation": 0.275,
+   "kalman": 2,
+   "centroid": 8
+  },
+  {
+   "scene": "overhead",
+   "seed": 70,
+   "true": 7,
+   "elongation": 0.589,
+   "kalman": 7,
+   "centroid": 8
+  },
+  {
+   "scene": "junction",
+   "seed": 71,
+   "true": 7,
+   "elongation": 0.236,
+   "kalman": 7,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 71,
+   "true": 6,
+   "elongation": 0.273,
+   "kalman": 8,
+   "centroid": 9
+  },
+  {
+   "scene": "junction",
+   "seed": 72,
+   "true": 7,
+   "elongation": 0.436,
+   "kalman": 5,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 72,
+   "true": 6,
+   "elongation": 0.568,
+   "kalman": 8,
+   "centroid": 10
+  },
+  {
+   "scene": "junction",
+   "seed": 73,
+   "true": 7,
+   "elongation": 0.405,
+   "kalman": 5,
+   "centroid": 8
+  },
+  {
+   "scene": "overhead",
+   "seed": 73,
+   "true": 6,
+   "elongation": 0.495,
+   "kalman": 6,
+   "centroid": 8
+  },
+  {
+   "scene": "junction",
+   "seed": 74,
+   "true": 7,
+   "elongation": 0.355,
+   "kalman": 4,
+   "centroid": 5
+  },
+  {
+   "scene": "overhead",
+   "seed": 74,
+   "true": 5,
+   "elongation": 0.442,
+   "kalman": 7,
+   "centroid": 5
+  },
+  {
+   "scene": "junction",
+   "seed": 75,
+   "true": 7,
+   "elongation": 0.261,
+   "kalman": 7,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 75,
+   "true": 5,
+   "elongation": 0.51,
+   "kalman": 5,
+   "centroid": 7
+  },
+  {
+   "scene": "junction",
+   "seed": 76,
+   "true": 7,
+   "elongation": 0.48,
+   "kalman": 6,
+   "centroid": 6
+  },
+  {
+   "scene": "overhead",
+   "seed": 76,
+   "true": 8,
+   "elongation": 0.521,
+   "kalman": 9,
+   "centroid": 11
+  },
+  {
+   "scene": "junction",
+   "seed": 77,
+   "true": 7,
+   "elongation": 0.336,
+   "kalman": 3,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 77,
+   "true": 8,
+   "elongation": 0.583,
+   "kalman": 8,
+   "centroid": 11
+  },
+  {
+   "scene": "junction",
+   "seed": 78,
+   "true": 7,
+   "elongation": 0.379,
+   "kalman": 4,
+   "centroid": 9
+  },
+  {
+   "scene": "overhead",
+   "seed": 78,
+   "true": 8,
+   "elongation": 0.447,
+   "kalman": 8,
+   "centroid": 10
+  },
+  {
+   "scene": "junction",
+   "seed": 79,
+   "true": 7,
+   "elongation": 0.467,
+   "kalman": 7,
+   "centroid": 7
+  },
+  {
+   "scene": "overhead",
+   "seed": 79,
+   "true": 6,
+   "elongation": 0.559,
+   "kalman": 7,
+   "centroid": 6
+  }
+ ],
+ "limitations": "Synthetic scenes come in two kinds that differ strongly in vehicle shape, so choosing between them is easier than on real roads. Neither tracker tells a pedestrian from a vehicle. The public clips hold six vehicles in total and neither shows a junction."
+}

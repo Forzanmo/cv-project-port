@@ -337,6 +337,36 @@
       "data": "public footage (not self-captured): Intel car-detection.mp4, CC BY 4.0",
       "status": "verified_local",
       "note": "Local: python scripts/p16_public_trackers.py, run on the current cvkit/tracking.py. Not a blind test."
+    },
+    {
+      "id": "p14_real_handwriting",
+      "readme": "projects/m3_deep_vision/README.md",
+      "readme_text": "| **Handwritten** | **0.1% (0.0 to 0.3)** | **87.4%** | **99.9%** | **2.4** | **0.3%** |",
+      "source": "reports/P14_HANDWRITING.json",
+      "source_text": "\"word_accuracy\": 0.001,",
+      "data": "real: Egyptian Handwriting Dataset, 1,000 word images, CC BY 4.0",
+      "status": "verified",
+      "note": "GitHub Actions run 51128113878, commit e366498. Evaluation only."
+    },
+    {
+      "id": "p14_composed_same_words",
+      "readme": "projects/m3_deep_vision/README.md",
+      "readme_text": "| Composed from separate letters | 48.6% (45.5 to 51.6) | 12.5% |",
+      "source": "reports/P14_HANDWRITING.json",
+      "source_text": "\"word_accuracy\": 0.486,",
+      "data": "real AHCD letters, composed words",
+      "status": "verified",
+      "note": "Same run and same 1,000 words."
+    },
+    {
+      "id": "p16_scene_choice",
+      "readme": "projects/m4_motion_segmentation/README.md",
+      "readme_text": "| Both | 62 | 61 | **43** |",
+      "source": "reports/P16_SCENE_SELECTION.json",
+      "source_text": "\"auto\": 43",
+      "data": "synthetic, seeds 60-79",
+      "status": "verified",
+      "note": "GitHub Actions run 51128113878. Threshold chosen on seeds 20-27."
     }
   ]
 }

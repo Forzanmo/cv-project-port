@@ -1,7 +1,7 @@
 """Check and run the self-captured data the Tier 1-2 briefs ask for.
 
 Put your own photos and clips under ``data/captures/`` (git-ignored), one folder per
-project, as listed in ``CAPTURE_SPEC`` below and in docs/CAPTURE_CHECKLISTS.md. Then:
+project, as listed in ``CAPTURE_SPEC`` below and in docs/OWNER_CAPTURE_CHECKLIST.md. Then:
 
     python scripts/captures.py check   # counts, unreadable files, duplicates, GPS in EXIF
     python scripts/captures.py run     # runs each project on every capture you supplied

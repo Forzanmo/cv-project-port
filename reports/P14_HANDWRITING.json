@@ -1,0 +1,149 @@
+{
+ "generated_utc": "2026-12-22 17:52 UTC",
+ "commit": "e3664987202f5c8f3710e3db50dbe7600da89415",
+ "data": {
+  "name": "Egyptian Handwriting Dataset, set 1",
+  "licence": "CC BY 4.0",
+  "source": "https://huggingface.co/datasets/OmarMDiab/Egyptian-Handwriting-Dataset",
+  "revision": "e84a1fca72c4bfb7c8e1ab9575eb65f4c219d1a1",
+  "bytes": 121157193,
+  "sha256": "b1b290e846a084dd96f8afacd17023a27706bb6fd91f977af072d8aa079c142c",
+  "images": 11216,
+  "images_with_usable_labels": 10987,
+  "sampled": 1000,
+  "seed": 0
+ },
+ "training_data": "AHCD isolated letters only; no image from this dataset was used to train or tune",
+ "label_folding": "hamza, madda, alef maqsura and teh marbuta are folded onto AHCD's 28 letters; words with a standalone hamza are excluded",
+ "isolated_letter_accuracy": 0.8714,
+ "results": {
+  "handwritten": {
+   "n_words": 1000,
+   "n_letters": 5374,
+   "word_accuracy": 0.001,
+   "word_accuracy_95ci": [
+    0.0,
+    0.003
+   ],
+   "word_error_rate": 0.999,
+   "character_error_rate": 0.8735,
+   "pieces_match_letters_pct": 2.4,
+   "mean_letters": 5.37,
+   "mean_pieces": 2.4,
+   "closed_vocabulary": {
+    "n_words": 300,
+    "vocabulary": 2759,
+    "word_accuracy": 0.0033
+   },
+   "labels_needing_no_folding": {
+    "n_words": 701,
+    "n_letters": 3715,
+    "word_accuracy": 0.0,
+    "word_accuracy_95ci": [
+     0.0,
+     0.0
+    ],
+    "word_error_rate": 1.0,
+    "character_error_rate": 0.884,
+    "pieces_match_letters_pct": 1.9,
+    "mean_letters": 5.3,
+    "mean_pieces": 2.24
+   }
+  },
+  "composed": {
+   "n_words": 1000,
+   "n_letters": 5374,
+   "word_accuracy": 0.486,
+   "word_accuracy_95ci": [
+    0.455,
+    0.516
+   ],
+   "word_error_rate": 0.514,
+   "character_error_rate": 0.1249,
+   "pieces_match_letters_pct": 92.2,
+   "mean_letters": 5.37,
+   "mean_pieces": 5.46,
+   "closed_vocabulary": {
+    "n_words": 300,
+    "vocabulary": 2759,
+    "word_accuracy": 0.97
+   }
+  }
+ },
+ "successes": [
+  {
+   "row": 56,
+   "label": "أك",
+   "read_as": "اك",
+   "composed_read_as": "اك"
+  }
+ ],
+ "failures": [
+  {
+   "row": 3,
+   "label": "وملئه",
+   "read_as": "وغ",
+   "composed_read_as": "ووليه"
+  },
+  {
+   "row": 30,
+   "label": "أخباركم",
+   "read_as": "كا",
+   "composed_read_as": "اخباركم"
+  },
+  {
+   "row": 36,
+   "label": "فاعل",
+   "read_as": "ركل",
+   "composed_read_as": "فاعل"
+  },
+  {
+   "row": 49,
+   "label": "عفنة",
+   "read_as": "وت",
+   "composed_read_as": "عفنه"
+  },
+  {
+   "row": 58,
+   "label": "أك",
+   "read_as": "اوف",
+   "composed_read_as": "اك"
+  },
+  {
+   "row": 67,
+   "label": "يضرهم",
+   "read_as": "ركل",
+   "composed_read_as": "فضرهو"
+  },
+  {
+   "row": 82,
+   "label": "فتخبت",
+   "read_as": "ذد",
+   "composed_read_as": "فسخبس"
+  },
+  {
+   "row": 85,
+   "label": "مؤسسة",
+   "read_as": "غس",
+   "composed_read_as": "موسسه"
+  },
+  {
+   "row": 90,
+   "label": "للمؤمنين",
+   "read_as": "غرس",
+   "composed_read_as": "للمدمنين"
+  },
+  {
+   "row": 106,
+   "label": "بناها",
+   "read_as": "ركه",
+   "composed_read_as": "بناها"
+  }
+ ],
+ "limitations": "The file has no writer identifiers, and each word was written by one writer four times, so a writer-disjoint split inside it cannot be built and the interval treats repeats as independent.",
+ "versions": {
+  "python": "3.13.18",
+  "backbone": "mobilenetv3_small_100 (frozen, ImageNet)"
+ },
+ "seconds": 50.0
+}

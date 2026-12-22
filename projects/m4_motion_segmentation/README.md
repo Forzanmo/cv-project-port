@@ -87,7 +87,23 @@ Its settings were chosen on synthetic tuning seeds and then scored once on 20 ot
 
 The comparison tracker is worse on the junction, where joining stacked pieces merges different vehicles, so it is a
 separate arm (`tracking.count_video("clip.mp4")`) and not the default. Its one run on the real clip is recorded in
-[`P16_PUBLIC_CLIP_TRACKERS.json`](../../reports/P16_PUBLIC_CLIP_TRACKERS.json). The overhead scenes were written after studying how the real clip fails, so the clip is a check of the fix and
+[`P16_PUBLIC_CLIP_TRACKERS.json`](../../reports/P16_PUBLIC_CLIP_TRACKERS.json).
+
+**Choosing the tracker from the scene** ([`P16_SCENE_SELECTION.json`](../../reports/P16_SCENE_SELECTION.json)).
+`tracking.count_video("clip.mp4")` now measures the shape of the moving regions and uses the comparison tracker only when
+they are long in the direction of travel. The threshold came from seeds 20-27; everything below was scored once afterwards.
+
+| Total count error (lower is better) | Project pipeline | Comparison tracker | Chosen by scene |
+|---|---:|---:|---:|
+| Junction, 20 unused seeds, 140 vehicles | **18** | 41 | 20 |
+| Overhead, 20 unused seeds, 129 vehicles | 44 | **20** | 23 |
+| Both | 62 | 61 | **43** |
+| Independent public clip: 2 cars and 1 pedestrian cross the line | counts 7 | counts 4 | counts 4 |
+
+The independent clip (`person-bicycle-car-detection.mp4`, CC BY 4.0) played no part in the design, and its hand count was fixed
+before either tracker saw it. Neither tracker tells a pedestrian from a car, so 4 is one more than the three objects that
+crossed and two more than the vehicles. The choice did not match the scene type for 3 of 20 junction and 8 of 20 overhead scenes. The class
+tallies of `run()` still use the project pipeline. The overhead scenes were written after studying how the real clip fails, so the clip is a check of the fix and
 not a blind test, and the settings were not retuned on it. The classifier is still trained on synthetic crops, so no
 class accuracy is reported from this clip; that needs labelled crops. No speed is reported: the scale is assumed.
 

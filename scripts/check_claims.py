@@ -13,14 +13,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def check(manifest=ROOT / "reports/RESULTS_MANIFEST.json"):
-    data = json.loads(Path(manifest).read_text())
+    data = json.loads(Path(manifest).read_text(encoding="utf-8"))
     problems = []
     for cl in data["claims"]:
         for field, path in (("readme_text", cl["readme"]), ("source_text", cl["source"])):
             f = ROOT / path
             if not f.exists():
                 problems.append(f"{cl['id']}: {path} is missing")
-            elif cl[field] not in f.read_text():
+            elif cl[field] not in f.read_text(encoding="utf-8"):
                 problems.append(f"{cl['id']}: {field} {cl[field]!r} not found in {path}")
     return data["claims"], problems
 

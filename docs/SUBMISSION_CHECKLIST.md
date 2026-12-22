@@ -21,7 +21,7 @@ and the project catalog; the full list with IDs is [`SUBMISSION_TRACEABILITY.csv
 - [x] Lab 12b's nondeterminism is measured, not hidden: three of its four subtractors are bit-reproducible, KNN is not, and the report carries the spread over five runs with the headline set to their mean (`reports/LABS.md`, lab 12 repeatability block)
 - [x] Real-data results for projects 7, 13, 14, 15, 17, 18 and labs 10-11 rerun with torch from public sources, with provenance (`reports/REAL_DATA_RESULTS.md`, `reports/LABS.md`)
 - [x] Dataset storage under 2 GB inside the repository ([`DATASET_BUDGET_REPORT.md`](DATASET_BUDGET_REPORT.md))
-- [x] Dataset register with licences and capture checklists ([`DATASET_REGISTER.md`](DATASET_REGISTER.md), [`CAPTURE_CHECKLISTS.md`](CAPTURE_CHECKLISTS.md))
+- [x] Dataset register with licences and capture checklists ([`DATASET_REGISTER.md`](DATASET_REGISTER.md), [`OWNER_CAPTURE_CHECKLIST.md`](OWNER_CAPTURE_CHECKLIST.md))
 
 ## Owner actions still open (see [`REMAINING_ACTIONS.md`](REMAINING_ACTIONS.md))
 
@@ -34,7 +34,8 @@ and the project catalog; the full list with IDs is [`SUBMISSION_TRACEABILITY.csv
 - [ ] Kaggle secrets added so project 15 can be rerun *on a runner* (it is already rerun locally with provenance)
 - [x] Online demo published: https://static-publish.vercel.app (browser demo; the full Gradio app is not hosted)
 - [x] Pull request #3 merged to `main`, PRs #1 and #2 closed, `v1.0.0-submission` tagged
-- [ ] Improvement-sprint pull request reviewed and merged by the owner
-- [ ] Real handwritten Arabic words scored for project 14
+- [x] Pull request #4 merged on 22 December 2026 after CI passed on its head commit
+- [x] Real handwritten Arabic words scored for project 14: 0.1% of 1,000 words; it cannot read joined writing
+- [ ] Decision on the loose archives ([`DATASET_CLEANUP_CANDIDATES.md`](DATASET_CLEANUP_CANDIDATES.md))
 - [ ] Labelled real vehicle crops and a junction clip for project 16
 - [ ] Instructor/TA given access to the private repository
