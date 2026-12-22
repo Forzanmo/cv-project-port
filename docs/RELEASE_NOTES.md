@@ -4,7 +4,8 @@ CSE381 Computer Vision portfolio, MSA University: 18 project pipelines and 10 la
 snapshot. **Some course requirements are still open; they are listed below.**
 
 - Start here: [instructor guide](https://github.com/Forzanmo/cv-project-port/blob/v1.1.0-submission/docs/INSTRUCTOR_GUIDE.md)
-- Live demo: https://static-publish.vercel.app (two interactive parts; the other projects are shown as recorded results)
+- Live demo: https://static-publish.vercel.app (small browser versions of projects 1, 4, 5, 7 and 11 and the
+  Lab 11 flower classifier; the other projects are shown as recorded results)
 - Requirement-by-requirement audit: [final submission audit](https://github.com/Forzanmo/cv-project-port/blob/v1.1.0-submission/docs/FINAL_SUBMISSION_AUDIT.md). Estimated score 84.5/100, a self-assessment and not a
   university grade
 

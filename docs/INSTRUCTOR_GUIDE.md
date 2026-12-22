@@ -6,8 +6,8 @@ repository. **Status: submission snapshot
 
 ## In five minutes
 
-1. Open the [live demo](https://static-publish.vercel.app). Two parts are interactive: project 11's image pipeline and Lab 11's
-   flower classifier. The other cards show recorded results and do not run there.
+1. Open the [live demo](https://static-publish.vercel.app). Small browser versions of projects 1, 4, 5, 7 and 11 and
+   Lab 11's flower classifier run there; the other projects show recorded results. Its table compares all 18 with their briefs.
 2. Read [Results on real data](../README.md#results-on-real-data) and the "Data limitations" box above it.
 3. Open one milestone README from the table below.
 

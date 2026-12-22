@@ -81,7 +81,7 @@ is what about 7 of 15 points already stood for.
 | Tests | Pass: 231 passed, 2 skipped, 0 failed | Same run. The skips need data that is not committed (projects 7 and 15) |
 | Claims, links, secrets | Pass | Same run |
 | Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review |
-| Online demo | Pass | Redeployed on 22 December 2026 and tested in a real browser: https://static-publish.vercel.app shows 18 cards, the ISP sliders change the image, filters and phone layout work, and the flower model named 4 of 5 validation photos correctly. It runs the ISP and flower demo, not all 18 projects |
+| Online demo | Pass | Redeployed on 22 December 2026 and tested in a real browser: https://static-publish.vercel.app shows all 18 projects; the browser versions of projects 1, 4, 5, 7 and 11, the results filter and the phone layout work, and the flower model named 4 of 5 validation photos correctly. It does not run all 18 projects |
 | Dataset storage in the repository | Pass | 1,403,499,696 of 2,000,000,000 bytes ([report](DATASET_BUDGET_REPORT.md)) |
 | Dataset storage on the whole machine | Over by choice | 2,272,026,647 bytes, down from 6,816,987,303 after 11 approved deletions. What is left over is the PlantVillage archive the owner chose to keep ([register](DATASET_CLEANUP_CANDIDATES.md)) |
 | Data the briefs require | **Fail** | 10 projects still need it: [capture list](OWNER_CAPTURE_CHECKLIST.md) |

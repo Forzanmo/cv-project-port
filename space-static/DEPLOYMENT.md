@@ -12,7 +12,7 @@ The deployment uploads only explicit static assets, model weights, manifest and 
 # Vercel (static, no server)
 
 Live at **https://static-publish.vercel.app** (production, public), deployed from branch `readme-submission-fixes`
-on 21 December 2026 and redeployed from `finalization` on 22 December 2026. The site is plain files, so Vercel needs no
+on 21 December 2026 and last redeployed from `main` on 22 December 2026. The site is plain files, so Vercel needs no
 build step and no secrets. `vercel.json` in this folder sets the `.onnx` and `.wasm` content types and cache headers,
 and is copied into the built site.
 
