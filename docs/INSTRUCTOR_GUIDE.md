@@ -40,7 +40,7 @@ The guide does not name the topics of two of Labs 5 to 9, so they have no module
 | Project | Result | Limit |
 |---|---|---|
 | 13 Leaf disease | 85.3% against 41.1% for the baseline, 38 classes | Small 32x32 public images, no local leaves |
-| 14 Arabic OCR | 87.1% of single letters; 47.5% of words composed from separate letters | **0.1%** on real joined handwriting.@@READER_GUIDE@@ |
+| 14 Arabic OCR | 87.1% of single letters; 47.5% of words composed from separate letters | **0.1%** on real joined handwriting. A separate word reader, trained on real handwriting, reads **57.0%** of unseen words |
 | 15 Deepfake | 55.1% with the project's pipeline; 60.0% balanced accuracy with artefact features | Weak. Chance is 50% |
 | 16 Vehicle counter | 12 counted, 4 true, on a public car-park clip | Over-counts. No junction clip yet |
 | 17 Crowd density | Mean count error 30.8 against 68.5 | One public dataset |

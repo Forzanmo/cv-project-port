@@ -33,7 +33,7 @@
   },
   {
    "entry": "data/egyptian_handwriting",
-   "used_by": "CV14 (evaluation only)",
+   "used_by": "CV14 handwriting evaluation and word reader",
    "bytes": 121157193,
    "files": 1
   },
@@ -101,5 +101,5 @@
  "outside_repository_bytes": 868526951,
  "all_storage_bytes": 2272026647,
  "all_storage_within_budget": false,
- "generated_utc": "2026-12-22 19:33 UTC"
+ "generated_utc": "2026-12-22 19:45 UTC"
 }

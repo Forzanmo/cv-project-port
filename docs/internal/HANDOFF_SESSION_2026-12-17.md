@@ -92,5 +92,5 @@ Two findings closed, both on evidence rather than assertion:
 | Accessibility and delivery | 5 | 2 |
 | **Total** | **100** | **78** |
 
-Reasoning for each deduction is in [`FINAL_SUBMISSION_AUDIT.md`](../FINAL_SUBMISSION_AUDIT.md). The verdict is unchanged:
+Reasoning for each deduction is in [`FINAL_SUBMISSION_AUDIT.md`](FINAL_SUBMISSION_AUDIT_2026-12-17.md). The verdict is unchanged:
 **not ready for final submission**, and what is left is overwhelmingly evidence only the owner can produce.

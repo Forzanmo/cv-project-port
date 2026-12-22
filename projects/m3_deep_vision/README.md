@@ -53,8 +53,20 @@ same words composed from held-out AHCD letters ([`P14_HANDWRITING.json`](../../r
 
 Arabic letters join. Connected components return joined groups, not letters, and the classifier only knows isolated forms, so
 composed-word accuracy says nothing about reading handwriting. The one success was `أك`, two letters that do not join. A
-typical failure: `أخباركم` was read as `كا`. Reading joined words needs a model that does not cut letters first, such as a
-CTC sequence model trained on whole words. No image from this dataset was used for training or tuning.
+typical failure: `أخباركم` was read as `كا`. No image from this dataset was used to train or tune that reader.
+
+**A reader that does not cut letters.** [`scripts/p14_word_reader.py`](../../scripts/p14_word_reader.py) trains a small CNN + LSTM
+(868 thousand weights, from scratch, CTC loss) on whole handwritten words from the same dataset:
+
+| Test block: 2,212 images of 558 words, none seen in training | Word accuracy (95% interval) | Character error rate |
+|---|---:|---:|
+| Word reader, no vocabulary | **57.0% (54.2 to 59.9)** | **11.6%** |
+
+Rows were split in blocks, 240 rows were dropped at each border, and every training image whose spelling occurs in validation or test was
+removed. The epoch was chosen on validation (51.2% there), and the test block was read once. Limits: the dataset does not say who wrote which
+form, so some test writers may also be in training; letters that differ only by hamza, madda or final form count as the same; and it has not
+been tried on phone photos or lines of text. It is an experiment beside project 14's pipeline, which still follows the brief. Results:
+[`P14_WORD_READER.json`](../../reports/P14_WORD_READER.json), from [this GitHub run](https://github.com/Forzanmo/cv-project-port/actions/runs/51148472696).
 
 Three things in that table are worth reading carefully rather than skipping.
 

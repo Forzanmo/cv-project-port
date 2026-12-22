@@ -96,6 +96,7 @@ classifier (frozen MobileNetV2 and a trained head, the method of lab 11) exporte
 > - **Real datasets:** projects 7 (aerial car-park stills; their source repository was not recorded), 13, 14, 15, 17
 >   and 18 ([results](#results-on-real-data)). Project 14's headline words are composed from isolated real letters. On 1,000
 >   real handwritten words it reads **0.1%** ([`P14_HANDWRITING.json`](reports/P14_HANDWRITING.json)): it does not read joined writing.
+>   A separate reader trained on whole handwritten words gets 57.0% of unseen words right ([`P14_WORD_READER.json`](reports/P14_WORD_READER.json)).
 > - **Public footage (not self-captured):** project 2 on two daytime Udacity dashcam clips (lane-found rate and centre
 >   stability only: no ground truth, no night clip), and project 16 on a public car-park aisle clip, not a road or
 >   junction, 4 vehicles, cars only: 12 counted vs 4 true (+200%), because background subtraction cuts each car into
@@ -251,7 +252,9 @@ trimmed to their ink, but letters cut out of a word arrived with a loose border 
 way, with the same classifier and the same 200 words, moves random letter strings from 20.0% to 47.5% and letters read
 inside words from 61.8% to 76.3% (character error rate 0.238, word error rate 0.525). Real words: 49.5% without lexicon, 83.5% with a 2000-word closed-vocabulary lexicon.
 Every test word is in that lexicon, so 83.5% is not open OCR accuracy. All these words are composed from isolated AHCD letters. On real
-joined handwriting this reader gets 0.1% of words right.@@READER_README@@
+joined handwriting this reader gets 0.1% of words right. A separate
+word reader that does not cut letters, trained on real handwriting, gets **57.0%** of 2,212 images of unseen words right
+([method and limits](projects/m3_deep_vision/README.md#project-14-on-real-handwriting)).
 
 | # | Project | Dataset | Classical baseline | Frozen MobileNetV3 |
 |---|---|---|---|---|

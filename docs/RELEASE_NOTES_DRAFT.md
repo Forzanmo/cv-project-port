@@ -7,7 +7,8 @@ GitHub Actions passes on the commit being tagged. `v1.0.0-submission` stays as i
 
 **Results**
 - Project 14: a trimming mismatch was fixed, so words composed from separate letters went from 20.0% to 47.5%. Real joined handwriting was
-  measured for the first time: 0.1%.@@READER_NOTES@@
+  measured for the first time: 0.1%. A separate word reader trained on real handwriting
+  reads 57.0% of unseen words (`scripts/p14_word_reader.py`).
 - Project 15: artefact features reach 60.0% balanced accuracy with JPEG settings controlled. Still weak.
 - Project 16: a comparison tracker and a choice by scene cut the count error on 40 unused synthetic scenes from 62 to 43. The project's
   own counter is unchanged and still counts 12 vehicles for 4 on a public clip.

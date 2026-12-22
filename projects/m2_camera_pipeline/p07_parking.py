@@ -205,7 +205,10 @@ def sample_clip(video, max_frames):
         if len(frames) == max_frames or not cap.grab():
             break
         if i % step == 0:
-            frames.append(cap.retrieve()[1])
+            ok, frame = cap.retrieve()
+            if not ok:
+                raise ValueError(f"frame {i} of {video} could not be decoded")
+            frames.append(frame)
     cap.release()
     return frames
 
