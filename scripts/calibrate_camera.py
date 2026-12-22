@@ -25,13 +25,18 @@ ap.add_argument("--rows", type=int, default=6)
 ap.add_argument("--square-mm", type=float, default=25.0)
 ap.add_argument("--out", default="calibration.npz")
 a = ap.parse_args()
+if not a.out.endswith(".npz"):
+    a.out += ".npz"          # np.savez adds it anyway; report the real name
 
 paths = sorted(p for e in ("jpg", "jpeg", "png") for p in glob.glob(os.path.join(a.folder, f"*.{e}")))
 images = [cv2.imread(p) for p in paths]
+sizes = {(i.shape[1], i.shape[0]) for i in images if i is not None}
+if len(sizes) > 1:
+    sys.exit(f"photos have different pixel sizes {sorted(sizes)}; calibrate one size and orientation at a time")
 K, dist, rms, used = geometry.calibrate_from_checkerboards([i for i in images if i is not None],
                                                            (a.cols, a.rows), a.square_mm)
 if K is None:
     sys.exit(f"only {used} usable images; need at least 3 with the whole board visible")
-np.savez(a.out, K=K, dist=dist, rms=rms)
+np.savez(a.out, K=K, dist=dist, rms=rms, size=np.array(sizes.pop()))
 print(f"used {used}/{len(images)} images, RMS reprojection error {rms:.3f} px, saved {a.out}")
 print("K =\n", np.round(K, 1))

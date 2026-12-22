@@ -25,6 +25,8 @@ from . import classical
 
 # From reports/P16_TRACKER_SELECTION.json (a test checks they agree).
 KALMAN_CONFIG = {"history": 300, "stack_gap": 0.5, "gain": False}
+# From reports/P16_SCENE_SELECTION.json (a test checks they agree).
+ELONGATION_THRESHOLD = 0.5
 
 
 def even_exposure(frames):
@@ -168,11 +170,58 @@ def count_crossings(boxes_per_frame, frame_height, line_y):
     return seen
 
 
-def count_video(path, line_y_frac=0.62, max_frames=100000):
+def original_crossings(boxes_per_frame, frame_height, line_y):
+    """``{"down": n, "up": n}`` from per-frame boxes with project 16's own centroid tracker."""
+    from projects.m4_motion_segmentation import p16_vehicle_counter as p16
+    tracker, seen = p16.Tracker(), {"down": 0, "up": 0}
+    for boxes in boxes_per_frame:
+        for (x, y, w, h), tid in tracker.update(boxes).items():
+            t = tracker.tracks[tid]
+            if y > 2 and y + h < frame_height - 2 and min(w, h) >= 8:
+                t["cls"].append(0)
+            direction = p16.crossing_direction(t["prev"][1], t["c"][1], line_y)
+            if direction and not t["counted"] and t["cls"]:
+                t["counted"] = True
+                seen[direction] += 1
+    return seen
+
+
+def elongation(boxes_per_frame, frame_height):
+    """Median height/width of the boxes fully in view, before any joining; None without boxes.
+
+    It measures the comparison tracker's own assumption: vehicles longer than wide that
+    travel up or down the frame."""
+    r = [h / w for boxes in boxes_per_frame for x, y, w, h in boxes if y > 2 and y + h < frame_height - 2]
+    return float(np.median(r)) if r else None
+
+
+def choose_tracker(value):
+    """"kalman" when the clip fits the comparison tracker's assumption, else "centroid"."""
+    return "kalman" if value is not None and value >= ELONGATION_THRESHOLD else "centroid"
+
+
+def count_frames(frames, line_y, tracker="auto"):
+    """Count crossings with "kalman", "centroid", or "auto" (chosen from the shape of the
+    moving regions, never from a count)."""
+    from projects.m4_motion_segmentation import p16_vehicle_counter as p16
+    if tracker not in ("auto", "kalman", "centroid"):
+        raise ValueError(f"tracker must be auto, kalman or centroid, not {tracker!r}")
+    height, value, raw = frames[0].shape[0], None, None
+    if tracker != "centroid":
+        raw = detect_whole(frames, KALMAN_CONFIG["history"], 0.0, KALMAN_CONFIG["gain"])
+        value = elongation(raw, height)
+    used = choose_tracker(value) if tracker == "auto" else tracker
+    if used == "kalman":
+        seen = count_crossings([stack_fragments(b, KALMAN_CONFIG["stack_gap"]) for b in raw], height, line_y)
+    else:
+        seen = original_crossings(p16.detect(frames), height, line_y)
+    return {"tracker": used, "elongation": None if value is None else round(value, 3),
+            "counted_total": sum(seen.values()), "counted_down": seen["down"], "counted_up": seen["up"]}
+
+
+def count_video(path, line_y_frac=0.62, max_frames=100000, tracker="auto"):
     """Count the vehicles crossing one horizontal line in a fixed-camera clip."""
     from projects.m4_motion_segmentation.p16_vehicle_counter import read_video
     frames, fps = read_video(path, max_frames=max_frames)
-    height = frames[0].shape[0]
-    seen = count_crossings(detect_whole(frames, **KALMAN_CONFIG), height, int(height * line_y_frac))
-    return {"counted_total": sum(seen.values()), "counted_down": seen["down"], "counted_up": seen["up"],
-            "frames_read": len(frames), "fps": fps}
+    out = count_frames(frames, int(frames[0].shape[0] * line_y_frac), tracker)
+    return {**out, "frames_read": len(frames), "fps": fps}

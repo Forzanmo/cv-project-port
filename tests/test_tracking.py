@@ -88,3 +88,22 @@ def test_count_video_reads_a_clip_and_reports_both_directions(tmp_path):
     assert (m["counted_down"], m["counted_up"], m["frames_read"]) == (1, 0, 50)
     with pytest.raises(FileNotFoundError):
         T.count_video(tmp_path / "missing.mp4")
+
+
+def test_the_tracker_choice_follows_vehicle_shape_and_its_recorded_threshold():
+    rec = json.loads((ROOT / "reports" / "P16_SCENE_SELECTION.json").read_text(encoding="utf-8"))
+    assert T.ELONGATION_THRESHOLD == rec["threshold"]
+    assert not set(rec["tuning_seeds"]) & set(rec["held_out_seeds"])
+    tall, wide = [[(10, 50, 20, 60)]] * 5, [[(10, 50, 60, 20)]] * 5
+    assert T.choose_tracker(T.elongation(tall, 400)) == "kalman"
+    assert T.choose_tracker(T.elongation(wide, 400)) == "centroid"
+    assert T.choose_tracker(T.elongation([[], []], 400)) == "centroid"         # nothing moved
+    assert T.elongation([[(10, 0, 20, 60)]], 400) is None                      # still entering the view
+
+
+def test_auto_reports_the_count_of_the_tracker_it_names():
+    frames, truth = synth.traffic_clip(60, seed=61)
+    auto = T.count_frames(frames, truth["line_y"])
+    assert auto == {**T.count_frames(frames, truth["line_y"], auto["tracker"]), "elongation": auto["elongation"]}
+    with pytest.raises(ValueError):
+        T.count_frames(frames, truth["line_y"], "best")

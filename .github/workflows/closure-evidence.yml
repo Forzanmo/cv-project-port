@@ -1,0 +1,82 @@
+name: Handwriting and tracker evidence
+
+# Two evaluations that need nothing but public data, so anyone can repeat them:
+#   handwriting  project 14's reader on real handwritten words
+#   trackers     project 16's tracker choice on unused synthetic seeds and two public clips
+# Results are uploaded as artifacts; nothing is committed from here.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/closure-evidence.yml'
+      - 'scripts/p14_handwriting.py'
+      - 'scripts/p16_scene_select.py'
+      - 'requirements.txt'
+      - 'requirements-torch.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  handwriting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CVKIT_BACKBONE: torch
+      CVKIT_BACKBONE_STRICT: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies (CPU torch)
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-torch.txt pyarrow==27.0.0
+      - name: Download AHCD (training letters) and the handwriting set, pinned and checked
+        run: |
+          set -euo pipefail
+          mkdir -p data/ahcd data/egyptian_handwriting
+          curl -fsSL --retry 3 -o /tmp/ahcd.zip \
+            "https://github.com/mloey/Arabic-Handwritten-Characters-Dataset/raw/13dd6509a70442d5cb81a687c4dbb28d5de78882/Arabic%20Handwritten%20Characters%20Dataset%20CSV.zip"
+          echo "3dcf2ed8f57a5914078929a53a6302aeb1b065ffec5f0dd92b3b463a121d0161  /tmp/ahcd.zip" | sha256sum -c -
+          unzip -q -o /tmp/ahcd.zip -d data/ahcd
+          f=data/egyptian_handwriting/egy_handwriting_dataset_set1.parquet
+          curl -fsSL --retry 3 -o "$f" \
+            "https://huggingface.co/datasets/OmarMDiab/Egyptian-Handwriting-Dataset/resolve/e84a1fca72c4bfb7c8e1ab9575eb65f4c219d1a1/data/egy_handwriting_dataset_set1.parquet"
+          echo "b1b290e846a084dd96f8afacd17023a27706bb6fd91f977af072d8aa079c142c  $f" | sha256sum -c -
+      - run: python scripts/p14_handwriting.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: handwriting
+          path: reports/P14_HANDWRITING.json
+          if-no-files-found: error
+
+  trackers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt
+      - name: Download the two public clips (CC BY 4.0), pinned and checked
+        run: |
+          set -euo pipefail
+          mkdir -p data/captures/p16_vehicle_counter data/captures_public
+          base=https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master
+          curl -fsSL --retry 3 -o data/captures/p16_vehicle_counter/car-detection.mp4 $base/car-detection.mp4
+          curl -fsSL --retry 3 -o data/captures_public/person-bicycle-car-detection.mp4 $base/person-bicycle-car-detection.mp4
+          sha256sum -c - <<'SUMS'
+          d31e0ebf194cc16e50eea784e7c3b0b1bb7976a4fb9b3fec26cb92a6704cca34  data/captures/p16_vehicle_counter/car-detection.mp4
+          452b11b7e0efbd019f1d9570d0c790e90416ad4ad29eec6003872d08443140ef  data/captures_public/person-bicycle-car-detection.mp4
+          SUMS
+      - run: python scripts/p16_scene_select.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trackers
+          path: reports/P16_SCENE_SELECTION.json
+          if-no-files-found: error

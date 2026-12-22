@@ -30,7 +30,7 @@ def main():
     from projects.m4_motion_segmentation import p16_vehicle_counter as p16
     from scripts.p16_tracker_select import count_original
     t0 = time.time()
-    new = tracking.count_video(CLIP)
+    new = tracking.count_video(CLIP, tracker="kalman")
     t1 = time.time()
     frames, _ = p16.read_video(CLIP, max_frames=100000)
     height = frames[0].shape[0]

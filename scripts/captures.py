@@ -1,7 +1,7 @@
 """Check and run the self-captured data the Tier 1-2 briefs ask for.
 
 Put your own photos and clips under ``data/captures/`` (git-ignored), one folder per
-project, as listed in ``CAPTURE_SPEC`` below and in docs/CAPTURE_CHECKLISTS.md. Then:
+project, as listed in ``CAPTURE_SPEC`` below and in docs/OWNER_CAPTURE_CHECKLIST.md. Then:
 
     python scripts/captures.py check   # counts, unreadable files, duplicates, GPS in EXIF
     python scripts/captures.py run     # runs each project on every capture you supplied
@@ -11,7 +11,9 @@ content). ``run`` writes ``reports/CAPTURED_RESULTS.md`` and ``reports/captured_
 Optional ground truth goes in ``truth.csv`` inside a project folder, with a ``file`` column
 and any of: ``true_value_egp`` (4), ``true_diameter_mm`` (8), ``expected_text`` (9),
 ``true_count`` (16). Rows with truth get an error column; rows without are marked
-"no ground truth", never scored.
+"no ground truth", never scored. ``calibration*.npz`` files in the captures folder (made
+by ``scripts/calibrate_camera.py``) are passed to the projects that accept one (7, 8 and 12),
+but only when the calibration photos had the same pixel size as the capture.
 
 Nothing here invents data: a project with no captures is listed as missing.
 """
@@ -138,6 +140,26 @@ def _truth(folder: Path):
         return {row["file"]: row for row in csv.DictReader(fh)}
 
 
+def _calibration_for(item: Path):
+    """The calibration made at this capture's pixel size, or None. Intrinsics are in pixels,
+    so a photo calibration would bend a video frame of another size the wrong way."""
+    import cv2
+    import numpy as np
+    if item.suffix.lower() in IMG:
+        frame = cv2.imread(str(item))
+    elif item.suffix.lower() in VID:
+        frame = cv2.VideoCapture(str(item)).read()[1]
+    else:
+        return None
+    if frame is None:
+        return None
+    for path in sorted(CAPTURES.glob("calibration*.npz")):
+        with np.load(path, allow_pickle=False) as z:
+            if "size" in z.files and tuple(int(v) for v in z["size"]) == (frame.shape[1], frame.shape[0]):
+                return str(path)
+    return None
+
+
 def _call(project, **kw):
     sig = inspect.signature(project.run).parameters
     return project.run(**{k: v for k, v in kw.items() if k in sig and v is not None})
@@ -168,6 +190,7 @@ def run():
             if pid == 9 and kw.get("expected_text"):
                 kw["run_ocr"] = True
             try:
+                kw["calibration"] = _calibration_for(it)      # dropped by _call where not accepted
                 r = _call(project, **kw)
                 m, summary, ok = r.metrics, r.summary, True
             except Exception as exc:  # noqa: BLE001 - a failure is a result, recorded as such

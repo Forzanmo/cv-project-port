@@ -79,7 +79,7 @@ def test_limitations_html_is_the_readme_box():
     html = _builder().limitations_html()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "Data limitations" in readme
-    assert "12 counted vs 4 true (+200%)" in html and "TA accepted synthetic data" in html
+    assert "12 counted vs 4 true (+200%)" in html and "is not documented yet" in html
     assert "<script" not in html.lower()
 
 

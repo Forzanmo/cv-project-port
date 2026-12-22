@@ -1,5 +1,15 @@
 # Final improvement report (22 December 2026)
 
+> **Closure update, same day.** Pull request #4 is merged (`4f2dbd1`). The current score, 84/100, and the release gates are in
+> [`FINAL_SUBMISSION_AUDIT.md`](FINAL_SUBMISSION_AUDIT.md); sections C, E and F below describe the state before it. New results,
+> both from [run 51128113878](https://github.com/Forzanmo/cv-project-port/actions/runs/51128113878):
+>
+> | Project | Result | Meaning |
+> |---|---|---|
+> | 14 | **0.1%** word accuracy on 1,000 real handwritten words; 48.6% on the same words composed from separate letters | The reader cannot read joined writing. Section B's word scores are for composed words only |
+> | 16 | Count error on 40 unused synthetic scenes: 62 project pipeline, 61 comparison tracker, **43** chosen by scene | `tracking.count_video` chooses by scene; on the junction the project pipeline is still best (18 against 20) |
+> | 16 | Independent public clip, 2 cars and 1 pedestrian crossing: project pipeline 7, chosen by scene 4 | Better, but pedestrians are counted too |
+
 Branch `final-improvement-sprint`, started from `8f464b8`. Every before and after number is generated from the committed
 result files into [`FINAL_EXPERIMENT_COMPARISON.json`](../reports/FINAL_EXPERIMENT_COMPARISON.json).
 
@@ -39,7 +49,7 @@ Projects 15 and 16 were measured locally on CPU, because their data is not avail
 
 **Project 14.** The classifier trained on letters trimmed to their ink, but letters cut from a word kept a loose border and
 looked smaller. They are now trimmed the same way. Character error rate is 0.238 and word error rate 0.525. *Limits:* words
-are composed from isolated letters; accuracy on real connected handwriting is unknown.
+are composed from isolated letters; accuracy on real connected handwriting was measured afterwards and is 0.1%.
 
 **Project 18.** Penalty and threshold come from five-fold cross-validation on the training images; a test checks that the test
 labels cannot influence them. ROC-AUC 0.804, PR-AUC 0.593, Brier score 0.178. Caught by grade 1 to 4: 73.3%, 83.3%, 100%,
@@ -134,6 +144,6 @@ The model gains move the total little, because the rubric's largest gap is real 
 ## G. GitHub handoff
 
 - Branch: https://github.com/Forzanmo/cv-project-port/tree/final-improvement-sprint
-- Draft pull request: https://github.com/Forzanmo/cv-project-port/pull/4 (not merged; `v1.0.0-submission` untouched; repository still private)
+- Draft pull request: https://github.com/Forzanmo/cv-project-port/pull/4 (merged as `4f2dbd1`; `v1.0.0-submission` untouched; repository still private)
 - Updated: [README](../README.md), [compliance](COMPLIANCE.md), [dataset register](DATASET_REGISTER.md),
   [traceability](SUBMISSION_TRACEABILITY.csv), [checklist](SUBMISSION_CHECKLIST.md), [remaining actions](REMAINING_ACTIONS.md)
