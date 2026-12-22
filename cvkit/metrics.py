@@ -78,6 +78,15 @@ def roc_auc(y_true, scores, positive: int = 1) -> float:
     return float((ranks[y == 1].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))
 
 
+def average_precision(y_true, scores, positive: int = 1) -> float:
+    """Area under the precision-recall curve (average precision); nan without positives."""
+    y = (np.asarray(y_true) == positive).astype(int)
+    if y.sum() == 0:
+        return float("nan")
+    from sklearn.metrics import average_precision_score
+    return float(average_precision_score(y, np.asarray(scores, float)))
+
+
 def binary_report(y_true, y_pred, scores=None, positive: int = 1) -> dict:
     """Full two-class report: the clinical names alongside the ML ones.
 
