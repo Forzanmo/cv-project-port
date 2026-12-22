@@ -1,0 +1,45 @@
+name: Handwritten word reader
+
+# Trains scripts/p14_word_reader.py on public handwriting and tests it on unseen words.
+# About half an hour, so it does not run on main. The report is uploaded; nothing is committed from here.
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - '.github/workflows/word-reader.yml'
+      - 'scripts/p14_word_reader.py'
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies (CPU torch)
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-torch.txt pyarrow==27.0.0
+      - name: Download the handwriting set, pinned and checked
+        run: |
+          set -euo pipefail
+          mkdir -p data/egyptian_handwriting
+          f=data/egyptian_handwriting/egy_handwriting_dataset_set1.parquet
+          curl -fsSL --retry 3 -o "$f" \
+            "https://huggingface.co/datasets/OmarMDiab/Egyptian-Handwriting-Dataset/resolve/e84a1fca72c4bfb7c8e1ab9575eb65f4c219d1a1/data/egy_handwriting_dataset_set1.parquet"
+          echo "b1b290e846a084dd96f8afacd17023a27706bb6fd91f977af072d8aa079c142c  $f" | sha256sum -c -
+      - run: python -m pytest -q tests/test_p14_word_reader.py
+      - run: python -u scripts/p14_word_reader.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: word-reader
+          path: reports/P14_WORD_READER.json
+          if-no-files-found: error
