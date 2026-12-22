@@ -191,6 +191,25 @@ def occupancy_chart(rates, width=640, height=240):
     return img
 
 
+def sample_clip(video, max_frames):
+    """Evenly spaced frames. The clip is read twice so that only the sampled frames are held:
+    a five-minute 1080p clip decoded whole would need tens of gigabytes."""
+    cap, n = cv2.VideoCapture(video), 0
+    while cap.grab():
+        n += 1
+    cap.release()
+    if not n:
+        raise FileNotFoundError(video)
+    step, frames, cap = max(n // max_frames, 1), [], cv2.VideoCapture(video)
+    for i in range(n):
+        if len(frames) == max_frames or not cap.grab():
+            break
+        if i % step == 0:
+            frames.append(cap.retrieve()[1])
+    cap.release()
+    return frames
+
+
 @register(
     id=7, slug="parking_occupancy", title="Smart Parking Occupancy Counter", tier=2,
     milestone="m2_camera_pipeline",
@@ -219,17 +238,7 @@ def run(video=None, stills=None, bays=None, calibration=None, cue="both", max_fr
         if not bays:
             raise ValueError("bays is required with a real clip: 'x,y,w,h;x,y,w,h;...'")
         boxes = [tuple(int(v) for v in b.split(",")) for b in bays.split(";")]
-        cap, raw = cv2.VideoCapture(video), []
-        while True:
-            ok, f = cap.read()
-            if not ok:
-                break
-            raw.append(f)
-        cap.release()
-        if not raw:
-            raise FileNotFoundError(video)
-        step = max(len(raw) // max_frames, 1)
-        frames = raw[::step][:max_frames]
+        frames = sample_clip(video, max_frames)
     else:
         frames, boxes, truth = synth.parking_clip(30, 8, seed)
     frames = [harsh.degrade(f, condition, seed + i) for i, f in enumerate(frames)]

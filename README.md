@@ -6,8 +6,9 @@ course's labs, built on one shared toolkit, [`cvkit`](cvkit). Every pipeline is 
 come with their provenance (commit, dataset SHA-256, seed), and CI re-runs the 18 projects and the eight classical labs on every push.
 Where a number comes from a synthetic scene, it says so.
 
-**Live demo:** [static-publish.vercel.app](https://static-publish.vercel.app): the ISP and flower classifier run in your
-browser, next to all 18 projects and their evidence.
+**Live demo:** [static-publish.vercel.app](https://static-publish.vercel.app): two interactive demos run in your
+browser (project 11's ISP and Lab 11's flower classifier). The other projects are shown there as recorded results, not run.
+Its Code and Evidence links need access to this private repository.
 
 ## Architecture
 
@@ -249,8 +250,8 @@ training letters, which lowered it from 25.0% to 20.0%. On 22 December a mismatc
 trimmed to their ink, but letters cut out of a word arrived with a loose border and looked smaller. Trimming them the same
 way, with the same classifier and the same 200 words, moves random letter strings from 20.0% to 47.5% and letters read
 inside words from 61.8% to 76.3% (character error rate 0.238, word error rate 0.525). Real words: 49.5% without lexicon, 83.5% with a 2000-word closed-vocabulary lexicon.
-Every test word is in that lexicon, so 83.5% is not open OCR accuracy. All words are real spellings drawn from isolated AHCD letters: accuracy on
-real connected handwriting has not been measured.
+Every test word is in that lexicon, so 83.5% is not open OCR accuracy. All these words are composed from isolated AHCD letters. On real
+joined handwriting this reader gets 0.1% of words right.@@READER_README@@
 
 | # | Project | Dataset | Classical baseline | Frozen MobileNetV3 |
 |---|---|---|---|---|

@@ -41,10 +41,10 @@ All folders below are inside `data/captures/`, which Git ignores.
 
 | ☐ | What | Minimum | Conditions | Ground truth you write down | Save as | Requirement |
 |---|---|---|---|---|---|---|
-| ☐ | **Vehicles at a junction** (project 16) | 1 clip of 1 to 3 minutes *(suggested)* | Phone fixed on a footbridge or at a window; vehicles cross the frame from top to bottom or bottom to top | Count twice by hand every vehicle crossing a line 62% of the way down the frame: `truth.csv`: `file,true_count` | `p16_vehicle_counter/junction.mp4` | Project 16 data |
+| ☐ | **Vehicles at a junction** (project 16) | 3 clips of up to 20 seconds *(suggested)* | Phone fixed on a footbridge or at a window; vehicles cross the frame from top to bottom or bottom to top | Only the first 600 frames are read (20 s at 30 frames per second); a longer clip is counted but not scored. Count twice by hand every vehicle crossing a line 62% of the way down the frame: `truth.csv`: `file,true_count` | `p16_vehicle_counter/junction1.mp4`, `junction2.mp4`, `junction3.mp4` | Project 16 data |
 | ☐ | **Vehicle crops** (project 16) | 200 in total | Cut from your own clip | The folder name is the label | `p16_vehicle_counter/crops/car/`, `bus/`, `truck/`, `motorcycle/` | Project 16 classifier ("a few hundred labeled vehicle crops") |
-| ☐ | **Car park** (project 7) | 1 clip of 5 minutes *(suggested)* | From a window, camera fixed, cars arriving or leaving | `bays.txt`: one `x,y,w,h` per bay in pixels, separated by `;` | `p07_parking/carpark.mp4` | Project 7 data |
-| ☐ | **Road, day and night** (project 2) | 2 clips of 20 to 60 s *(suggested)* | Phone mounted; a passenger handles it, never the driver | None; note where the lane is lost | `p02_lane_detector/day.mp4`, `night.mp4` | Project 2 data and stretch |
+| ☐ | **Car park** (project 7), optional: a public dataset is allowed and already used | 1 clip of 5 minutes *(suggested)* | From a window, camera fixed, cars arriving or leaving | `bays.txt`: one `x,y,w,h` per bay in pixels, separated by `;` | `p07_parking/carpark.mp4` | Project 7 data |
+| ☐ | **Road, day and night** (project 2), optional: public clips are allowed and already used by day | 2 clips of 20 to 60 s *(suggested)* | Phone mounted; a passenger handles it, never the driver | None; note where the lane is lost | `p02_lane_detector/day.mp4`, `night.mp4` | Project 2 data and stretch |
 
 ## D. Optional extras
 

@@ -86,64 +86,20 @@
  "within_budget": true,
  "outside_repository": [
   {
-   "file": "102flowers.tgz",
-   "bytes": 344862509
-  },
-  {
-   "file": "archive (10).zip",
-   "bytes": 452107760
-  },
-  {
-   "file": "archive (8).zip",
-   "bytes": 25159080
-  },
-  {
-   "file": "archive (9).zip",
-   "bytes": 348994252
-  },
-  {
-   "file": "bloodmnist.npz",
-   "bytes": 35461855
-  },
-  {
-   "file": "bloodmnist_224.npz",
-   "bytes": 1540731655
-  },
-  {
-   "file": "bloodmnist_64.npz",
-   "bytes": 156251765
-  },
-  {
    "file": "boxes.tar.gz",
    "bytes": 36525926
-  },
-  {
-   "file": "chestmnist_128.npz",
-   "bytes": 1426132371
   },
   {
    "file": "images.tar.gz",
    "bytes": 7831395
   },
   {
-   "file": "plant32.npz",
-   "bytes": 207797699
-  },
-  {
    "file": "plantvillage_deeplearning_paper_dataset.7z",
    "bytes": 824169630
-  },
-  {
-   "file": "pneumoniamnist.npz",
-   "bytes": 4170669
-  },
-  {
-   "file": "retinamnist.npz",
-   "bytes": 3291041
   }
  ],
- "outside_repository_bytes": 5413487607,
- "all_storage_bytes": 6816987303,
+ "outside_repository_bytes": 868526951,
+ "all_storage_bytes": 2272026647,
  "all_storage_within_budget": false,
- "generated_utc": "2026-12-22 17:57 UTC"
+ "generated_utc": "2026-12-22 19:33 UTC"
 }
