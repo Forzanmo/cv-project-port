@@ -1,4 +1,4 @@
-"""Choose the settings of project 16's "kalman" path on synthetic tuning seeds only.
+"""Choose the settings of project 16's comparison tracker (``cvkit/tracking.py``) on synthetic tuning seeds only.
 
 Two kinds of tuning scene are used: ``synth.traffic_clip`` (the junction: blocks wider
 than long that can drive through each other) and ``synth.overhead_traffic_clip`` (long
@@ -8,8 +8,8 @@ chosen setting and the original centroid pipeline are then scored once on separa
 held-out seeds. The real clip is never read here.
 
 On the held-out seeds the chosen setting is better on the overhead scenes and worse on
-the junction, where joining stacked pieces merges different vehicles. ``run`` therefore
-uses it for real clips only and keeps the original tracker for the junction.
+the junction, where joining stacked pieces merges different vehicles. It is therefore a
+separate arm; project 16 itself keeps its original tracker.
 
     python scripts/p16_tracker_select.py
 
@@ -34,21 +34,16 @@ HELD_OUT_SEEDS = tuple(range(40, 60))
 SCENES = ("junction", "overhead")
 
 
-def count(dets, H, line_y, original=False):
-    """Vehicles counted from per-frame boxes by the original tracker or the Kalman one.
-
-    Counting only: as in ``run``, a vehicle must have been fully in view once.
-    """
+def count_original(dets, H, line_y):
+    """Vehicles counted from per-frame boxes by project 16's own centroid tracker."""
     from projects.m4_motion_segmentation import p16_vehicle_counter as p16
-    tracker = p16.Tracker() if original else p16.KalmanTracker(line_y)
-    total = 0
+    tracker, total = p16.Tracker(), 0
     for boxes in dets:
         for (x, y, w, h), tid in tracker.update(boxes).items():
             t = tracker.tracks[tid]
             if y > 2 and y + h < H - 2 and min(w, h) >= 8:
                 t["cls"].append(0)
-            d = (p16.crossing_direction(t["prev"][1], t["c"][1], line_y) if original else tracker.crossing(tid))
-            if d and not t["counted"] and t["cls"]:
+            if p16.crossing_direction(t["prev"][1], t["c"][1], line_y) and not t["counted"] and t["cls"]:
                 t["counted"] = True
                 total += 1
     return total
@@ -59,7 +54,7 @@ def score_scene(job):
     subtraction runs once per (history, gain); only the box grouping differs after that."""
     import cv2
 
-    from cvkit import synth
+    from cvkit import synth, tracking
     from projects.m4_motion_segmentation import p16_vehicle_counter as p16
     cv2.setNumThreads(1)
     scene, seed, configs = job
@@ -67,12 +62,13 @@ def score_scene(job):
     H, line_y, raw, rows = frames[0].shape[0], truth["line_y"], {}, []
     for c in configs:
         if c is None:                                        # the original centroid pipeline
-            n = count(p16.detect(frames), H, line_y, original=True)
+            n = count_original(p16.detect(frames), H, line_y)
         else:
             key = (c["history"], c["gain"])
             if key not in raw:
-                raw[key] = p16.detect_whole(frames, c["history"], 0.0, c["gain"])
-            n = count([p16.stack_fragments(b, c["stack_gap"]) for b in raw[key]], H, line_y)
+                raw[key] = tracking.detect_whole(frames, c["history"], 0.0, c["gain"])
+            boxes = [tracking.stack_fragments(b, c["stack_gap"]) for b in raw[key]]
+            n = sum(tracking.count_crossings(boxes, H, line_y).values())
         rows.append({"scene": scene, "seed": seed, "true": truth["total"], "counted": n})
     return rows
 

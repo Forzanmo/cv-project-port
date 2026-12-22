@@ -1,25 +1,7 @@
 """Project 16 -- Cairo Junction Vehicle Counter & Classifier (Tier 3).
 
-MOG2 background subtraction + morphology -> tracking -> line-crossing counter ->
-frozen-feature classifier on each detection crop -> per-class tallies.
-
-Two trackers
-------------
-``tracker="centroid"`` is the original course pipeline: a 20-frame MOG2 memory and
-nearest-centroid matching. With that memory MOG2 accepts a new colour as background
-after about two frames, so a slow vehicle dissolves into scattered pieces and each
-piece is counted. ``tracker="kalman"`` keeps MOG2 but gives it a longer
-memory, evens out camera exposure, joins pieces stacked along the direction of
-travel, predicts each track with a constant-velocity Kalman filter, matches with the
-Hungarian algorithm, drops lost tracks, and counts a track only once it has been
-seen clearly on both sides of the line. Its settings (``KALMAN_CONFIG``) were chosen
-by ``scripts/p16_tracker_select.py`` on synthetic tuning seeds only. It assumes vehicles
-longer than wide that travel up or down the frame.
-
-``tracker="auto"`` (default) uses "kalman" for a real clip and "centroid" for the
-synthetic junction, whose blocks are wider than long and can drive through each other,
-so joining stacked pieces there merges different vehicles.
-
+MOG2 background subtraction + morphology -> centroid tracking -> line-crossing
+counter -> frozen-feature classifier on each detection crop -> per-class tallies.
 Stretch done: rough speed from frame-to-frame displacement and a metres-per-pixel
 scale derived from the camera calibration.
 
@@ -51,10 +33,6 @@ WORK_WIDTH = 820
 # vehicle. Chosen by scripts/p16_merge_select.py on synthetic tuning seeds only; the
 # choice and every candidate's error are in reports/P16_MERGE_SELECTION.json.
 MERGE_GAP_PX = 0
-# Settings of the "kalman" path. history, stack_gap and gain come from the committed
-# selection in reports/P16_TRACKER_SELECTION.json (a test checks they agree).
-KALMAN_CONFIG = {"history": 300, "stack_gap": 0.5, "gain": False}
-TRACKERS = ("auto", "kalman", "centroid")
 
 
 def crossing_direction(prev_y, y, line_y):
@@ -159,7 +137,7 @@ def crops_from_folder(root, size=48):
     return crops, labels, sizes
 
 
-def train_classifier(seeds=(11, 12, 13, 14), crops_dir=None, detector=None):
+def train_classifier(seeds=(11, 12, 13, 14), crops_dir=None):
     if crops_dir:
         got = crops_from_folder(crops_dir)
         if got is None:
@@ -176,7 +154,7 @@ def train_classifier(seeds=(11, 12, 13, 14), crops_dir=None, detector=None):
     crops, labels, sizes = [], [], []
     for s in seeds:
         frames, truth = synth.traffic_clip(40, seed=s)
-        for t, boxes in enumerate((detector or detect)(frames)):
+        for t, boxes in enumerate(detect(frames)):
             gt = [b for b in truth["boxes"] if b["frame"] == t]
             f = frames[t]
             for x, y, w, h in boxes:
@@ -225,132 +203,6 @@ def detect(frames):
     return out
 
 
-def even_exposure(frames):
-    """Scale each frame so its median brightness matches the clip's typical frame.
-
-    A camera on auto-exposure darkens the whole road when a white car fills the view,
-    which background subtraction would read as movement everywhere.
-    """
-    med = np.array([max(float(np.median(f[::4, ::4])), 1.0) for f in frames])
-    target = float(np.median(med))
-    return [f if abs(m - target) < 1 else cv2.convertScaleAbs(f, alpha=target / m) for f, m in zip(frames, med)]
-
-
-def stack_fragments(boxes, gap_frac, min_overlap=0.5):
-    """Join boxes that sit in one column and nearly touch along the direction of travel.
-
-    Two boxes join when they share at least ``min_overlap`` of the narrower one's
-    width and the vertical gap is at most ``gap_frac`` of the wider one's width.
-    Vehicles side by side share no width, so they are never joined.
-    """
-    boxes = [tuple(int(v) for v in b) for b in boxes]
-    if gap_frac <= 0:
-        return boxes
-    i = 0
-    while i < len(boxes):
-        ax, ay, aw, ah = boxes[i]
-        for j in range(len(boxes)):
-            if j == i:
-                continue
-            bx, by, bw, bh = boxes[j]
-            share = min(ax + aw, bx + bw) - max(ax, bx)
-            vgap = max(by - (ay + ah), ay - (by + bh))
-            if share >= min_overlap * min(aw, bw) and vgap <= gap_frac * max(aw, bw):
-                x0, y0 = min(ax, bx), min(ay, by)
-                boxes[i] = (x0, y0, max(ax + aw, bx + bw) - x0, max(ay + ah, by + bh) - y0)
-                del boxes[j]
-                i = -1          # the grown box may now reach others: start again
-                break
-        i += 1
-    return boxes
-
-
-def detect_whole(frames, history, stack_gap, gain, max_frame_share=0.6):
-    """Vehicle boxes per frame for the "kalman" path."""
-    if gain:
-        frames = even_exposure(frames)
-    sub = cv2.createBackgroundSubtractorMOG2(history=int(history), varThreshold=40, detectShadows=False)
-    out = []
-    for f in frames:
-        m = classical.clean_mask(sub.apply(f), 5, 9)
-        cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        boxes = [cv2.boundingRect(c) for c in cnts if cv2.contourArea(c) > 250]
-        # MOG2 calls the whole first frame foreground; no vehicle covers most of the view.
-        boxes = [b for b in boxes if b[2] * b[3] < max_frame_share * f.shape[0] * f.shape[1]]
-        out.append(stack_fragments(boxes, stack_gap))
-    return out
-
-
-class KalmanTracker:
-    """Constant-velocity tracks matched to boxes with the Hungarian algorithm."""
-
-    F = np.array([[1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 1, 0], [0, 0, 0, 1]], float)
-    H = np.array([[1, 0, 0, 0], [0, 1, 0, 0]], float)
-
-    def __init__(self, line_y, max_dist=60, max_missed=5, min_hits=3, margin=6):
-        self.line_y, self.max_dist, self.max_missed = line_y, max_dist, max_missed
-        self.min_hits, self.margin = min_hits, margin
-        self.tracks, self.next_id = {}, 0
-
-    def _start(self, c, box):
-        self.tracks[self.next_id] = {
-            "x": np.array([c[0], c[1], 0.0, 0.0]), "P": np.diag([50.0, 50.0, 200.0, 200.0]), "c": c, "prev": c,
-            "box": box, "hits": 1, "missed": 0, "side": 0, "counted": False, "cls": [], "hist": [c.copy()]}
-        self.next_id += 1
-        return self.next_id - 1
-
-    def update(self, boxes):
-        """Match this frame's boxes; returns ``{box: track id}``."""
-        from scipy.optimize import linear_sum_assignment
-        for t in self.tracks.values():
-            t["x"] = self.F @ t["x"]
-            t["P"] = self.F @ t["P"] @ self.F.T + np.diag([4.0, 4.0, 2.0, 2.0])
-        ids = list(self.tracks)
-        cs = [np.array([b[0] + b[2] / 2, b[1] + b[3] / 2]) for b in boxes]
-        assigned = {}
-        if ids and boxes:
-            cost = np.array([[np.linalg.norm(self.tracks[i]["x"][:2] - c) for c in cs] for i in ids])
-            # a box grows as its vehicle enters, moving its centre: allow for the box size
-            gate = np.array([[max(self.max_dist, 0.5 * max(b[2:])) for b in boxes] for _ in ids])
-            cost = np.where(cost <= gate, cost, 1e6)
-            for r, k in zip(*linear_sum_assignment(cost)):
-                if cost[r, k] < 1e6:
-                    t = self.tracks[ids[r]]
-                    S = self.H @ t["P"] @ self.H.T + np.eye(2) * 25.0
-                    K = t["P"] @ self.H.T @ np.linalg.inv(S)
-                    t["x"] = t["x"] + K @ (cs[k] - t["x"][:2])
-                    t["P"] = (np.eye(4) - K @ self.H) @ t["P"]
-                    t["prev"], t["c"], t["box"] = t["c"], cs[k], boxes[k]
-                    t["hist"].append(cs[k].copy())
-                    t["hits"] += 1
-                    t["missed"] = 0
-                    assigned[tuple(boxes[k])] = ids[r]
-        matched = set(assigned.values())
-        for i in ids:
-            if i not in matched:
-                self.tracks[i]["missed"] += 1
-                if self.tracks[i]["missed"] > self.max_missed:
-                    del self.tracks[i]
-        for b, c in zip(boxes, cs):
-            if tuple(b) not in assigned:
-                assigned[tuple(b)] = self._start(c, b)
-        return assigned
-
-    def crossing(self, tid):
-        """'down'/'up' the first time a confirmed track is clearly on the other side of the line."""
-        t = self.tracks[tid]
-        off = t["c"][1] - self.line_y
-        side = 0 if abs(off) < self.margin else (1 if off > 0 else -1)
-        if side == 0:
-            return None
-        if t["side"] == 0:
-            t["side"] = side
-        if side != t["side"] and t["hits"] >= self.min_hits:
-            t["side"] = side
-            return "down" if side > 0 else "up"
-        return None
-
-
 class Tracker:
     def __init__(self, max_dist=60):
         self.tracks, self.next_id, self.max_dist = {}, 0, max_dist
@@ -394,18 +246,13 @@ class Tracker:
             Param("camera_pitch_deg", "number", "Camera tilt from horizontal (90 = straight down)", default=35.0),
             Param("metres_per_pixel", "number", "Fallback ground scale when there is no calibration", default=0.06),
             Param("fps", "number", "Frame rate for speed", default=10.0),
-            Param("tracker", "string", "kalman: long-memory MOG2 + Kalman/Hungarian tracks; centroid: the original pipeline; "
-                  "auto: kalman for a real clip, centroid for the synthetic junction", default="auto"),
             Param("condition", "string", "clean|harsh_sun|night|shadow", default="clean"),
             Param("enhance", "boolean", "Apply the harsh-conditions stage", default=False),
             Param("seed", "integer", "Seed", default=0)],
 )
 def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibration=None,
         camera_height_m=6.0, camera_pitch_deg=35.0, metres_per_pixel=0.06, fps=10.0,
-        tracker="auto", condition="clean", enhance=False, seed=0) -> Result:
-    if tracker not in TRACKERS:
-        raise ValueError(f"tracker must be one of {TRACKERS}, not {tracker!r}")
-    tracker_name = tracker if tracker != "auto" else ("kalman" if video else "centroid")
+        condition="clean", enhance=False, seed=0) -> Result:
     if video:
         frames, video_fps = read_video(video, max_frames=int(max_frames))
         if video_fps and video_fps > 0:
@@ -432,11 +279,10 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
         scale_source = (f"calibration.npz (f={float((K[0, 0] + K[1, 1]) / 2):.0f} px, "
                         f"h={camera_height_m} m, pitch={camera_pitch_deg} deg, "
                         "image-centre scale)")
-    detector = detect if tracker_name == "centroid" else (lambda fs: detect_whole(fs, **KALMAN_CONFIG))
-    head, used, train_source = train_classifier(crops_dir=crops_dir, detector=detector)
-    dets = detector(frames)
+    head, used, train_source = train_classifier(crops_dir=crops_dir)
+    dets = detect(frames)
     pairs = []   # (predicted, true) class per counted vehicle, synthetic only
-    tracker = Tracker() if tracker_name == "centroid" else KalmanTracker(line_y)
+    tracker = Tracker()
     counts, speeds, vis_frames = {c: 0 for c in CLASSES}, [], []
     directions = {"down": 0, "up": 0}
     for t, (f, boxes) in enumerate(zip(frames, dets)):
@@ -452,8 +298,7 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
                 fe, _ = learn.extract_features([cv2.resize(crop, (48, 48))], "torch" if "mobilenet" in used else "classical")
                 fe = np.hstack([fe, footprint([(w, h)])])
                 tr["cls"].append(int(head.predict(fe)[0]))
-            direction = (crossing_direction(tr["prev"][1], tr["c"][1], line_y) if tracker_name == "centroid"
-                         else tracker.crossing(tid))
+            direction = crossing_direction(tr["prev"][1], tr["c"][1], line_y)
             if not tr["counted"] and direction and tr["cls"]:
                 cls = CLASSES[int(np.bincount(tr["cls"]).argmax())]
                 counts[cls] += 1
@@ -480,7 +325,7 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
                    "frames_read": len(frames), "frame_size": [int(w), int(h)], "fps_used": round(float(fps), 2),
                    "line_y": line_y, "counted_total": total, "counted_by_class": counts,
                    "counted_down": directions["down"], "counted_up": directions["up"],
-                   "merge_gap_px": MERGE_GAP_PX, "tracker": tracker_name, "work_width_px": WORK_WIDTH,
+                   "merge_gap_px": MERGE_GAP_PX, "work_width_px": WORK_WIDTH,
                    "ground_truth": "none supplied; counts are unverified",
                    "classifier_trained_on": train_source,
                    "mean_speed_kmh": round(float(np.mean(speeds)), 1) if speeds else None,
@@ -496,7 +341,7 @@ def run(video=None, line_y_frac=0.62, crops_dir=None, max_frames=600, calibratio
                "counted_total": total, "true_total": truth["total"],
                "count_error": abs(total - truth["total"]),
                "counted_down": directions["down"], "counted_up": directions["up"],
-               "merge_gap_px": MERGE_GAP_PX, "tracker": tracker_name,
+               "merge_gap_px": MERGE_GAP_PX,
                "counted_by_class": counts, "true_by_class": {c: tc.get(c, 0) for c in CLASSES},
                "class_correct_pct": round(100 * (1 - sum(per_class_err.values()) / max(2 * truth["total"], 1)), 1),
                "class_correct_pct_definition": "agreement of per-class tallies with the true tallies, not per-vehicle accuracy",

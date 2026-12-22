@@ -1,0 +1,14 @@
+{
+ "clip": "data/captures/p16_vehicle_counter/car-detection.mp4",
+ "clip_sha256": "d31e0ebf194cc16e50eea784e7c3b0b1bb7976a4fb9b3fec26cb92a6704cca34",
+ "shows": "public car-park aisle clip, not a road or junction, 4 vehicles, cars only",
+ "true_count": 4,
+ "frames_read": 377,
+ "comparison_tracker": {"counted_total": 7, "counted_down": 4, "counted_up": 3, "count_error": 3, "count_error_pct": 75.0},
+ "original_tracker": {"counted_total": 12, "counted_down": 7, "counted_up": 5, "count_error": 8, "count_error_pct": 200.0},
+ "measured": "22 December 2026, one local run per tracker, settings already fixed on synthetic seeds",
+ "code_measured": "commit 1458957, p16_vehicle_counter.run(video=..., tracker='kalman') and tracker='centroid'",
+ "recorded_by": "copied from that run's console output",
+ "not_done": "The tracker code was moved to cvkit/tracking.py afterwards. The clip has not been counted again from there.",
+ "limitations": "Not a blind test: the tracker was designed after studying how this clip fails. No class accuracy."
+}

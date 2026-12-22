@@ -69,17 +69,27 @@ hand: 4 cars, 2 moving down the frame and 2 moving up.
 
 | Public car-park aisle clip, not a road or junction, 4 vehicles, cars only | Counted | Hand count | Error |
 |---|---|---|---|
-| `car-detection.mp4`, 377 frames, line at y = 267 | 12 (7 down, 5 up) | 4 | +8 (+200%) |
+| Project pipeline, 377 frames, line at y = 267 | 12 (7 down, 5 up) | 4 | +8 (+200%) |
+| Comparison tracker, [`cvkit/tracking.py`](../../cvkit/tracking.py) | 7 (4 down, 3 up) | 4 | +3 (+75%) |
 
-**12 counted vs 4 true (+200%).** The counter now counts crossings in both directions. Instrumenting it on this clip
-showed why it over-counts: MOG2 background subtraction cuts each slow, plain-painted car into 3-5 boxes (windscreen,
-rear window, sunroof, bumper) while the body itself fades into the background model, and every box gets its own
-track and its own count. Merging nearby boxes was tried, but the gap was chosen on synthetic junction seeds only, and
-there every positive gap merged neighbouring vehicles and raised the count error
-([`P16_MERGE_SELECTION.json`](../../reports/P16_MERGE_SELECTION.json)), so merging is off; it was not retuned on this
-clip. The earlier figure, 8 counted vs 4 true, counted only downward crossings. The classifier is still trained on synthetic crops, so the
-class it gives each car is not evidence of anything, and no class accuracy is reported from this clip; real
-per-vehicle class accuracy needs labelled crops. No speed is reported: the scale is assumed, not calibrated.
+**12 counted vs 4 true (+200%).** The project pipeline over-counts because its 20-frame MOG2 memory accepts a new colour as
+background after about two frames: a slow car dissolves into pieces, and each piece gets a track and a count. The comparison
+tracker keeps MOG2 and adds a 300-frame memory, joining of pieces stacked along the direction of travel, Kalman prediction with
+Hungarian matching, removal of lost tracks, and counting only when a track has been clearly on both sides of the line.
+
+Its settings were chosen on synthetic tuning seeds and then scored once on 20 other seeds of each scene type
+([`P16_TRACKER_SELECTION.json`](../../reports/P16_TRACKER_SELECTION.json)):
+
+| Held-out synthetic scenes | True | Project pipeline: counted / total error | Comparison: counted / total error |
+|---|---|---|---|
+| Overhead view, long vehicles | 122 | 173 / 51 | 143 / 21 |
+| Junction, blocks wider than long that can overlap | 140 | 131 / 19 | 102 / 38 |
+
+The comparison tracker is worse on the junction, where joining stacked pieces merges different vehicles, so it is a
+separate arm (`tracking.count_video("clip.mp4")`) and not the default. Its one run on the real clip is recorded in
+[`P16_PUBLIC_CLIP_TRACKERS.json`](../../reports/P16_PUBLIC_CLIP_TRACKERS.json). The overhead scenes were written after studying how the real clip fails, so the clip is a check of the fix and
+not a blind test, and the settings were not retuned on it. The classifier is still trained on synthetic crops, so no
+class accuracy is reported from this clip; that needs labelled crops. No speed is reported: the scale is assumed.
 
 The speed estimate is now derived from the camera, not assumed. Pass `calibration=calibration.npz` (from
 `scripts/calibrate_camera.py`) with the mounting height and tilt, and the metres-per-pixel scale comes from the focal
