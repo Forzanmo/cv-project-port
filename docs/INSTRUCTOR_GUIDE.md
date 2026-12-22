@@ -1,7 +1,8 @@
 # Instructor guide
 
 CSE381 Computer Vision, MSA University. For Prof. Ghada Abdelhady and Eng. Youmna Ahmed. This page is the shortest way through the
-repository. **Status: not a final submission yet;** what is still open is at the end.
+repository. **Status: submission snapshot
+`v1.1.0-submission`, with some requirements still open.** They are listed at the end.
 
 ## In five minutes
 
@@ -12,7 +13,8 @@ repository. **Status: not a final submission yet;** what is still open is at the
 
 ## Run it
 
-Python 3.13. No dataset is needed: without one, each project uses a generated scene and says so.
+Python 3.13. No dataset is needed: without one, each project uses a generated scene and says so. If you received the ZIP, unpack it, open the
+`egypt-vision-lab` folder and start at `pip install`.
 
 ```bash
 git clone https://github.com/Forzanmo/cv-project-port
@@ -22,7 +24,7 @@ python app.py                   # all 18 projects in one local page
 python -m labs.run_all          # the eight labs that need no training
 ```
 
-`pytest` runs the whole test suite in about 13 minutes on a GitHub runner.
+`pytest` runs the whole test suite; with the other checks it takes about 13 minutes on a GitHub runner.
 
 ## Where each milestone is
 
@@ -58,5 +60,7 @@ The guide does not name the topics of two of Labs 5 to 9, so they have no module
 
 ## Still open
 
-Phone calibration, a RAW photo, own photos and clips, and four questions to the TA. The full list is
-[`REMAINING_ACTIONS.md`](REMAINING_ACTIONS.md).
+- Named in the guide: calibration of a real phone, a RAW photo for the mini-ISP, whether one repository is accepted, and two lab topics.
+- Named in the briefs: own photos or clips for projects 1, 3, 4, 5, 6, 8, 9, 10 and 12, and a junction clip for project 16.
+
+The full list is [`REMAINING_ACTIONS.md`](REMAINING_ACTIONS.md); the changes in this version are in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).

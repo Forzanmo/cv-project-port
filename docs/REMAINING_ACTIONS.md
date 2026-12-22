@@ -1,9 +1,11 @@
 # Submission checklist: only what needs you
 
+The current snapshot is published as `v1.1.0-submission` with these items open. Do not move that tag; publish later work as a new version.
+
 This is the one list of what is left. Everything on it needs your phone, your accounts, your judgement or the TA. Everything
 else is done; the evidence is in [`FINAL_SUBMISSION_AUDIT.md`](FINAL_SUBMISSION_AUDIT.md).
 
-## Must be settled before submitting
+## Required by the guide and still open
 
 - [ ] **1. Send the TA message** and record the dated answers in [`COMPLIANCE.md`](COMPLIANCE.md). Four questions: one repository or four, the
       topics of Labs 5 to 9, whether synthetic calibration is enough, and which GitHub accounts to invite. The text is in
@@ -39,6 +41,6 @@ Both are in [`OWNER_CAPTURE_CHECKLIST.md`](OWNER_CAPTURE_CHECKLIST.md) with coun
 - [ ] **12. Authorship.** Some commits are authored "Claude" and the later ones carry a co-author line. Follow the course's rules on
       declaring AI assistance; ask the TA if you are unsure.
 
-## Last step
+## After any of these
 
-- [ ] **13. Publish the release** when 1 to 4 are settled. The text is ready in [`RELEASE_NOTES_DRAFT.md`](RELEASE_NOTES_DRAFT.md).
+- [ ] **13. Publish a new version**, for example `v1.2.0-submission`, once GitHub Actions passes on `main`.

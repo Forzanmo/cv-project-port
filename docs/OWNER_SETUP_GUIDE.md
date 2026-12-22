@@ -50,5 +50,5 @@ repository can run workflows that use its secrets, so remove these two before in
 4. Confirm it: their name appears when you run `gh api repos/Forzanmo/cv-project-port/collaborators --jq ".[].login"`.
 
 A private repository owned by a personal account has no read-only role: collaborators can also push. The submitted
-version is protected by its tag, `v1.0.0-submission`, only as long as nobody moves it. If you want strictly read-only access,
-send a ZIP of the repository instead (**Code**, **Download ZIP**).
+version is protected by its tag, `v1.1.0-submission`, only as long as nobody moves it. If you want strictly read-only access,
+send the ZIP attached to the release instead.

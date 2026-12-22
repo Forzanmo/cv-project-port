@@ -1,8 +1,9 @@
 # Final submission audit (22 December 2026)
 
-**Verdict: not ready for final submission. Estimated score: 84.5/100.** The software is finished to a submission standard. What
-is missing is mostly evidence that only the owner can collect. No new release tag was made, because the gates below are not
-all met; `v1.0.0-submission` is unchanged. This is our own estimate against weights set for this
+**Verdict: published as a snapshot with open requirements, not as a complete submission. Estimated score: 84.5/100.** The software is finished to a submission standard. What
+is missing is mostly evidence that only the owner can collect. The owner chose to submit
+`v1.1.0-submission` on 22 December 2026 although some gates below are not met; `v1.0.0-submission` is unchanged. The test run on the
+tagged commit is recorded on the [release page](https://github.com/Forzanmo/cv-project-port/releases/tag/v1.1.0-submission). This is our own estimate against weights set for this
 audit. It is not a university grade, and the course may weigh things differently.
 
 ## Requirements still missing
