@@ -34,17 +34,17 @@ independent public clip. The handwriting result is poor (0.1%); the credit is fo
 
 | Gate | State | Evidence |
 |---|---|---|
-| All 18 pipelines run | Pass | `python -m reports.benchmark 2` in [run 51126113608](https://github.com/Forzanmo/cv-project-port/actions/runs/51126113608) |
-| Tests | Pass: 224 passed, 2 skipped, 0 failed | Same run. The skips need data that is not committed (projects 7 and 15) |
+| All 18 pipelines run | Pass | `python -m reports.benchmark 2` in [run 51139591601](https://github.com/Forzanmo/cv-project-port/actions/runs/51139591601) on `9a6e2ea`, whose files are identical to the merged `main` |
+| Tests | Pass: 231 passed, 2 skipped, 0 failed | Same run. The skips need data that is not committed (projects 7 and 15) |
 | Claims, links, secrets | Pass | Same run |
-| Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review. Pull request #5 was also reviewed by Graphify, an external automated reviewer |
-| Online demo | Pass | Redeployed on 22 December 2026 (deployment `dpl_2GztD7PCy126w4ybFNsg9DyVNLwW`) and tested in a real browser: https://static-publish.vercel.app shows 18 cards, the ISP sliders change the image, filters and phone layout work, and the flower model named 4 of 5 validation photos correctly. It runs the ISP and flower demo, not all 18 projects |
+| Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review |
+| Online demo | Pass | Redeployed on 22 December 2026 and tested in a real browser: https://static-publish.vercel.app shows 18 cards, the ISP sliders change the image, filters and phone layout work, and the flower model named 4 of 5 validation photos correctly. It runs the ISP and flower demo, not all 18 projects |
 | Dataset storage in the repository | Pass | 1,403,499,696 of 2,000,000,000 bytes ([report](DATASET_BUDGET_REPORT.md)) |
 | Dataset storage on the whole machine | **Fail** | 6,816,987,303 bytes with the owner's loose archives ([cleanup register](DATASET_CLEANUP_CANDIDATES.md)) |
 | Self-captured evidence | **Fail** | [Owner checklist](OWNER_CAPTURE_CHECKLIST.md) |
 | TA answers | **Open** | No confirmation is documented anywhere in the repository |
 | Instructor access | **Open** | The repository is private and its only collaborator is the owner. Steps: [owner setup guide](OWNER_SETUP_GUIDE.md#give-the-instructor-access) |
-| Pull request #5 (this closure) | See its checks | https://github.com/Forzanmo/cv-project-port/pull/5 |
+| Pull request #5 reviewed and merged | Pass, with a caveat | Merge commit `4c00650`; all seven GitHub Actions checks green on `9a6e2ea`. Graphify, an external automated reviewer, reviewed the commit before it; the fixes were merged before its second look, which it then skipped. No person has reviewed it |
 
 ## Review of pull request #4
 
@@ -75,6 +75,10 @@ Graphify, an automated reviewer, first rated it "fix before merging" and raised 
 | Automatic mode subtracts the background twice | Accepted: the two trackers need different settings, and it only costs time |
 
 ## Repeat checks on the learned projects
+
+Projects 14 and 16 were evaluated again on a GitHub runner in [run 51139573735](https://github.com/Forzanmo/cv-project-port/actions/runs/51139573735). Project 16's counts were
+identical. Project 14's real handwriting stayed at 0.1% word accuracy; its words composed from separate letters gave 48.3%
+against the published 48.6%, a normal difference between machines.
 
 - **Project 15:** the JPEG-control experiment was repeated from cached features. Balanced accuracy 60.0% and ROC-AUC 0.642 came
   out the same, and no figure moved by more than 0.0007. Against fakes saved with the real photos' JPEG table it scores 61.0%
