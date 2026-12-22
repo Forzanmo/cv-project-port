@@ -37,7 +37,7 @@ it; nothing here is fine-tuned, which is what the briefs ask for.
 | # | Project | Dataset | Classical kNN baseline | Frozen MobileNetV3 + head |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32×32, 38 classes | 41.1% | **85.3%** |
-| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, **20.0%** per word (200 words from test-split letters; was 25.0% on 40 words that could reuse training letters; letters read inside words 61.8%, was 70.6%). Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon (200 frequent Arabic words spelled in isolated letters; every test word is in the lexicon) |
+| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character; words composed from isolated letters: **47.5%** on random strings (was 20.0% before letters cut from words were trimmed like the training letters), 49.5% on real spellings, 83.5% with a 2000-word closed-vocabulary lexicon that contains every test word. Not measured on connected handwriting |
 | 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](../../reports/REAL_DATA_RESULTS.md)) |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
 
@@ -49,8 +49,13 @@ features with the frozen backbone and a linear head reached 85.3%. That is the a
 **Project 15 is where it did not, and that is the finding.** A pretrained ImageNet backbone made the deepfake detector
 *slightly worse* than the classical baseline (55.1% against 56.1%, both barely above chance). ImageNet features describe
 what an image is *of*; the evidence of a face swap lives in compression and blending artefacts, which those features are
-trained to be invariant to. A Haar frontal-face crop stage reports 86.1% detection on an already-cropped dataset; this does not establish detection in the wild. The honest conclusion is that this brief needs a fine-tuned or
-artefact-specific model, not a frozen general-purpose one.
+trained to be invariant to. A Haar frontal-face crop stage reports 86.1% detection on an already-cropped dataset; this does not establish detection in the wild. 
+
+An artefact experiment followed ([`reports/P15_ARTEFACTS.json`](../../reports/P15_ARTEFACTS.json)). 240 of the 960 fakes were saved
+with JPEG tables no real photo uses, so features from raw files partly read the file format (cross-validated ROC-AUC 0.680,
+but 0.582 on fakes saved like the real photos). After identical re-encoding, DCT, residual, spectrum, LBP and colour
+features added nothing to the CNN. MobileNetV3 on four full-resolution tiles, chosen on training data, gives 60.0% balanced
+accuracy and ROC-AUC 0.642 on the same 588 test images (was 55.1% and 0.560). Still weak, and only about edited photographs.
 
 **Project 18's stretch goal: severity, with the baseline that matters.** Stratified by RetinaMNIST's five
 diabetic-retinopathy grades (grade 0 is judged by being called normal, every other grade by being caught), on the
@@ -65,6 +70,10 @@ Overall accuracy is 70.9%, just above the 68.3% always-normal baseline on the sa
 classical baseline's 72.2%. Sensitivity is 53.6%. The mild grades are the ones it misses, which is the clinically
 worse direction; grade 1 and grade 4 still have fewer than 20 test cases each. Research and educational use only.
 
+A second head with its penalty and threshold chosen on the training images only catches 90.7% of abnormal cases on the
+same test set, at 65.1% specificity (balanced accuracy 77.9%, was 66.3%): 73.3% of grade 1, 83.3% of grade 2 and every
+grade 3 and 4 image. On RetinaMNIST's official test split it scores 79.0% balanced accuracy.
+
 Every project here also reports a classical-vs-learned comparison, a confusion matrix, per-class precision/recall, and
 an occlusion map showing where the model is looking.
 
@@ -74,7 +83,7 @@ I learned how to train models and judge them honestly against a baseline.
 
 **Learning outcomes supported by the measured results**
 
-The real-data results show that a frozen ImageNet backbone is not universally better: the plant classifier rose from 41.1% to 85.3%, while the deepfake result remained near chance. Character accuracy also does not establish word accuracy, and the OCR word experiment uses constructed words: random letter strings for the headline, and real Arabic words drawn as isolated letters for the lexicon comparison, never connected handwriting. For medical screening, the model's 70.9% is only just above the held-out always-normal baseline of 209/306 (68.3%) and below its classical baseline (72.2%); sensitivity and precision provide important complementary information. A separate hosted Flowers-102 demo will report its own validation result rather than reusing the lab's earlier score.
+The real-data results show that a frozen ImageNet backbone is not universally better: the plant classifier rose from 41.1% to 85.3%, while the deepfake result remained near chance. Character accuracy also does not establish word accuracy, and the OCR word experiment uses constructed words: random letter strings for the headline, and real Arabic words drawn as isolated letters for the lexicon comparison, never connected handwriting. For medical screening, the untuned model's 70.9% is only just above the held-out always-normal baseline of 209/306 (68.3%) and below its classical baseline (72.2%); sensitivity and precision provide important complementary information. A separate hosted Flowers-102 demo will report its own validation result rather than reusing the lab's earlier score.
 
 ## Built with
 

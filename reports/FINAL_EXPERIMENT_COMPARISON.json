@@ -1,0 +1,414 @@
+{
+ "base_commit": "8f464b8",
+ "real_data_run": {
+  "runner": "GitHub Actions run 51115954553",
+  "commit": "d62136544200aae2ed27648e30b4568ad357fd6a",
+  "generated_utc": "2026-12-22 16:59 UTC",
+  "seed": 0
+ },
+ "experiments": [
+  {
+   "project": 16,
+   "change": "comparison arm, not the default: long-memory MOG2, stacked-fragment joining, Kalman/Hungarian tracks",
+   "dataset": "Intel car-detection.mp4 (public clip)",
+   "n_test": 4,
+   "before": {
+    "counted_total": 12,
+    "counted_down": 7,
+    "counted_up": 5,
+    "abs_count_error": 8
+   },
+   "after": {
+    "counted_total": 7,
+    "counted_down": 4,
+    "counted_up": 3,
+    "abs_count_error": 3
+   },
+   "difference": {
+    "counted_total": -5,
+    "counted_down": -3,
+    "counted_up": -2,
+    "abs_count_error": -5
+   },
+   "evidence": "reports/P16_PUBLIC_CLIP_TRACKERS.json",
+   "limitations": "one car-park clip, four cars; the tracker was designed after studying it and not rerun after its code moved",
+   "true_count": 4,
+   "held_out_synthetic": {
+    "centroid": {
+     "junction": {
+      "true": 140,
+      "counted": 131,
+      "total_abs_count_error": 19,
+      "clips": 20,
+      "clips_exact": 9
+     },
+     "overhead": {
+      "true": 122,
+      "counted": 173,
+      "total_abs_count_error": 51,
+      "clips": 20,
+      "clips_exact": 2
+     }
+    },
+    "kalman": {
+     "junction": {
+      "true": 140,
+      "counted": 102,
+      "total_abs_count_error": 38,
+      "clips": 20,
+      "clips_exact": 2
+     },
+     "overhead": {
+      "true": 122,
+      "counted": 143,
+      "total_abs_count_error": 21,
+      "clips": 20,
+      "clips_exact": 10
+     }
+    }
+   }
+  },
+  {
+   "project": 15,
+   "change": "full-resolution MobileNetV3 tiles, tuned head, identical re-encoding",
+   "dataset": "Yonsei real-and-fake faces: edited photographs, not video face swaps",
+   "n_test": 588,
+   "before": {
+    "accuracy": 0.551,
+    "balanced_accuracy": 0.5511,
+    "sensitivity_recall": 0.5186,
+    "specificity": 0.5836,
+    "precision_ppv": 0.5564,
+    "f1": 0.5368,
+    "roc_auc": 0.5602
+   },
+   "after": {
+    "accuracy": 0.6003,
+    "balanced_accuracy": 0.6003,
+    "sensitivity_recall": 0.6169,
+    "specificity": 0.5836,
+    "precision_ppv": 0.5987,
+    "f1": 0.6077,
+    "roc_auc": 0.6418
+   },
+   "difference": {
+    "accuracy": 0.0493,
+    "balanced_accuracy": 0.0492,
+    "sensitivity_recall": 0.0983,
+    "specificity": 0.0,
+    "precision_ppv": 0.0423,
+    "f1": 0.0709,
+    "roc_auc": 0.0816
+   },
+   "evidence": "reports/P15_ARTEFACTS.json",
+   "limitations": "still weak; edited photographs, not video face swaps; dataset is Kaggle-only",
+   "confidence_95": {
+    "balanced_accuracy_95ci": [
+     0.5573,
+     0.6392
+    ],
+    "roc_auc_95ci": [
+     0.5942,
+     0.6837
+    ]
+   },
+   "all_arms_on_training_data": [
+    {
+     "arm": "artefact features, raw files",
+     "eligible": false,
+     "n_features": 314,
+     "alpha": 1.0,
+     "threshold": 0.61,
+     "folds": 5,
+     "n_train": 1371,
+     "cv_roc_auc_by_alpha": {
+      "1.0": 0.6797,
+      "100.0": 0.6267,
+      "300.0": 0.6079,
+      "1000.0": 0.5941,
+      "10000.0": 0.5753
+     },
+     "cv_balanced_accuracy": 0.6364,
+     "selected_on": "out-of-fold scores on the training images only",
+     "cv_roc_auc": 0.6797,
+     "cv_roc_auc_same_jpeg_table": 0.5819
+    },
+    {
+     "arm": "artefact features, re-encoded",
+     "eligible": true,
+     "n_features": 314,
+     "alpha": 1.0,
+     "threshold": 0.66,
+     "folds": 5,
+     "n_train": 1371,
+     "cv_roc_auc_by_alpha": {
+      "1.0": 0.5942,
+      "100.0": 0.5701,
+      "300.0": 0.5566,
+      "1000.0": 0.5439,
+      "10000.0": 0.531
+     },
+     "cv_balanced_accuracy": 0.5676,
+     "selected_on": "out-of-fold scores on the training images only",
+     "cv_roc_auc": 0.5942,
+     "cv_roc_auc_same_jpeg_table": 0.5811
+    },
+    {
+     "arm": "frozen MobileNetV3, whole face",
+     "eligible": true,
+     "n_features": 1024,
+     "alpha": 300.0,
+     "threshold": 0.56,
+     "folds": 5,
+     "n_train": 1371,
+     "cv_roc_auc_by_alpha": {
+      "1.0": 0.5877,
+      "100.0": 0.6324,
+      "300.0": 0.644,
+      "1000.0": 0.6435,
+      "10000.0": 0.6139
+     },
+     "cv_balanced_accuracy": 0.6079,
+     "selected_on": "out-of-fold scores on the training images only",
+     "cv_roc_auc": 0.644,
+     "cv_roc_auc_same_jpeg_table": 0.6436
+    },
+    {
+     "arm": "frozen MobileNetV3, four full-resolution tiles",
+     "eligible": true,
+     "n_features": 4096,
+     "alpha": 1000.0,
+     "threshold": 0.5,
+     "folds": 5,
+     "n_train": 1371,
+     "cv_roc_auc_by_alpha": {
+      "1.0": 0.6149,
+      "100.0": 0.6314,
+      "300.0": 0.6411,
+      "1000.0": 0.6506,
+      "10000.0": 0.6452
+     },
+     "cv_balanced_accuracy": 0.6196,
+     "selected_on": "out-of-fold scores on the training images only",
+     "cv_roc_auc": 0.6506,
+     "cv_roc_auc_same_jpeg_table": 0.6547
+    },
+    {
+     "arm": "artefact features + whole-face MobileNetV3",
+     "eligible": true,
+     "n_features": 1338,
+     "alpha": 300.0,
+     "threshold": 0.52,
+     "folds": 5,
+     "n_train": 1371,
+     "cv_roc_auc_by_alpha": {
+      "1.0": 0.5956,
+      "100.0": 0.6341,
+      "300.0": 0.6442,
+      "1000.0": 0.6421,
+      "10000.0": 0.6134
+     },
+     "cv_balanced_accuracy": 0.6128,
+     "selected_on": "out-of-fold scores on the training images only",
+     "cv_roc_auc": 0.6442,
+     "cv_roc_auc_same_jpeg_table": 0.6439
+    },
+    {
+     "arm": "artefact features + tile MobileNetV3",
+     "eligible": true,
+     "n_features": 4410,
+     "alpha": 1000.0,
+     "threshold": 0.51,
+     "folds": 5,
+     "n_train": 1371,
+     "cv_roc_auc_by_alpha": {
+      "1.0": 0.6169,
+      "100.0": 0.6322,
+      "300.0": 0.6416,
+      "1000.0": 0.6513,
+      "10000.0": 0.6469
+     },
+     "cv_balanced_accuracy": 0.6246,
+     "selected_on": "out-of-fold scores on the training images only",
+     "cv_roc_auc": 0.6513,
+     "cv_roc_auc_same_jpeg_table": 0.6534
+    }
+   ]
+  },
+  {
+   "project": 14,
+   "change": "letters cut from words are trimmed to their ink (random letter strings)",
+   "dataset": "AHCD letters",
+   "n_test": 200,
+   "before": {
+    "character_accuracy": 0.8714,
+    "word_accuracy": 0.2,
+    "in_word_char_accuracy": 0.6175,
+    "segmentation_exact_pct": 89.5
+   },
+   "after": {
+    "character_accuracy": 0.8714,
+    "word_accuracy": 0.475,
+    "in_word_char_accuracy": 0.7625,
+    "character_error_rate": 0.2375,
+    "word_error_rate": 0.525,
+    "segmentation_exact_pct": 89.5
+   },
+   "difference": {
+    "character_accuracy": 0.0,
+    "word_accuracy": 0.275,
+    "in_word_char_accuracy": 0.145,
+    "segmentation_exact_pct": 0.0
+   },
+   "evidence": "reports/REAL_DATA_RESULTS.md",
+   "limitations": "words composed from isolated letters"
+  },
+  {
+   "project": 14,
+   "change": "the same fix on real spellings",
+   "dataset": "AHCD letters, FrequencyWords spellings",
+   "n_test": 200,
+   "before": {
+    "word_accuracy": 0.215,
+    "word_accuracy_lexicon": 0.75,
+    "in_word_char_accuracy": 0.6275
+   },
+   "after": {
+    "word_accuracy": 0.495,
+    "word_accuracy_lexicon": 0.835,
+    "in_word_char_accuracy": 0.774,
+    "character_error_rate": 0.226,
+    "word_error_rate": 0.505
+   },
+   "difference": {
+    "word_accuracy": 0.28,
+    "word_accuracy_lexicon": 0.085,
+    "in_word_char_accuracy": 0.1465
+   },
+   "evidence": "reports/REAL_DATA_RESULTS.md",
+   "limitations": "composed words; the lexicon holds every test word, so that score is closed-vocabulary"
+  },
+  {
+   "project": 18,
+   "change": "penalty and threshold chosen on training images",
+   "dataset": "RetinaMNIST, this project's split",
+   "n_test": 306,
+   "before": {
+    "accuracy": 0.7092,
+    "balanced_accuracy": 0.6628,
+    "sensitivity_recall": 0.5361,
+    "specificity": 0.7895,
+    "precision_ppv": 0.5417,
+    "f1": 0.5389
+   },
+   "after": {
+    "accuracy": 0.732,
+    "balanced_accuracy": 0.779,
+    "sensitivity_recall": 0.9072,
+    "specificity": 0.6507,
+    "precision_ppv": 0.5466,
+    "f1": 0.6822,
+    "roc_auc": 0.8044,
+    "pr_auc": 0.5933
+   },
+   "difference": {
+    "accuracy": 0.0228,
+    "balanced_accuracy": 0.1162,
+    "sensitivity_recall": 0.3711,
+    "specificity": -0.1388,
+    "precision_ppv": 0.0049,
+    "f1": 0.1433
+   },
+   "evidence": "reports/REAL_DATA_RESULTS.md",
+   "limitations": "specificity falls; 28x28 images; not for clinical use",
+   "official_test_split": {
+    "accuracy": 0.8,
+    "balanced_accuracy": 0.79,
+    "sensitivity_recall": 0.8673,
+    "specificity": 0.7126,
+    "precision_ppv": 0.7967,
+    "f1": 0.8305,
+    "roc_auc": 0.8064,
+    "pr_auc": 0.7857,
+    "n_test": 400
+   }
+  },
+  {
+   "project": 13,
+   "change": "none (reproduced)",
+   "dataset": "PlantVillage 32x32",
+   "n_test": 1140,
+   "before": {
+    "learned_accuracy": 0.8526,
+    "baseline_accuracy": 0.4114
+   },
+   "after": {
+    "learned_accuracy": 0.8526,
+    "baseline_accuracy": 0.4114
+   },
+   "difference": {
+    "learned_accuracy": 0.0,
+    "baseline_accuracy": 0.0
+   },
+   "evidence": "reports/REAL_DATA_RESULTS.md",
+   "limitations": "class indices, not names"
+  },
+  {
+   "project": 17,
+   "change": "none (reproduced)",
+   "dataset": "ShanghaiTech Part B",
+   "n_test": 40,
+   "before": {
+    "learned_mae": 30.76,
+    "baseline_mae": 68.51
+   },
+   "after": {
+    "learned_mae": 30.76,
+    "baseline_mae": 68.51
+   },
+   "difference": {
+    "learned_mae": 0.0,
+    "baseline_mae": 0.0
+   },
+   "evidence": "reports/REAL_DATA_RESULTS.md",
+   "limitations": "stills, so no change over time"
+  }
+ ],
+ "failed_or_unfinished": [
+  {
+   "project": 15,
+   "experiment": "DCT, residual, spectrum, LBP and colour features from raw files",
+   "outcome": "apparent gain was mostly JPEG settings: ROC-AUC falls against fakes saved like the real photos"
+  },
+  {
+   "project": 15,
+   "experiment": "the same features after re-encoding, alone or fused with MobileNetV3",
+   "outcome": "did not beat MobileNetV3 alone in cross-validation"
+  },
+  {
+   "project": 16,
+   "experiment": "the new tracker on the synthetic junction",
+   "outcome": "worse than the original on held-out seeds, so it stays a comparison arm"
+  },
+  {
+   "project": 16,
+   "experiment": "exposure compensation",
+   "outcome": "no benefit on tuning seeds; left off"
+  },
+  {
+   "project": 16,
+   "experiment": "second selection round with a wider gap range",
+   "outcome": "stopped before finishing; not used"
+  },
+  {
+   "project": 16,
+   "experiment": "making the new tracker project 16's default",
+   "outcome": "reverted: the rerun of its committed seed and footage results was stopped before finishing"
+  },
+  {
+   "project": 14,
+   "experiment": "training on the full AHCD file and testing on its separate-writer file",
+   "outcome": "stopped before finishing; the mode was removed"
+  }
+ ]
+}

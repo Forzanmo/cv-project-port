@@ -64,7 +64,7 @@ classifier (frozen MobileNetV2 and a trained head, the method of lab 11) exporte
 | [1. Classical toolkit](projects/m1_classical_toolkit) | 1-6 | Canny, contours, homography, HoughLinesP, SIFT/ORB + RANSAC, HoughCircles | synthetic; public dashcam clips for 2 | Project 2: both lane lines found in 96.5% of 1260 frames of a public dashcam clip, no ground truth ([evidence](reports/PUBLIC_FOOTAGE_RESULTS.md)) |
 | [2. Camera and image pipeline](projects/m2_camera_pipeline) | 7-12 | MOG2 + edge density, GrabCut, rectification + CLAHE, HDR merge, ISP stages, ArUco + solvePnP | real aerial car-park stills for 7; synthetic for 8-12 | Project 7: per-bay accuracy 80.5% on 891 annotated bays over 30 car parks ([evidence](reports/REAL_DATA_RESULTS.md)) |
 | [3. Deep vision](projects/m3_deep_vision) | 13, 14, 15, 18 | frozen MobileNetV3 features + trained linear heads, next to a classical kNN baseline | real: PlantVillage, AHCD, real/fake faces, RetinaMNIST | Project 13: 85.3% vs 41.1% for the kNN baseline, 38 classes ([evidence](reports/REAL_DATA_RESULTS.md)) |
-| [4. Motion and segmentation](projects/m4_motion_segmentation) | 16, 17 | MOG2 + centroid tracking + line counting; density regression on patch features | real: ShanghaiTech Part B for 17; synthetic and one public clip for 16 | Project 17: crowd-count MAE 30.76 vs 68.51 for the baseline ([evidence](reports/REAL_DATA_RESULTS.md)) |
+| [4. Motion and segmentation](projects/m4_motion_segmentation) | 16, 17 | MOG2 + centroid tracking + line counting (Kalman/Hungarian comparison arm); density regression on patch features | real: ShanghaiTech Part B for 17; synthetic and one public clip for 16 | Project 17: crowd-count MAE 30.76 vs 68.51 for the baseline ([evidence](reports/REAL_DATA_RESULTS.md)) |
 
 > **What is built, not just used**
 > - **Models.** Frozen MobileNetV3 features with trained linear heads for projects
@@ -78,7 +78,7 @@ classifier (frozen MobileNetV2 and a trained head, the method of lab 11) exporte
 >   baselines, balanced accuracy and ROC-AUC ([`cvkit/metrics.py`](cvkit/metrics.py)), fixed seeds, and a provenance
 >   block with each dataset's SHA-256 in [`real_data_results.json`](reports/real_data_results.json).
 > - **Datasets.** Every source, licence and hash is in [DATASET_REGISTER.md](docs/DATASET_REGISTER.md); `data/` is
->   kept under the 3 GB budget and never committed.
+>   kept under a 2 GB budget ([report](docs/DATASET_BUDGET_REPORT.md)) and never committed.
 > - **MCP server.** Written in [`mcp_server/server.py`](mcp_server/server.py) on the low-level `mcp` SDK (its
 >   `Server` and stdio transport, no FastMCP). It exposes every registered pipeline as a tool, with the input
 >   schema generated from the registry. A real call over stdio,
@@ -98,7 +98,8 @@ classifier (frozen MobileNetV2 and a trained head, the method of lab 11) exporte
 > - **Public footage (not self-captured):** project 2 on two daytime Udacity dashcam clips (lane-found rate and centre
 >   stability only: no ground truth, no night clip), and project 16 on a public car-park aisle clip, not a road or
 >   junction, 4 vehicles, cars only: 12 counted vs 4 true (+200%), because background subtraction cuts each car into
->   several boxes that are each counted. Project 16's classifier is trained on synthetic
+>   several boxes that are each counted. A comparison tracker ([`cvkit/tracking.py`](cvkit/tracking.py)) counted 7 vs 4 on the
+>   same clip; it was designed after studying that failure, so this is not a blind test. Project 16's classifier is trained on synthetic
 >   crops, so no class accuracy is reported from it.
 > - **Synthetic only:** projects 1, 3, 4, 5, 6, 8, 9, 10, 11 and 12 have no self-captured data yet; their numbers come
 >   from generated scenes and are labelled "synthetic scene". Sources and licences:
@@ -157,8 +158,9 @@ python app.py                     # one Gradio app, 18 tabs, opens in the browse
 More commands:
 
 ```bash
-pytest                            # 69 tests, ~4 minutes
+pytest                            # about 13 minutes on a GitHub runner
 python -m reports.benchmark 2     # all 18 projects + robustness table
+python scripts/check_dataset_budget.py   # dataset storage against the 2 GB budget
 python -m labs.run_all            # the eight classical labs  (--heavy adds labs 10 and 11)
 python -m mcp_server.server       # MCP server on stdio
 ```
@@ -175,12 +177,10 @@ silent version of that fallback is how this repo once reported "learned" numbers
 
 ### Online demo
 
-Not live yet. Deploying `app.py` as a Hugging Face Gradio Space was tried on 16 December 2026 and failed: Hugging Face
-now requires a paid PRO plan to host Gradio Spaces on its free CPU tier. Static Spaces are still free, so a
-browser-only demo is prepared in [`space-static/`](space-static) (ISP preview plus a 20-class flower classifier, a frozen
-MobileNetV2 with an exported head, run with ONNX Runtime Web; the uploaded image never leaves the browser). Its
-workflow, `Deploy free private Static Space`, needs an `HF_TOKEN` Actions secret and the owner's decision to publish;
-see [`space-static/DEPLOYMENT.md`](space-static/DEPLOYMENT.md). Until then, run the full demo locally with `python app.py`.
+Live at [static-publish.vercel.app](https://static-publish.vercel.app): the ISP preview and a 20-class flower classifier (frozen
+MobileNetV2 with an exported head, ONNX Runtime Web) run in the browser, and an uploaded image never leaves it. The full
+18-tab Gradio app runs locally with `python app.py`; it is not hosted, because Hugging Face now asks for a paid plan for
+Gradio Spaces. Deployment notes: [`space-static/DEPLOYMENT.md`](space-static/DEPLOYMENT.md).
 
 Every project runs with no data downloaded, on synthetic scenes with exact ground truth. Real data, when present
 under `data/`, is used instead (see [`data/README.md`](data/README.md)).
@@ -240,28 +240,52 @@ a single headline number hides which question it won.
 Five Tier-3 projects run on real datasets with a **frozen ImageNet MobileNetV3** backbone and a linear head.
 Nothing anywhere in this repo is fine-tuned; the briefs ask for a frozen backbone plus a new head, and every metric
 names the backbone that produced it. Full output: [`reports/REAL_DATA_RESULTS.md`](reports/REAL_DATA_RESULTS.md),
-where projects 13, 17 and 18 come from GitHub Actions run 50500397979 (19 December 2026, commit `037bd2a`) on public
+where projects 13, 14, 17 and 18 come from GitHub Actions run 51115954553 (22 December 2026, commit `d621365`) on public
 sources, with the commit, backbone and dataset hashes recorded; 13 and 17 had already reproduced their numbers exactly
-on the 17 December runner rerun, as 14 did before the fix described below. Projects 7 and 15 joined later, in a local run with the same provenance recorded (commit, dataset hashes, torch build and compute device): project 15's data is on Kaggle only, so no GitHub runner can fetch it, and project 7's annotated car parks were imported on the same machine. Their numbers are therefore reproduced and provenanced, but not independently repeatable in CI. Both were rerun again on 19 December 2026 on the same machine on CPU (torch 2.13.0+cpu, the pinned build CI uses, TF32 off): project 7 reproduced exactly, and project 15's frozen-backbone score moved from 54.9% (earlier GPU run, torch 2.15.0+cu132) to 55.1%. Project 14 was rerun locally the same day after a fix: its test words had been built partly from letters the classifier was trained on, and the word score rested on 40 words. Built from test-split letters only and scored on 200 words, word accuracy is 20.0% (was 25.0%), characters read inside words fell from 70.6% to 61.8% and exact segmentation from 92.5% to 89.5%; only the isolated-letter accuracy (87.1%) is unchanged. The 20.0% headline is on random letter strings, which no vocabulary can help. On 20 December 2026 project 14 was also run locally (at `eb1147b`, CPU) on 200 real Arabic words: the 2,000 most frequent words in the FrequencyWords list (OpenSubtitles 2018, CC-BY-SA-4.0) that AHCD's 28 letters can spell, 3-6 letters long, each letter drawn as an isolated test-split glyph. Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon. The lexicon score is closed-vocabulary: every test word is in the lexicon, so it is not comparable with the 20.0% headline. GitHub Actions run 50647059826 (20 December 2026, commit `47d982a`) then reproduced every project 14 number exactly on a runner, from the public AHCD release and the pinned word list, so project 14 is repeatable in CI.
+on the 17 December runner rerun, as 14 did before the fix described below. Projects 7 and 15 joined later, in a local run with the same provenance recorded (commit, dataset hashes, torch build and compute device): project 15's data is on Kaggle only, so no GitHub runner can fetch it, and project 7's annotated car parks were imported on the same machine. Their numbers are therefore reproduced and provenanced, but not independently repeatable in CI. Both were rerun again on 19 December 2026 on the same machine on CPU (torch 2.13.0+cpu, the pinned build CI uses, TF32 off): project 7 reproduced exactly, and project 15's frozen-backbone score moved from 54.9% (earlier GPU run, torch 2.15.0+cu132) to 55.1%. 
+
+Project 14's word score has changed twice, both times because of a bug. On 19 December its test words stopped reusing
+training letters, which lowered it from 25.0% to 20.0%. On 22 December a mismatch was fixed: the classifier trains on letters
+trimmed to their ink, but letters cut out of a word arrived with a loose border and looked smaller. Trimming them the same
+way, with the same classifier and the same 200 words, moves random letter strings from 20.0% to 47.5% and letters read
+inside words from 61.8% to 76.3% (character error rate 0.238, word error rate 0.525). Real words: 49.5% without lexicon, 83.5% with a 2000-word closed-vocabulary lexicon.
+Every test word is in that lexicon, so 83.5% is not open OCR accuracy. All words are real spellings drawn from isolated AHCD letters: accuracy on
+real connected handwriting has not been measured.
 
 | # | Project | Dataset | Classical baseline | Frozen MobileNetV3 |
 |---|---|---|---|---|
 | 13 | Leaf disease | PlantVillage 32x32, 38 classes | 41.1% | **85.3%** |
-| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 20.0% per word (200 words, GitHub Actions run 50647059826) |
+| 14 | Arabic OCR | AHCD, 28 letters | — | **87.1%** per character, 47.5% per word (200 words composed from isolated letters, GitHub Actions run 51115954553) |
 | 15 | Deepfake detector | Yonsei real-and-fake faces | 56.1% | 55.1% (rerun locally, not on the runner: [why](reports/REAL_DATA_RESULTS.md)) |
 | 17 | Crowd density | ShanghaiTech Part B | MAE 68.5 | **MAE 30.8** |
 | 18 | Medical screening | RetinaMNIST, 5 severity grades | 72.2% | 70.9% |
+| 18 | the same, with penalty and threshold chosen on the training images | same 306 test images | sensitivity 53.6% before | **sensitivity 90.7%**, specificity 65.1%, balanced accuracy 77.9% |
 
 **The two rows that did not improve are the most useful ones.** A pretrained ImageNet backbone made the deepfake
 detector slightly *worse* than its own classical baseline, and both are barely above chance. ImageNet features describe
 what an image is *of*, and are trained to be invariant to exactly the compression and blending artefacts a face swap
-leaves behind. A Haar face-crop stage reports an 86.1% detection rate on already-cropped real/fake faces; it is not an in-the-wild detection benchmark. Fake recall by the dataset's own difficulty tiers is easy 0.50, mid 0.47, hard 0.65 -- the tiers do not order the way the names suggest, which is itself a sign the features are not reading the artefacts. That brief needs a fine-tuned or artefact-specific model, and saying so is a better answer than a number.
+leaves behind. A Haar face-crop stage reports an 86.1% detection rate on already-cropped real/fake faces; it is not an in-the-wild detection benchmark. Fake recall by the dataset's own difficulty tiers is easy 0.50, mid 0.47, hard 0.65 -- the tiers do not order the way the names suggest, which is itself a sign the features are not reading the artefacts. 
+
+Artefact-specific features were then tried ([`scripts/deepfake_artefacts.py`](scripts/deepfake_artefacts.py),
+[`reports/P15_ARTEFACTS.json`](reports/P15_ARTEFACTS.json)), and the check that came first mattered most: every real photo
+uses one JPEG quantization table while 240 of the 960 fakes use others. Features read from the raw files scored ROC-AUC 0.680 in
+cross-validation, but only 0.582 against fakes saved like the real photos: most of the gain was file format. With every
+image re-encoded the same way, the arm chosen on training data (frozen MobileNetV3 on four full-resolution tiles) reaches
+**60.0% balanced accuracy, ROC-AUC 0.642** on the same 588 test images (95% interval 55.7% to 63.9%), against 55.1% and 0.560
+before. That is a small real gain on edited photographs, not a usable detector, and it says nothing about video face swaps.
 
 On RetinaMNIST the rerun uses 1,020 images (306 held out). The frozen backbone scores 70.9%, a little **below** its
 own classical baseline (72.2%) and only just above always predicting "normal" on the same test set (209 of 306 are
 grade 0, so 68.3%). It catches 53.6% of abnormal cases. Stratified by severity, with grade 0 counted as normal, it gets
 78.9% of 209 grade-0 cases right, 33.3% of 15 grade-1, 43.3% of 30 grade-2, 63.2% of 38 grade-3 and 71.4% of 14
-grade-4. The earlier run (72.0% on 75 test images, below a 74.7% baseline) used a smaller sample and is superseded.
+grade-4.
+
+That head missed almost half of the abnormal cases because it was barely regularised and cut at 0.5. A second head picks
+its penalty by five-fold cross-validation and its threshold by cross-validated balanced accuracy, on the training images
+only. On the same 306 test images sensitivity rises from 53.6% to 90.7% and balanced accuracy from 66.3% to 77.9%
+(ROC-AUC 0.804, PR-AUC 0.593); the price is specificity, down from 79.0% to 65.1%. On RetinaMNIST's official test split (400
+images) it reaches 79.0% balanced accuracy, sensitivity 86.7% and specificity 71.3%. Research and educational use only.
+The earlier run (72.0% on 75 test images, below a 74.7% baseline) used a smaller sample and is superseded.
 
 ## Read this before quoting any number
 
@@ -289,7 +313,7 @@ grade-4. The earlier run (72.0% on 75 test images, below a 74.7% baseline) used 
 - **Calibration is validated but not yours.** Lab 6 recovers a known camera's focal length to 0.29%, and projects 7, 12
   and 16 consume a `calibration.npz`. None of it has been run on a real phone yet, which needs a printed checkerboard.
 
-See [portfolio readiness](docs/internal/PORTFOLIO_READINESS.md), [security review](docs/SECURITY_REVIEW.md) and [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
+See the [final improvement report](docs/FINAL_IMPROVEMENT_REPORT.md), [portfolio readiness](docs/internal/PORTFOLIO_READINESS.md), [security review](docs/SECURITY_REVIEW.md) and [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) for a project-by-project check against the course briefs and portfolio guide, including what is not met.
 
 ## Layout
 
@@ -312,7 +336,7 @@ Through this portfolio I learned how to build a full computer-vision pipeline fr
 
 - Synthetic benchmarks provide reproducible ground truth, but do not establish real-world accuracy. The real face dataset dropped the deepfake result to near chance and the pretrained backbone did not improve it.
 - Method selection depends on failure modes: enhancement improved night document scans, while the synthetic parking benchmark showed it can amplify noise and reduce occupancy accuracy.
-- Validation needs meaningful comparison metrics: camera calibration's reprojection RMS alone does not establish recovered focal-length accuracy. The medical model's 70.9% accuracy is only just above the held-out always-normal baseline (209/306 = 68.3%) and below its classical baseline (72.2%).
+- Validation needs meaningful comparison metrics: camera calibration's reprojection RMS alone does not establish recovered focal-length accuracy. The medical model's untuned 70.9% accuracy is only just above the held-out always-normal baseline (209/306 = 68.3%) and below its classical baseline (72.2%).
 - Shared interfaces, reproducible benchmarks and clearly labeled data provenance make the experiments easier to compare and rerun.
 
 These statements summarize repository evidence.

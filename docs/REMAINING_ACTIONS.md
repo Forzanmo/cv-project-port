@@ -1,7 +1,6 @@
 # Remaining actions (owner only)
 
-Everything that can be done without the owner's camera, accounts, voice or approval is done on the
-`readme-submission-fixes` branch (draft pull request #3). This is the single list of what is left. Each item needs the
+This is the single list of what is left. Each item needs the
 owner's physical presence, credentials, own words, or a decision by the owner or the TA. Ordered by how much it moves
 the grade.
 
@@ -14,7 +13,7 @@ the grade.
 | 5 | Confirm which topics labs 5, 7, 8 and 9 cover | Two of them are not named in the guide | Check the syllabus and update [`LAB_MAPPING.md`](LAB_MAPPING.md) | G-18 |
 | 6 | Let the deepfake result (project 15) be rerun **on a runner** | Already rerun locally with provenance (56.1% classical, 55.1% frozen backbone on CPU on 19 December 2026, difficulty tiers verified); only CI repeatability is left, and the Yonsei dataset is only on Kaggle, which needs your account | Add `KAGGLE_USERNAME` and `KAGGLE_KEY` as repository Actions secrets (Settings > Secrets and variables > Actions), then run the "Real-data results" workflow from the Actions tab. Never commit `kaggle.json` | P15 data row |
 | 7 | Optional: publish the private Hugging Face copy of the demo (the public browser demo is already live at https://static-publish.vercel.app) | Needs your Hugging Face token and your decision to publish | Create the private Static Space, add the `HF_TOKEN` Actions secret, run "Deploy free private Static Space" (see `space-static/DEPLOYMENT.md`) | G-16 |
-| 8 | Merge pull request #3 and tag the release | Changes `main` and publishes a release | Mark PR #3 ready, merge after CI passes on it, close PRs #1 and #2 (their content is in this branch), then `git tag v1.0.0-submission && git push origin v1.0.0-submission` | Release gate |
+| 8 | Review and merge the improvement-sprint pull request | Changes `main` | Read [`FINAL_IMPROVEMENT_REPORT.md`](FINAL_IMPROVEMENT_REPORT.md), mark the draft ready, merge after CI passes. Pull request #3 is already merged and `v1.0.0-submission` is tagged; leave that tag as it is | Release gate |
 | 9 | Give the instructor access | The repository is private | Add the instructor/TA as collaborators, or change visibility yourself | Delivery |
 | 10 | Decide on commit authorship | Recent commits are authored "Claude" with a co-author trailer | Keep, or squash-merge the pull request under your name | - |
 | 11 | Optional: LinkedIn post | Your account | Start from `docs/internal/LINKEDIN_DRAFT.md` | G-19 |
@@ -23,7 +22,7 @@ Done since the first version of this list, so no longer owner actions: the real-
 and 18 and labs 10 and 11 were rerun on 17 December 2026 on a GitHub Actions runner from public sources
 (`.github/workflows/real-data.yml`), with commit, backbone and dataset hashes recorded. Projects 7 and 15 were
 rerun later the same day on the owner's machine, which has the hand-imported car parks and the Kaggle-only Yonsei
-set, with the same provenance plus the compute device. Project 16 is now the only project with no real data.
+set, with the same provenance plus the compute device. Project 16 has since been run on one public car-park clip; it still has no junction footage.
 
 ## Code findings fixed
 

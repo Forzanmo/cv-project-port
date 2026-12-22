@@ -1,5 +1,7 @@
 # Final submission audit (17 December 2026)
 
+> Historical record. The current assessment is in [`FINAL_IMPROVEMENT_REPORT.md`](FINAL_IMPROVEMENT_REPORT.md) (22 December 2026).
+
 Branch `readme-submission-fixes`. Checked against the CSE381 Student Portfolio & GitHub Guide and the Capstone &
 Portfolio Project Catalog. Every status below points at evidence in the repo; the requirement-by-requirement list is
 [`SUBMISSION_TRACEABILITY.csv`](SUBMISSION_TRACEABILITY.csv), and the clean-clone command log is

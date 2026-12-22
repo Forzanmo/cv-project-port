@@ -16,7 +16,7 @@
       "source_text": "41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3%",
       "data": "real (PlantVillage 32x32)",
       "status": "verified",
-      "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) and again 19 Dec 2026 (run 50500397979, commit 037bd2a, the entry now committed), with commit, backbone and dataset hashes recorded. Reproduced the earlier number exactly."
+      "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) and again 19 Dec 2026 (run 50500397979, commit 037bd2a, the entry now committed), with commit, backbone and dataset hashes recorded. Reproduced the earlier number exactly. Reproduced again on GitHub Actions run 51115954553 (22 Dec 2026, commit d621365)."
     },
     {
       "id": "lab06_calibration",
@@ -61,22 +61,22 @@
     {
       "id": "p14_ahcd",
       "readme": "README.md",
-      "readme_text": "**87.1%** per character, 20.0% per word (200 words",
+      "readme_text": "**87.1%** per character, 47.5% per word (200 words",
       "source": "reports/REAL_DATA_RESULTS.md",
-      "source_text": "Character accuracy 87.1%, word accuracy 20.0%",
+      "source_text": "Character accuracy 87.1%, word accuracy 47.5%",
       "data": "real (AHCD)",
       "status": "verified",
-      "note": "Word images are composed from real letters, not real handwritten words. Rerun 19 Dec 2026 locally at b53fdc6 (CPU, torch 2.13.0+cpu, TF32 off) after the word-bank fix: test words now use only test-split letters and the score rests on 200 words, so word accuracy moved from 25.0% (40 words, CI run 50500397979) to 20.0%, in-word character accuracy from 70.6% to 61.8% and exact segmentation from 92.5% to 89.5%; only the isolated-letter accuracy 87.1% is unchanged. Rerun again 20 Dec 2026 locally at eb1147b (same CPU build): every headline number reproduced exactly. Reproduced exactly on GitHub Actions run 50647059826 (20 Dec 2026, commit 47d982a) from public sources, so it is repeatable in CI."
+      "note": "Word images are composed from isolated test-split letters, not handwriting. 20.0% until 22 Dec 2026, when letters cut from words began to be trimmed to their ink like the training letters; tight_crop=False reproduces 20.0%. Measured on GitHub Actions run 51115954553 (22 Dec 2026, commit d621365)."
     },
     {
       "id": "p14_real_words",
       "readme": "README.md",
-      "readme_text": "Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon.",
+      "readme_text": "Real words: 49.5% without lexicon, 83.5% with a 2000-word closed-vocabulary lexicon.",
       "source": "reports/REAL_DATA_RESULTS.md",
-      "source_text": "Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon (200 words).",
+      "source_text": "Real words: 49.5% without lexicon, 83.5% with a 2000-word closed-vocabulary lexicon (200 words).",
       "data": "real (AHCD letters; FrequencyWords ar_50k word list)",
       "status": "verified",
-      "note": "Rerun 20 Dec 2026 locally at eb1147b (CPU, torch 2.13.0+cpu, TF32 off). 200 words sampled with seed 0 from the 2,000 most frequent words in FrequencyWords ar_50k.txt (CC-BY-SA-4.0) spelled only with AHCD's 28 letters, 3-6 letters; each letter is an isolated test-split AHCD glyph, so these are real spellings, not connected handwriting. The lexicon score is closed-vocabulary: every test word is in the 2000-word lexicon (edit-distance snap, ties by the classifier's letter probabilities). The headline stays the random-string 20.0%. Reproduced exactly on GitHub Actions run 50647059826 (20 Dec 2026, commit 47d982a) from public sources, so it is repeatable in CI."
+      "note": "200 real spellings from FrequencyWords ar_50k.txt (CC-BY-SA-4.0) drawn with isolated test-split AHCD letters. Closed vocabulary: every test word is in the lexicon. Were 21.5% and 75.0% before the trim fix. Measured on GitHub Actions run 51115954553 (22 Dec 2026, commit d621365)."
     },
     {
       "id": "p15_deepfake",
@@ -116,7 +116,7 @@
       "source_text": "classical features + kNN: 72.2% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 70.9%",
       "data": "real (RetinaMNIST)",
       "status": "verified",
-      "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) and again 19 Dec 2026 (run 50500397979, commit 037bd2a, the entry now committed), with commit, backbone and dataset hashes recorded. Larger sample than the earlier run (306 test images instead of 75), so the number changed from 72.0%."
+      "note": "Rerun 17 Dec 2026 on GitHub Actions (runs 50014593871 and 50024473951) and again 19 Dec 2026 (run 50500397979, commit 037bd2a, the entry now committed), with commit, backbone and dataset hashes recorded. Larger sample than the earlier run (306 test images instead of 75), so the number changed from 72.0%. Reproduced again on GitHub Actions run 51115954553 (22 Dec 2026, commit d621365)."
     },
     {
       "id": "p18_test_baseline",
@@ -287,6 +287,56 @@
       "data": "synthetic scene (coin counter, seed 0)",
       "status": "verified",
       "note": "Same call as top_mcp_example."
+    },
+    {
+      "id": "p18_tuned_sensitivity",
+      "readme": "README.md",
+      "readme_text": "sensitivity rises from 53.6% to 90.7%",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "\"sensitivity_recall\": 0.9072",
+      "data": "real (RetinaMNIST)",
+      "status": "verified",
+      "note": "Same 306 test images; penalty and threshold chosen on training images only. GitHub Actions run 51115954553 (22 Dec 2026, commit d621365)."
+    },
+    {
+      "id": "p18_tuned_balanced",
+      "readme": "README.md",
+      "readme_text": "balanced accuracy from 66.3% to 77.9%",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "\"balanced_accuracy\": 0.779",
+      "data": "real (RetinaMNIST)",
+      "status": "verified",
+      "note": "GitHub Actions run 51115954553 (22 Dec 2026, commit d621365)."
+    },
+    {
+      "id": "p18_official_split",
+      "readme": "README.md",
+      "readme_text": "it reaches 79.0% balanced accuracy",
+      "source": "reports/REAL_DATA_RESULTS.md",
+      "source_text": "\"balanced_accuracy\": 0.79,",
+      "data": "real (RetinaMNIST official test split, 400 images)",
+      "status": "verified",
+      "note": "GitHub Actions run 51115954553 (22 Dec 2026, commit d621365)."
+    },
+    {
+      "id": "p15_tiles",
+      "readme": "README.md",
+      "readme_text": "**60.0% balanced accuracy, ROC-AUC 0.642**",
+      "source": "reports/P15_ARTEFACTS.json",
+      "source_text": "\"balanced_accuracy\": 0.6003",
+      "data": "real (Yonsei real/fake faces)",
+      "status": "verified_local",
+      "note": "Arm chosen by cross-validation on training data after identical re-encoding; the Yonsei set is Kaggle-only."
+    },
+    {
+      "id": "p16_comparison_tracker",
+      "readme": "projects/m4_motion_segmentation/README.md",
+      "readme_text": "| 7 (4 down, 3 up) | 4 | +3 (+75%) |",
+      "source": "reports/P16_PUBLIC_CLIP_TRACKERS.json",
+      "source_text": "\"counted_total\": 7, \"counted_down\": 4, \"counted_up\": 3",
+      "data": "public footage (not self-captured): Intel car-detection.mp4, CC BY 4.0",
+      "status": "verified_local",
+      "note": "One local run at commit 1458957 before the code moved to cvkit/tracking.py; not repeated since. Not a blind test."
     }
   ]
 }
