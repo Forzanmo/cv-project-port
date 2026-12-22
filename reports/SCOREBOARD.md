@@ -1,4 +1,4 @@
-_Generated 2026-12-22 18:09 UTC by CI. Do not edit by hand._
+_Generated 2026-12-22 19:21 UTC by CI. Do not edit by hand._
 
 ## Real-data results (latest committed run)
 
