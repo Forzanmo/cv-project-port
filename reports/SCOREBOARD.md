@@ -1,14 +1,14 @@
-_Generated 2026-12-21 05:28 UTC by CI. Do not edit by hand._
+_Generated 2026-12-22 18:09 UTC by CI. Do not edit by hand._
 
 ## Real-data results (latest committed run)
 
-From `reports/real_data_results.json`: commit `47d982a`, generated 2026-12-20 16:01 UTC. Full detail in [`REAL_DATA_RESULTS.md`](REAL_DATA_RESULTS.md). This CI run did not rerun these; each headline is as that run wrote it.
+From `reports/real_data_results.json`: commit `d621365`, generated 2026-12-22 16:59 UTC. Full detail in [`REAL_DATA_RESULTS.md`](REAL_DATA_RESULTS.md). This CI run did not rerun these; each headline is as that run wrote it.
 
 | # | Project | Real-data result |
 |---|---|---|
 | 7 | Smart Parking Occupancy Counter | Real stills: 891 annotated bays over 30 car parks, edge cue per-bay accuracy 80.5% (sens 0.76 / spec 0.92), count MAE 4.867. Synthetic clip: per-bay accuracy 99.17%. _(carried forward from commit `522fe3e`, 2026-12-19 15:32 UTC)_ |
 | 13 | Egyptian Crop Leaf-Disease Classifier | classical features + kNN: 41.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 85.3% (delta +44.1%); data: PlantVillage 32x32, 38 classes (real). |
-| 14 | Arabic OCR Character/Word Classifier | Character accuracy 87.1%, word accuracy 20.0% (AHCD (real)). Real words: 21.5% without lexicon, 75.0% with a 2000-word closed-vocabulary lexicon (200 words). |
+| 14 | Arabic OCR Character/Word Classifier | Character accuracy 87.1%, word accuracy 47.5% (AHCD (real)). Real words: 49.5% without lexicon, 83.5% with a 2000-word closed-vocabulary lexicon (200 words). |
 | 15 | Deepfake / Face-Swap Frame Detector | classical features + kNN: 56.1% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 55.1% (delta -1.0%); data: real/fake faces (real). Fake vs real: balanced accuracy 55.1%, ROC-AUC 0.560. _(carried forward from commit `522fe3e`, 2026-12-19 15:32 UTC)_ |
 | 17 | Hajj/Umrah Crowd Density Estimator | MAE: baseline 68.51 -> hand-made 65.6 -> ridge on mobilenetv3_small_100 (frozen, ImageNet) cell features 30.76 (mean true count 115.9); example scene safe (relative level, not a safety limit). |
 | 18 | Medical Imaging Screening Classifier | Always-normal baseline 68.3% vs learned 70.9% on the same test set; balanced accuracy 66.3%, sensitivity 53.6%, specificity 79.0%. classical features + kNN: 72.2% -> mobilenetv3_small_100 (frozen, ImageNet) + linear head: 70.9% (delta -1.3%); data: retinamnist (real, 5 grades). Research and educational use only; not a medical device and not validated for clinical screening or diagnosis. |
@@ -30,7 +30,7 @@ From `reports/real_data_results.json`: commit `47d982a`, generated 2026-12-20 16
 | 11 | Build-Your-Own-ISP Demo | 2 | pass | ISP output vs source image: PSNR 28.86 dB, SSIM 0.9293. | synthetic scene |
 | 12 | AR Museum & Campus Exhibit Guide | 2 | pass | Detected 100.0% of markers; pose recovered with solvePnP. | synthetic scene |
 | 13 | Egyptian Crop Leaf-Disease Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 56.7% -> classical colour+LBP+HOG + linear head: 100.0% (delta +43.3%); data: synthetic stand-in (real dataset not found). | synthetic |
-| 14 | Arabic OCR Character/Word Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] Character accuracy 97.0%, word accuracy 7.5% (synthetic glyph alphabet (real AHCD not found)). | synthetic |
+| 14 | Arabic OCR Character/Word Classifier | 3 | pass | [SMOKE TEST on synthetic data, not a result] Character accuracy 97.0%, word accuracy 93.5% (synthetic glyph alphabet (real AHCD not found)). | synthetic |
 | 15 | Deepfake / Face-Swap Frame Detector | 3 | pass | [SMOKE TEST on synthetic data, not a result] classical features + kNN: 100.0% -> classical colour+LBP+HOG + linear head: 100.0% (delta +0.0%); data: synthetic stand-in (real dataset not found). Fake vs real: balanced accuracy 100.0%, ROC-AUC 1.000. | synthetic |
 | 16 | Cairo Junction Vehicle Counter & Classifier | 3 | pass | [synthetic junction] counted 7 of 7; by class {'car': 1, 'bus': 2, 'truck': 2, 'motorcycle': 2}. | synthetic |
 | 17 | Hajj/Umrah Crowd Density Estimator | 3 | pass | [synthetic crowd] MAE: baseline 12.02 -> hand-made 8.02 -> ridge on classical colour+LBP+HOG cell features 20.23 (mean true count 135.0); example scene caution (relative level, not a safety limit). | synthetic |
