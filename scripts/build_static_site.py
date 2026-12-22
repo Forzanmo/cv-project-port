@@ -63,7 +63,8 @@ def _real_headline(pid, m):
                 f"for the kNN baseline (PlantVillage)")
     if pid == 14:
         return (f"Character accuracy {_pct(m['character_accuracy'])}; word accuracy {_pct(m['word_accuracy'])} on words "
-                f"composed from separate AHCD letters. It cannot read joined handwriting")
+                f"composed from separate AHCD letters. This pipeline cannot read joined handwriting; "
+                f"a separate word reader gets {_pct(_load('reports/P14_WORD_READER.json')['test']['word_accuracy'])} of unseen handwritten words right")
     if pid == 15:
         return (f"{_pct(m['learned_accuracy'])} vs {_pct(m['baseline_accuracy'])} for the kNN baseline: "
                 f"close to chance on real/fake faces")

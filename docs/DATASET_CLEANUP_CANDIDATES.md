@@ -1,11 +1,16 @@
 # Dataset cleanup candidates
 
-Checked on 22 December 2026. **Nothing has been deleted.** All 14 files are the owner's downloads in the workspace folder
-`C:\Users\Anmo2\Desktop\cv`, next to the repository. Deleting them needs the owner's approval.
+**Lists A and B were deleted on 22 December 2026 at 21:20 with the owner's written approval**, 11 files and 4,544,960,656 bytes. Just
+before, each file's SHA-256 matched this register, every file inside list A was found byte-identical in `data/`, and list B's MD5 checksums
+matched Zenodo, whose four download links answered with the same sizes. Afterwards the datasets of projects 13 and 14 and Lab 11 were loaded and the rest
+counted. List C and the two "keep" files are untouched. The tables below are kept as the record.
+
+All 14 files were the owner's downloads in the workspace folder
+`C:\Users\Anmo2\Desktop\cv`, next to the repository.
 
 ## Lists for approval
 
-Approve or refuse each list by name. Sizes and SHA-256 are in the tables below; a file whose hash has changed must not be deleted.
+The lists as they were approved. Sizes and SHA-256 are in the tables below; a file whose hash has changed must not be deleted.
 
 | List | Files | Bytes | What deleting it loses |
 |---|---|---:|---|
@@ -16,9 +21,9 @@ Approve or refuse each list by name. Sizes and SHA-256 are in the tables below; 
 
 | What is removed from this folder | Total left | Under 2,000,000,000? |
 |---|---:|---|
-| Nothing (today) | 6,816,987,303 | No |
+| Nothing (before) | 6,816,987,303 | No |
 | A | 5,430,604,293 | No |
-| A and B | 2,272,026,647 | No |
+| **A and B (today)** | **2,272,026,647** | No |
 | A, B and C | 1,447,857,017 | **Yes** |
 
 No list affects a pipeline. All code reads from `data/`, no file in the repository opens an archive by name, and the flower

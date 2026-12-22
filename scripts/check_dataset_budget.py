@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUDGET_BYTES = 2_000_000_000
 ARCHIVE_SUFFIXES = (".zip", ".7z", ".npz", ".tar", ".tgz", ".gz", ".rar")
 # top-level entry in data/ -> what uses it
-USED_BY = {"plant32.npz": "CV13", "ahcd": "CV14", "egyptian_handwriting": "CV14 (evaluation only)",
+USED_BY = {"plant32.npz": "CV13", "ahcd": "CV14", "egyptian_handwriting": "CV14 handwriting evaluation and word reader",
            "captures_public": "CV16 independent public clip", "wordlists": "CV14", "deepfake": "CV15", "shanghaitech": "CV17",
            "retinamnist.npz": "CV18", "pneumoniamnist.npz": "CV18", "parking": "CV07",
            "captures": "CV02 and CV16 public clips", "cifar10": "lab 10", "flowers102": "lab 11"}

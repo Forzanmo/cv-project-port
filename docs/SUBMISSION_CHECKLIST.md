@@ -1,4 +1,4 @@
-# Submission checklist
+# What is done, with evidence
 
 Tick each box only with the evidence named next to it. Source of every row: the portfolio guide's repository checklist
 and the project catalog; the full list with IDs is [`SUBMISSION_TRACEABILITY.csv`](SUBMISSION_TRACEABILITY.csv).
@@ -23,19 +23,6 @@ and the project catalog; the full list with IDs is [`SUBMISSION_TRACEABILITY.csv
 - [x] Dataset storage under 2 GB inside the repository ([`DATASET_BUDGET_REPORT.md`](DATASET_BUDGET_REPORT.md))
 - [x] Dataset register with licences and capture checklists ([`DATASET_REGISTER.md`](DATASET_REGISTER.md), [`OWNER_CAPTURE_CHECKLIST.md`](OWNER_CAPTURE_CHECKLIST.md))
 
-## Owner actions still open (see [`REMAINING_ACTIONS.md`](REMAINING_ACTIONS.md))
+## Still open
 
-- [ ] Self-captured photos/clips for projects 1-12 and 16, scored with `scripts/captures.py run`
-- [ ] Own phone calibrated with a printed checkerboard
-- [ ] Real RAW photo plus the phone's JPEG for project 11
-- [x] Five "What I learned" sections in the owner's own words
-- [ ] TA confirms the single monorepo is acceptable
-- [ ] Syllabus confirms the lab 5-9 mapping
-- [ ] Kaggle secrets added so project 15 can be rerun *on a runner* (it is already rerun locally with provenance)
-- [x] Online demo published: https://static-publish.vercel.app (browser demo; the full Gradio app is not hosted)
-- [x] Pull request #3 merged to `main`, PRs #1 and #2 closed, `v1.0.0-submission` tagged
-- [x] Pull request #4 merged on 22 December 2026 after CI passed on its head commit
-- [x] Real handwritten Arabic words scored for project 14: 0.1% of 1,000 words; it cannot read joined writing
-- [ ] Decision on the loose archives ([`DATASET_CLEANUP_CANDIDATES.md`](DATASET_CLEANUP_CANDIDATES.md))
-- [ ] Labelled real vehicle crops and a junction clip for project 16
-- [ ] Instructor/TA given access to the private repository
+Only the owner's tasks are left. They are in one place: [`REMAINING_ACTIONS.md`](REMAINING_ACTIONS.md).

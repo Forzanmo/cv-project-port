@@ -68,3 +68,37 @@ def test_every_download_in_the_evidence_workflow_is_pinned_and_checked():
     text = (ROOT / ".github/workflows/closure-evidence.yml").read_text(encoding="utf-8")
     assert "/raw/master/" not in text
     assert text.index("/tmp/ahcd.zip\" | sha256sum -c -") < text.index("unzip -q -o /tmp/ahcd.zip")
+
+
+def _clip(path, n, size=(160, 120)):
+    w = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 30, size)
+    for i in range(n):
+        w.write(np.full((size[1], size[0], 3), i % 250, np.uint8))
+    w.release()
+
+
+def test_parking_samples_a_long_clip_without_holding_every_frame(tmp_path):
+    from projects.m2_camera_pipeline.p07_parking import sample_clip
+    _clip(tmp_path / "c.avi", 130)
+    cap, every = cv2.VideoCapture(str(tmp_path / "c.avi")), []
+    while (got := cap.read())[0]:
+        every.append(got[1])
+    want = every[::len(every) // 40][:40]
+    got = sample_clip(str(tmp_path / "c.avi"), 40)
+    assert len(got) == 40 and all(np.array_equal(a, b) for a, b in zip(got, want))
+
+
+def test_captured_clips_are_scored_whole_or_not_at_all(tmp_path, monkeypatch):
+    for name in ("p02_lane_detector", "p16_vehicle_counter"):
+        (tmp_path / name).mkdir()
+    _clip(tmp_path / "p02_lane_detector/day.mp4", 40)
+    _clip(tmp_path / "p16_vehicle_counter/long.mp4", 620)
+    (tmp_path / "p16_vehicle_counter/truth.csv").write_text("file,true_count\nlong.mp4,9\n")
+    monkeypatch.setattr(captures, "CAPTURES", tmp_path)
+    monkeypatch.setattr(captures, "REPORTS", tmp_path)
+    monkeypatch.setattr(captures, "CAPTURE_SPEC", [("p02_lane_detector", 2, "video", 1, ""),
+                                                   ("p16_vehicle_counter", 16, "video", 1, "")])
+    captures.run()
+    lane, count = json.loads((tmp_path / "captured_results.json").read_text())["rows"]
+    assert lane["ok"] and lane["metrics"]["frames"] == 40
+    assert count["ok"] and "not scored" in count["summary"] and "abs_error_vs_true_count" not in count

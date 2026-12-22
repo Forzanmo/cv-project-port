@@ -1,6 +1,6 @@
 # Final improvement report (22 December 2026)
 
-> **Closure update, same day.** Pull request #4 is merged (`4f2dbd1`). The current score, 84/100, and the release gates are in
+> **Closure update, same day.** Pull request #4 is merged (`4f2dbd1`). The current estimate, 84.5/100, and the release gates are in
 > [`FINAL_SUBMISSION_AUDIT.md`](FINAL_SUBMISSION_AUDIT.md); sections C, E and F below describe the state before it. New results,
 > both from [run 51128113878](https://github.com/Forzanmo/cv-project-port/actions/runs/51128113878):
 >

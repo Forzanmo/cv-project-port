@@ -359,6 +359,16 @@
       "note": "Same run and same 1,000 words."
     },
     {
+      "id": "p14_word_reader",
+      "readme": "projects/m3_deep_vision/README.md",
+      "readme_text": "| Word reader, no vocabulary | **57.0% (54.2 to 59.9)** | **11.6%** |",
+      "source": "reports/P14_WORD_READER.json",
+      "source_text": "\"word_accuracy\": 0.5701,",
+      "data": "real: Egyptian Handwriting Dataset, 2,212 test images of 558 words not in training, CC BY 4.0",
+      "status": "verified",
+      "note": "GitHub Actions run 51148472696, commit a89bba9. One training run, seed 0. Writers cannot be proven separate."
+    },
+    {
       "id": "p16_scene_choice",
       "readme": "projects/m4_motion_segmentation/README.md",
       "readme_text": "| Both | 62 | 61 | **43** |",

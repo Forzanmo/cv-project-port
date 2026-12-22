@@ -160,6 +160,11 @@ def _calibration_for(item: Path):
     return None
 
 
+def _frame_count(path: Path):
+    import cv2
+    return int(cv2.VideoCapture(str(path)).get(cv2.CAP_PROP_FRAME_COUNT))
+
+
 def _call(project, **kw):
     sig = inspect.signature(project.run).parameters
     return project.run(**{k: v for k, v in kw.items() if k in sig and v is not None})
@@ -191,16 +196,24 @@ def run():
                 kw["run_ocr"] = True
             try:
                 kw["calibration"] = _calibration_for(it)      # dropped by _call where not accepted
-                r = _call(project, **kw)
-                m, summary, ok = r.metrics, r.summary, True
+                if pid == 2:            # the whole clip, not the short preview run() makes
+                    from projects.m1_classical_toolkit.p02_lane_detector import measure_video
+                    m = measure_video(it)
+                    summary, ok = f"Both lane lines found in {m['lane_found_pct']}% of {m['frames']} frames", True
+                else:
+                    r = _call(project, **kw)
+                    m, summary, ok = r.metrics, r.summary, True
             except Exception as exc:  # noqa: BLE001 - a failure is a result, recorded as such
                 m, summary, ok = {}, f"{type(exc).__name__}: {exc}", False
+            if pid == 16 and ok and _frame_count(it) > m["frames_read"]:
+                summary += f" Only the first {m['frames_read']} of {_frame_count(it)} frames were read: not scored."
+                t = {k: v for k, v in t.items() if k != "true_count"}
             row = {"project": pid, "input": _rel(it), "ok": ok, "summary": summary, "metrics": m}
             for key, metric in (("true_value_egp", "total_egp"), ("true_diameter_mm", "diameter_mm"),
                                 ("true_count", "counted_total")):
                 if t.get(key) and m.get(metric) is not None:
                     row[f"abs_error_vs_{key}"] = round(abs(float(m[metric]) - float(t[key])), 3)
-            row["ground_truth"] = "supplied" if t else "no ground truth"
+            row["ground_truth"] = "supplied" if any(v for k, v in t.items() if k != "file") else "no ground truth"
             rows.append(row)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     out = {"generated_utc": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "commit": commit, "rows": rows}

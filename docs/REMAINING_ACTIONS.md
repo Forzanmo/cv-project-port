@@ -1,47 +1,46 @@
-# Remaining actions (owner only)
+# Submission checklist: only what needs you
 
-This is the single list of what is left. Each item needs the
-owner's physical presence, credentials, own words, or a decision by the owner or the TA. Ordered by how much it moves
-the grade.
+The current snapshot is published as `v1.1.0-submission` with these items open. Do not move that tag; publish later work as a new version.
 
-| # | Action | Why only the owner can do it | How | Closes |
-|---|---|---|---|---|
-| 1 | Take the self-captured photos and clips for projects 1-12 and 16 | The briefs say "self-captured"; generated images cannot stand in for them | Follow [`OWNER_CAPTURE_CHECKLIST.md`](OWNER_CAPTURE_CHECKLIST.md), drop files under `data/captures/`, run `python scripts/captures.py check` then `python scripts/captures.py run` | P01-P12, P16 data rows in the traceability CSV |
-| 2 | Calibrate your own phone camera | Needs a printed checkerboard and your phone | Print a checkerboard of 10x7 squares (9x6 inner corners), take 15-20 photos, run `python scripts/calibrate_camera.py photos/checkerboard/ --cols 9 --rows 6 --square-mm 25 --out calibration.npz` (cols/rows count inner corners; measure your square size) | G-14, projects 7, 12, 16 |
-| 3 | Capture one real RAW photo and the phone's own JPEG of the same scene | Needs your phone in a RAW/Pro mode | Save both under `data/captures/p11_isp/`, then `python scripts/captures.py run` | Project 11 stretch |
-| 4 | Send the TA the four questions | Instructor decision. Nothing in the repository documents any TA approval | The message is ready in [`OWNER_CAPTURE_CHECKLIST.md`](OWNER_CAPTURE_CHECKLIST.md#message-for-the-ta); record the answers in `docs/COMPLIANCE.md` | G-12, G-14, G-18, access |
-| 5 | Confirm which topics labs 5, 7, 8 and 9 cover | Two of them are not named in the guide | Check the syllabus and update [`LAB_MAPPING.md`](LAB_MAPPING.md) | G-18 |
-| 6 | Add the two Kaggle secrets so project 15's baseline can be rerun on GitHub | Needs your Kaggle account | [`OWNER_SETUP_GUIDE.md`](OWNER_SETUP_GUIDE.md#kaggle-secrets-for-project-15) | P15 data row |
-| 7 | Optional: publish the private Hugging Face copy of the demo (the public browser demo is already live at https://static-publish.vercel.app) | Needs your Hugging Face token and your decision to publish | Create the private Static Space, add the `HF_TOKEN` Actions secret, run "Deploy free private Static Space" (see `space-static/DEPLOYMENT.md`) | G-16 |
-| 8 | Approve or refuse archive lists A, B and C | They are your files | [`DATASET_CLEANUP_CANDIDATES.md`](DATASET_CLEANUP_CANDIDATES.md#lists-for-approval) | Storage under 2 GB on the whole machine |
-| 9 | Invite the instructor and TA | Needs their usernames and your account | [`OWNER_SETUP_GUIDE.md`](OWNER_SETUP_GUIDE.md#give-the-instructor-access) | Delivery |
-| 10 | Decide on commit authorship | Recent commits are authored "Claude" with a co-author trailer | Keep, or squash-merge the pull request under your name | - |
-| 11 | Optional: LinkedIn post | Your account | Start from `docs/internal/LINKEDIN_DRAFT.md` | G-19 |
+This is the one list of what is left. Everything on it needs your phone, your accounts, your judgement or the TA. Everything
+else is done; the evidence is in [`FINAL_SUBMISSION_AUDIT.md`](FINAL_SUBMISSION_AUDIT.md).
 
-Done since the first version of this list, so no longer owner actions: the real-data results for projects 13, 14, 17
-and 18 and labs 10 and 11 were rerun on 17 December 2026 on a GitHub Actions runner from public sources
-(`.github/workflows/real-data.yml`), with commit, backbone and dataset hashes recorded. Projects 7 and 15 were
-rerun later the same day on the owner's machine, which has the hand-imported car parks and the Kaggle-only Yonsei
-set, with the same provenance plus the compute device. Project 16 has since been run on one public car-park clip; it still has no junction footage.
+## Required by the guide and still open
 
-## Code findings fixed
+- [ ] **1. Send the TA message** and record the dated answers in [`COMPLIANCE.md`](COMPLIANCE.md). Four questions: one repository or four, the
+      topics of Labs 5 to 9, whether synthetic calibration is enough, and which GitHub accounts to invite. The text is in
+      [`OWNER_CAPTURE_CHECKLIST.md`](OWNER_CAPTURE_CHECKLIST.md#message-for-the-ta).
+- [ ] **2. Give the instructor access.** Nobody but you can open the repository today.
+      [Steps](OWNER_SETUP_GUIDE.md#give-the-instructor-access).
+- [ ] **3. Calibrate your own phone** (15 photos of the printed checkerboard, about 20 minutes). The guide names phone calibration in
+      Milestone 2. [Section A](OWNER_CAPTURE_CHECKLIST.md#a-one-session-at-a-desk-about-2-hours).
+- [ ] **4. Take one RAW photo with its JPEG.** The guide says "mini-ISP from RAW"; the current input is simulated.
+      [Section B](OWNER_CAPTURE_CHECKLIST.md#b-one-walk-around-campus-on-a-sunny-day-about-2-hours).
+- [ ] **5. Confirm the four milestone READMEs' "What I learned" openings** are still what you want to say. They are your words, so nobody else should
+      edit them.
 
-Code reviews on 19 December 2026 found problems that predated the changes under review (R1-R6 in the real-data rerun,
-R7-R8 in the project 16 fix). All eight were fixed on 20 December 2026, each with a test that fails on the old code.
-None of them changed a committed number: on Linux, where CI computes the dataset hashes, the R1 fix hashes the same
-bytes as before.
+## Needed for each project you present as complete
 
-| # | File | Problem | Fix |
-|---|---|---|---|
-| R1 | `scripts/real_data_results.py` (`dataset_fingerprints`) | The same dataset hashed differently on Windows and Linux (backslashes, case-insensitive sort) | Hashes and sorts by `relative_to(...).as_posix()` |
-| R2 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | `data_source` said "clip arm synthetic" even with a real clip | The clip half of `data_source` is built from `video` |
-| R3 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | Marked as real data even when no still was scored | `is_real_data` only when `bays_scored > 0`; the summary says nothing was scored |
-| R4 | `scripts/import_parking.py` | Same-named PNGs in different tar folders overwrote each other | Duplicate file names are refused before extracting |
-| R5 | `scripts/scan_secrets.py` | Files with spaces or non-ASCII names were skipped | `git ls-files -z`, split on `\0` |
-| R6 | `scripts/check_links.py` | Same as R5 for Markdown link checks | Same fix as R5 |
-| R7 | `projects/m2_camera_pipeline/p07_parking.py` (`run`) | A missing explicit `stills=` path was ignored | Raises `FileNotFoundError`; only the default location may be absent |
-| R8 | `scripts/real_data_results.py` (`previous_results`) | An unparseable results file was read as empty, dropping carried results | Raises `ValueError`; reads with `encoding="utf-8"` |
+The catalog is a menu of 18 briefs. It does not say that all 18 are required, so ask the TA or start with the project you will present.
 
-Rules that hold while doing these: never commit tokens (the `HF_TOKEN` and Kaggle key go only in GitHub Actions
-secrets), never commit photos of real ID cards or faces of people who did not agree, and strip GPS from photo
-metadata (`scripts/captures.py check` reports any that still carry it).
+- [ ] **6. Own photos or clips** for projects 1, 3, 4, 5, 6, 8, 9, 10 and 12, whose briefs say "self-captured".
+- [ ] **7. A junction clip and 200 labelled vehicle crops** for project 16 (public traffic footage is also allowed; none with a clear
+      licence was found).
+
+Both are in [`OWNER_CAPTURE_CHECKLIST.md`](OWNER_CAPTURE_CHECKLIST.md) with counts, file names and commands. After each session run
+`python scripts/captures.py check`, then `python scripts/captures.py run`, and commit the two reports.
+
+## Optional
+
+- [ ] **8. Kaggle secrets**, so GitHub can repeat project 15's baseline. [Steps](OWNER_SETUP_GUIDE.md#kaggle-secrets-for-project-15).
+- [ ] **9. Move `plantvillage_deeplearning_paper_dataset.7z`** (824,169,630 bytes) to another disk. That brings the whole folder to
+      1,447,857,017 bytes. The project's own data is already within budget.
+- [ ] **10. A night road clip** for project 2's stretch goal, and the extras in
+      [section D](OWNER_CAPTURE_CHECKLIST.md#d-optional-extras).
+- [ ] **11. LinkedIn post.** The guide encourages it. A draft is in `docs/internal/LINKEDIN_DRAFT.md`.
+- [ ] **12. Authorship.** Some commits are authored "Claude" and the later ones carry a co-author line. Follow the course's rules on
+      declaring AI assistance; ask the TA if you are unsure.
+
+## After any of these
+
+- [ ] **13. Publish a new version**, for example `v1.2.0-submission`, once GitHub Actions passes on `main`.
