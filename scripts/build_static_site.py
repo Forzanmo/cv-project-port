@@ -62,15 +62,17 @@ def _real_headline(pid, m):
         return (f"{_pct(m['learned_accuracy'])} with frozen MobileNetV3 features vs {_pct(m['baseline_accuracy'])} "
                 f"for the kNN baseline (PlantVillage)")
     if pid == 14:
-        return f"Character accuracy {_pct(m['character_accuracy'])}, word accuracy {_pct(m['word_accuracy'])} (AHCD letters)"
+        return (f"Character accuracy {_pct(m['character_accuracy'])}; word accuracy {_pct(m['word_accuracy'])} on words "
+                f"composed from separate AHCD letters. It cannot read joined handwriting")
     if pid == 15:
         return (f"{_pct(m['learned_accuracy'])} vs {_pct(m['baseline_accuracy'])} for the kNN baseline: "
                 f"close to chance on real/fake faces")
     if pid == 17:
         return f"Count MAE {m['learned_mae']} vs {m['baseline_mae']} for the baseline (ShanghaiTech Part B)"
     if pid == 18:
-        return (f"{_pct(m['learned_accuracy'])} vs {_pct(m['always_predict_normal_accuracy'])} for always-normal; "
-                f"sensitivity {_pct(m['abnormal_recall_sensitivity'])} (RetinaMNIST)")
+        t = m["tuned"]
+        return (f"Sensitivity {_pct(t['sensitivity_recall'])}, balanced accuracy {_pct(t['balanced_accuracy'])} "
+                f"(RetinaMNIST). A teaching prototype, not for diagnosis")
     raise KeyError(pid)
 
 

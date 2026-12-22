@@ -11,13 +11,12 @@ the grade.
 | 3 | Capture one real RAW photo and the phone's own JPEG of the same scene | Needs your phone in a RAW/Pro mode | Save both under `data/captures/p11_isp/`, then `python scripts/captures.py run` | Project 11 stretch |
 | 4 | Send the TA the four questions | Instructor decision. Nothing in the repository documents any TA approval | The message is ready in [`OWNER_CAPTURE_CHECKLIST.md`](OWNER_CAPTURE_CHECKLIST.md#message-for-the-ta); record the answers in `docs/COMPLIANCE.md` | G-12, G-14, G-18, access |
 | 5 | Confirm which topics labs 5, 7, 8 and 9 cover | Two of them are not named in the guide | Check the syllabus and update [`LAB_MAPPING.md`](LAB_MAPPING.md) | G-18 |
-| 6 | Let the deepfake result (project 15) be rerun **on a runner** | Already rerun locally with provenance (56.1% classical, 55.1% frozen backbone on CPU on 19 December 2026, difficulty tiers verified); only CI repeatability is left, and the Yonsei dataset is only on Kaggle, which needs your account | Add `KAGGLE_USERNAME` and `KAGGLE_KEY` as repository Actions secrets (Settings > Secrets and variables > Actions), then run the "Real-data results" workflow from the Actions tab. Never commit `kaggle.json` | P15 data row |
+| 6 | Add the two Kaggle secrets so project 15's baseline can be rerun on GitHub | Needs your Kaggle account | [`OWNER_SETUP_GUIDE.md`](OWNER_SETUP_GUIDE.md#kaggle-secrets-for-project-15) | P15 data row |
 | 7 | Optional: publish the private Hugging Face copy of the demo (the public browser demo is already live at https://static-publish.vercel.app) | Needs your Hugging Face token and your decision to publish | Create the private Static Space, add the `HF_TOKEN` Actions secret, run "Deploy free private Static Space" (see `space-static/DEPLOYMENT.md`) | G-16 |
-| 8 | Decide on the loose archives next to the repository | They are your files | [`DATASET_CLEANUP_CANDIDATES.md`](DATASET_CLEANUP_CANDIDATES.md): 1.39 GB is already extracted in `data/`, 3.98 GB is used by no code | Storage under 2 GB on the whole machine |
-| 9 | Give the instructor access | The repository is private | Add the instructor/TA as collaborators, or change visibility yourself | Delivery |
+| 8 | Approve or refuse archive lists A, B and C | They are your files | [`DATASET_CLEANUP_CANDIDATES.md`](DATASET_CLEANUP_CANDIDATES.md#lists-for-approval) | Storage under 2 GB on the whole machine |
+| 9 | Invite the instructor and TA | Needs their usernames and your account | [`OWNER_SETUP_GUIDE.md`](OWNER_SETUP_GUIDE.md#give-the-instructor-access) | Delivery |
 | 10 | Decide on commit authorship | Recent commits are authored "Claude" with a co-author trailer | Keep, or squash-merge the pull request under your name | - |
 | 11 | Optional: LinkedIn post | Your account | Start from `docs/internal/LINKEDIN_DRAFT.md` | G-19 |
-| 12 | Redeploy the browser demo | It is your Vercel project | `python scripts/build_static_site.py`, then deploy `outputs/static-publish`. The live page still says the TA accepted synthetic calibration | Accurate public claims |
 
 Done since the first version of this list, so no longer owner actions: the real-data results for projects 13, 14, 17
 and 18 and labs 10 and 11 were rerun on 17 December 2026 on a GitHub Actions runner from public sources

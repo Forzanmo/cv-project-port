@@ -37,13 +37,14 @@ independent public clip. The handwriting result is poor (0.1%); the credit is fo
 | All 18 pipelines run | Pass | `python -m reports.benchmark 2` in [run 51126113608](https://github.com/Forzanmo/cv-project-port/actions/runs/51126113608) |
 | Tests | Pass: 224 passed, 2 skipped, 0 failed | Same run. The skips need data that is not committed (projects 7 and 15) |
 | Claims, links, secrets | Pass | Same run |
-| Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review |
-| Online demo | Pass | https://static-publish.vercel.app answers HTTP 200: the browser ISP and flower demo, not all 18 projects. Its limitations box is older than this audit and still says the TA accepted synthetic calibration, until the owner redeploys it |
+| Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review. The same is true of pull request #5 |
+| Online demo | Pass | Redeployed on 22 December 2026 (deployment `dpl_2GztD7PCy126w4ybFNsg9DyVNLwW`) and tested in a real browser: https://static-publish.vercel.app shows 18 cards, the ISP sliders change the image, filters and phone layout work, and the flower model named 4 of 5 validation photos correctly. It runs the ISP and flower demo, not all 18 projects |
 | Dataset storage in the repository | Pass | 1,403,499,696 of 2,000,000,000 bytes ([report](DATASET_BUDGET_REPORT.md)) |
 | Dataset storage on the whole machine | **Fail** | 6,816,987,303 bytes with the owner's loose archives ([cleanup register](DATASET_CLEANUP_CANDIDATES.md)) |
 | Self-captured evidence | **Fail** | [Owner checklist](OWNER_CAPTURE_CHECKLIST.md) |
 | TA answers | **Open** | No confirmation is documented anywhere in the repository |
-| Instructor access | **Open** | The repository is private and its only collaborator is the owner |
+| Instructor access | **Open** | The repository is private and its only collaborator is the owner. Steps: [owner setup guide](OWNER_SETUP_GUIDE.md#give-the-instructor-access) |
+| Pull request #5 (this closure) | See its checks | https://github.com/Forzanmo/cv-project-port/pull/5 |
 
 ## Review of pull request #4
 

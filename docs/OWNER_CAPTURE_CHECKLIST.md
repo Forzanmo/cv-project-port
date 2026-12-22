@@ -46,8 +46,13 @@ All folders below are inside `data/captures/`, which Git ignores.
 | ☐ | **Car park** (project 7) | 1 clip of 5 minutes *(suggested)* | From a window, camera fixed, cars arriving or leaving | `bays.txt`: one `x,y,w,h` per bay in pixels, separated by `;` | `p07_parking/carpark.mp4` | Project 7 data |
 | ☐ | **Road, day and night** (project 2) | 2 clips of 20 to 60 s *(suggested)* | Phone mounted; a passenger handles it, never the driver | None; note where the lane is lost | `p02_lane_detector/day.mp4`, `night.mp4` | Project 2 data and stretch |
 
-Project 14 also asks for self-captured samples "for a realistic demo". Photograph 10 or more words you write in dark ink on
-white paper. Real handwriting by other people is already scored in `reports/P14_HANDWRITING.json`.
+## D. Optional extras
+
+| ☐ | What | Minimum | Save as | Evaluate |
+|---|---|---|---|---|
+| ☐ | Leaves of a crop in PlantVillage, such as tomato (project 13, "ideally") | 5 photos *(suggested)* | `p13_leaves/*.jpg` | `python -c "from cvkit import registry as r; r.get(13).run(save_model='outputs/leaf.npz'); print(r.get(13).run(model='outputs/leaf.npz', image='data/captures/p13_leaves/leaf1.jpg').summary)"` |
+| ☐ | Arabic words written with **separate** letters in dark ink (project 14, "for a realistic demo") | 10 photos *(suggested)* | `p14_handwriting/*.jpg` | No scoring command. The reader fails on joined writing (0.1% of 1,000 real words), so this only shows the demo |
+| ☐ | Crowd from a high viewpoint (project 17), a clip you may use, no recognisable faces | 1 clip *(suggested)* | `data/crowd.mp4`, outside the captures folder | `python -c "from cvkit import registry as r; print(r.get(17).run().summary)"` |
 
 ## Commands
 
@@ -61,7 +66,7 @@ python scripts/captures.py check   # counts against the minimums, unreadable fil
 python scripts/captures.py run     # scores everything: reports/CAPTURED_RESULTS.md
 ```
 
-One command evaluates every folder, so you can run it after each session. A project whose folder is empty is listed as
+`captures.py run` evaluates every folder in sections A to C, so you can run it after each session. A project whose folder is empty is listed as
 missing. Commit the two reports, not the photos.
 
 **Privacy:** no real ID cards, no readable number plates or faces in anything you publish, and ask volunteers first.
@@ -72,8 +77,10 @@ missing. Commit the two reports, not the photos.
 > 1. Is one GitHub repository with four separately documented milestones acceptable, or do you need four repositories?
 > 2. Which topics do Labs 5 to 9 cover? The guide names the panorama, phone calibration and the mini-ISP; which are the other two?
 > 3. My camera calibration is currently shown on synthetic checkerboard images. Is that accepted, or must I calibrate my own phone?
-> 4. The repository is private. Which GitHub usernames should I add so that you and Prof. Ghada can open it?
+> 4. The repository is private. Which GitHub usernames should I invite so that you and Prof. Ghada can open it?
+>
+> The live demo is at https://static-publish.vercel.app and needs no login.
 >
 > Thank you.
 
-Record the answers, with the date, in [`COMPLIANCE.md`](COMPLIANCE.md). Until then the repository claims no approval.
+How to send the invitations is in [`OWNER_SETUP_GUIDE.md`](OWNER_SETUP_GUIDE.md#give-the-instructor-access). Record the answers, with the date, in [`COMPLIANCE.md`](COMPLIANCE.md). Until then the repository claims no approval.

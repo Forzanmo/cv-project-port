@@ -3,16 +3,26 @@
 Checked on 22 December 2026. **Nothing has been deleted.** All 14 files are the owner's downloads in the workspace folder
 `C:\Users\Anmo2\Desktop\cv`, next to the repository. Deleting them needs the owner's approval.
 
-| Group | Files | Bytes | Recommendation |
-|---|---:|---:|---|
-| Already extracted in `data/` | 7 | 1,386,383,010 | Safe to delete |
-| Not used by any code | 5 | 3,982,747,276 | Delete unless you plan to use them |
-| Keep | 2 | 44,357,321 | Their download page was not recorded, so they may not be replaceable |
-| **All** | **14** | **5,413,487,607** | |
+## Lists for approval
 
-The repository's own data is 1,403,499,696 bytes, so everything together is 6,816,987,303 bytes against a budget of
-2,000,000,000. Deleting only the already extracted files leaves 5,430,604,293, still over. Deleting both groups leaves
-**1,447,857,017**, which is within budget. The BloodMNIST and ChestMNIST files can be downloaded again from MedMNIST.
+Approve or refuse each list by name. Sizes and SHA-256 are in the tables below; a file whose hash has changed must not be deleted.
+
+| List | Files | Bytes | What deleting it loses |
+|---|---|---:|---|
+| **A. Confirmed redundant** | `plant32.npz`, `pneumoniamnist.npz`, `retinamnist.npz`, `archive (8).zip`, `archive (9).zip`, `archive (10).zip`, `102flowers.tgz` | 1,386,383,010 | Nothing: every file inside is also in `data/`. Only the second copy goes |
+| **B. Unused, can be downloaded again** | `bloodmnist.npz`, `bloodmnist_64.npz`, `bloodmnist_224.npz`, `chestmnist_128.npz` | 3,158,577,646 | Time to download again. Their MD5 checksums equal the ones MedMNIST publishes on [Zenodo record 10519652](https://zenodo.org/records/10519652) |
+| **C. Unused, possibly valuable** | `plantvillage_deeplearning_paper_dataset.7z` | 824,169,630 | Full-size leaf photos (54,351 entries) sorted into named disease folders, which `plant32.npz` does not have. It could train project 13 on larger leaves. No download source is recorded, so move it to another disk rather than delete it |
+| **Keep** | `images.tar.gz`, `boxes.tar.gz` | 44,357,321 | The original frames and labels behind project 7; their source page was not recorded |
+
+| What is removed from this folder | Total left | Under 2,000,000,000? |
+|---|---:|---|
+| Nothing (today) | 6,816,987,303 | No |
+| A | 5,430,604,293 | No |
+| A and B | 2,272,026,647 | No |
+| A, B and C | 1,447,857,017 | **Yes** |
+
+No list affects a pipeline. All code reads from `data/`, no file in the repository opens an archive by name, and the flower
+dataset still loads offline (1,020, 1,020 and 6,149 images) from its extracted copy.
 
 ## Already extracted in `data/`
 
@@ -65,6 +75,7 @@ The repository's own data is 1,403,499,696 bytes, so everything together is 6,81
 ## How this was checked
 
 - `.npz` copies: SHA-256 of the whole file on both sides.
-- Archives: the CRC-32 and size of every file inside, compared with every file in the matching `data/` folder.
+- Archives: checked twice against the matching `data/` folder, first by CRC-32 and size, then by the SHA-256 of every file inside.
+  All 14 archives were hashed, and the 12 candidates were hashed again and matched this register.
 - `images.tar.gz`: none of its 30 PNGs is byte-identical to `data/parking/images`, because the import step re-encodes them.
 - Use: a search of the repository's Python and workflow files for each dataset name.
