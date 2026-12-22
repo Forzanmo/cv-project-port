@@ -1,3 +1,4 @@
+// Project 11's image pipeline and the Lab 11 flower classifier. Both stay on this device.
 import { processISP, softmax } from "./isp.mjs";
 import { toTensor, topK, formatSetting } from "./predict.mjs";
 
@@ -5,7 +6,7 @@ const $ = id => document.getElementById(id);
 const canvas = $("original");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
-let original = null, bitmap = null, generation = 0, frame = 0, runtime = null, model = null;
+let original = null, generation = 0, frame = 0, runtime = null, model = null, photo = 0;
 
 function display(id, data, w, h) {
   const c = $(id);
@@ -30,34 +31,34 @@ for (const id of ["red", "blue", "gamma"]) {
   });
 }
 
-async function useImage(source, label, leftHalf = false) {
+/** A file the page can use, or a sentence that says why not. */
+function refusal(file) {
+  return !TYPES.includes(file.type) || file.size > 20 * 1024 * 1024
+    ? "That file is not a JPEG, PNG or WebP under 20 MB. Choose another." : "";
+}
+
+async function open(source) {
+  const bitmap = await createImageBitmap(source).catch(() => { throw Error("That file could not be opened as a picture. Choose another."); });
+  if (bitmap.width < 2 || bitmap.height < 2 || bitmap.width * bitmap.height > 24_000_000) {
+    bitmap.close();
+    throw Error("Choose an image between 2×2 pixels and 24 megapixels.");
+  }
+  return bitmap;
+}
+
+async function useImage(source, message) {
   const version = ++generation;
-  $("classify").disabled = true;
-  $("predictions").replaceChildren();
-  $("metrics").textContent = "";
-  original = null; bitmap?.close(); bitmap = null;
   try {
-    // The project 11 figure is two panels (our ISP | phone JPEG); the sample uses the left one only.
-    const whole = await createImageBitmap(source);
-    const next = leftHalf
-      ? await createImageBitmap(whole, 0, 0, Math.floor(whole.width / 2), whole.height)
-      : whole;
-    if (leftHalf) whole.close();
-    if (version !== generation) { next.close(); return; }
-    if (next.width < 2 || next.height < 2 || next.width * next.height > 24_000_000) {
-      next.close();
-      throw Error("Choose an image between 2×2 pixels and 24 megapixels.");
-    }
-    bitmap = next;
+    const bitmap = await open(source);
+    if (version !== generation) { bitmap.close(); return; }
     const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
     canvas.width = Math.max(2, Math.round(bitmap.width * scale));
     canvas.height = Math.max(2, Math.round(bitmap.height * scale));
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
     original = ctx.getImageData(0, 0, canvas.width, canvas.height);
     render();
-    $("status").textContent = `${label} loaded. Move the sliders, classify it, or choose your own image.`;
-    $("classify").disabled = false;
-    $("prediction-status").textContent = "Ready. The model (about 9 MB) loads on the first run.";
+    $("status").textContent = message;
   } catch (err) {
     if (version === generation) $("status").textContent = err.message;
   }
@@ -65,36 +66,32 @@ async function useImage(source, label, leftHalf = false) {
 
 $("upload").addEventListener("change", e => {
   const file = e.target.files[0];
+  e.target.value = "";                                     // the same file can be chosen again
   if (!file) return;
-  if (!TYPES.includes(file.type) || file.size > 20 * 1024 * 1024) {
-    $("status").textContent = "That file is not a JPEG, PNG or WebP under 20 MB. Choose another.";
-    return;
-  }
-  useImage(file, "Your image");
+  const no = refusal(file);
+  if (no) { $("status").textContent = no; return; }
+  useImage(file, "Your photo is loaded. Move the sliders.");
 });
 
-async function loadSample(label) {
-  $("status").textContent = "Loading the sample…";
+async function loadSample() {
   try {
-    const res = await fetch("./img/p11_isp_demo.webp");
+    const res = await fetch("./img/sample_city.webp");
     if (!res.ok) throw Error();
-    await useImage(await res.blob(), label, true);
+    await useImage(await res.blob(), "Move the sliders to change the finished picture.");
   } catch {
-    $("status").textContent = "The sample could not be loaded. Choose your own image instead.";
+    $("status").textContent = "The sample could not be loaded. Use your own photo instead.";
   }
 }
-
-$("sample").addEventListener("click", () => loadSample("The project 11 sample"));
-// Show the ISP stages working from the start (no model is loaded until someone classifies).
-loadSample("The project 11 sample (left panel)");
+$("sample").addEventListener("click", loadSample);
+loadSample();
 
 function loadRuntime() {
   // ONNX Runtime Web is fetched only when someone asks for a prediction.
   runtime ??= new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = "./runtime/ort.wasm.min.js";   // wasm-only bundle: no WebGPU/JSEP variant to fetch
-    s.onload = () => (globalThis.ort ? resolve(globalThis.ort) : reject(Error("runtime did not start")));
-    s.onerror = () => reject(Error("the inference runtime could not be downloaded"));
+    s.onload = () => (globalThis.ort ? resolve(globalThis.ort) : reject(Error("The model could not start in this browser")));
+    s.onerror = () => reject(Error("The model could not be downloaded"));
     document.head.append(s);
   }).catch(err => { runtime = null; throw err; });
   return runtime;
@@ -104,7 +101,7 @@ function loadModel(ort) {
   // One manifest fetch and one session for the page, however many clicks arrive while they load.
   model ??= (async () => {
     const res = await fetch("./model/flower_manifest.json");
-    if (!res.ok) throw Error("the model manifest is missing");
+    if (!res.ok) throw Error("The model could not be downloaded");
     const manifest = await res.json();
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = new URL("./runtime/", location.href).href;
@@ -133,32 +130,40 @@ function showPredictions(rows) {
   }));
 }
 
-$("classify").addEventListener("click", async () => {
-  if (!bitmap) return;
-  const version = generation;
-  $("classify").disabled = true;
-  $("prediction-status").textContent = model ? "Running the model…" : "Downloading the model and runtime…";
-  $("predictions").replaceChildren();
+async function classify(file) {
+  const version = ++photo, status = $("prediction-status"), list = $("predictions");
+  list.replaceChildren();
   try {
-    const ort = await loadRuntime();
-    const { manifest, session } = await loadModel(ort);
-    if (version !== generation || !bitmap) return;
+    const bitmap = await open(file);
+    if (version !== photo) { bitmap.close(); return; }
+    const view = $("flower"), scale = Math.min(1, 720 / Math.max(bitmap.width, bitmap.height));
+    view.width = Math.round(bitmap.width * scale); view.height = Math.round(bitmap.height * scale);
+    view.getContext("2d").drawImage(bitmap, 0, 0, view.width, view.height);
+    view.hidden = false; $("flower-empty").hidden = true;
     const c = document.createElement("canvas");
     c.width = c.height = 128;
     const g = c.getContext("2d");
     g.drawImage(bitmap, 0, 0, 128, 128);
+    bitmap.close();
+    status.textContent = model ? "Looking at your photo…" : "Fetching the model, about 9 MB…";
+    const ort = await loadRuntime();
+    const { manifest, session } = await loadModel(ort);
+    if (version !== photo) return;
     const input = toTensor(g.getImageData(0, 0, 128, 128).data, 128 * 128);
     const result = await session.run({ image: new ort.Tensor("float32", input, [1, 3, 128, 128]) });
-    if (version !== generation) return;
+    if (version !== photo) return;
     showPredictions(topK(softmax(result.logits.data), manifest.labels, 5));
-    $("prediction-status").textContent = "Top five of 20 classes, computed on this device.";
-    $("metrics").textContent = `Held-out check: ${(100 * manifest.validation_accuracy).toFixed(1)}% accuracy on `
-      + `the ${manifest.n_validation} images of the official validation split (${manifest.dataset}).`;
+    status.textContent = "Its five best guesses out of 20 flowers.";
   } catch (err) {
-    if (version === generation) {
-      $("prediction-status").textContent = `Classification failed: ${err.message}. Reload the page to try again.`;
-    }
-  } finally {
-    if (version === generation) $("classify").disabled = !bitmap;
+    if (version === photo) status.textContent = `${err.message.replace(/[.]$/, "")}. Choose the photo again to retry.`;
   }
+}
+
+$("flower-file")?.addEventListener("change", e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const no = refusal(file);
+  if (no) { $("prediction-status").textContent = no; return; }
+  classify(file);
 });

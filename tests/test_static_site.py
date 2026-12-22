@@ -86,7 +86,7 @@ def test_limitations_html_is_the_readme_box():
 def test_build_writes_a_complete_site(tmp_path):
     b = _builder()
     out = b.build(tmp_path / "site", runtime=None, model=None)
-    for name in ("index.html", "style.css", "app.mjs", "isp.mjs", "gallery.mjs", "vercel.json",
+    for name in ("index.html", "style.css", "app.mjs", "isp.mjs", "gallery.mjs", "vision.mjs", "works.mjs", "fonts/cairo-latin.woff2", "img/sample_city.webp", "vercel.json",
                  "data/projects.json", "architecture.svg"):
         assert (out / name).is_file(), name
     cards = json.loads((out / "data" / "projects.json").read_text(encoding="utf-8"))["cards"]
@@ -103,3 +103,40 @@ def test_site_diagram_source_is_the_readme_diagram():
     block = re.search(r"```mermaid\n(.*?)```", readme, re.S).group(1)
     mmd = (ROOT / "docs" / "architecture.mmd").read_text(encoding="utf-8").replace("\r\n", "\n")
     assert block.strip() == mmd.strip()
+
+
+def test_every_work_hangs_once_on_the_wall_in_a_room_and_in_the_table(cards):
+    b = _builder()
+    for c in cards:
+        c.update(image="x.webp", width=100, height=80, alt="x")
+    rooms, wall, table = b.rooms_html(cards), b.wall_html(cards), b.table_html(cards)
+    for i in range(1, 19):
+        assert rooms.count(f'id="p-{i}"') == 1
+        assert wall.count(f'data-id="{i}"') == 1
+        assert table.count(f'href="#p-{i}"') == 1
+    assert rooms.count("Browser version: a small rewrite") == len(b.LIVE)
+
+
+def test_requirement_statuses_follow_the_traceability_table():
+    st = _builder().statuses()
+    assert {i for i, s in st.items() if s["data"] == "Still needed"} == {1, 3, 4, 5, 6, 8, 9, 10, 12, 16}
+    assert {i for i, s in st.items() if s["pipe"] == "Partly"} == {12, 14, 15, 16}
+    assert st[13]["stretch"] == "Not met"
+
+
+def test_charts_show_the_real_results_not_the_smoke_test():
+    b = _builder()
+    res = {r["id"]: r["metrics"] for r in json.loads(
+        (ROOT / "reports" / "real_data_results.json").read_text(encoding="utf-8"))["results"]}
+    assert [v for _, v in b.chart_rows(15)[1]] == [res[15]["baseline_accuracy"], res[15]["learned_accuracy"]]
+    assert [v for _, v in b.chart_rows(18)[1]] == [res[18]["tuned"]["sensitivity_recall"], res[18]["tuned"]["specificity"]]
+    hand = json.loads((ROOT / "reports" / "P14_HANDWRITING.json").read_text(encoding="utf-8"))
+    assert hand["results"]["handwritten"]["word_accuracy"] in [v for _, v in b.chart_rows(14)[1]]
+
+
+def test_open_items_are_the_release_notes_section():
+    html = _builder().open_html()
+    notes = (ROOT / "docs" / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+    section = notes.split("## Requirements still open")[1].split("\n## ")[0]
+    assert html.count("<li>") == section.count("\n- ") > 4
+    assert "No instructor or TA approval" in html

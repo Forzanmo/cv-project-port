@@ -11,7 +11,8 @@ jobs:
         with:
           node-version: "22"
       - run: |
-          for f in app isp predict gallery; do node --check space-static/$f.mjs; done
+          for f in app isp predict gallery vision works; do node --check space-static/$f.mjs; done
           node space-static/test-isp.mjs
           node space-static/test-ui.mjs
+          node space-static/test-vision.mjs
       - run: python -m py_compile space/export_flower_onnx.py scripts/deploy_static_space.py

@@ -9,8 +9,8 @@ Where a number comes from a synthetic scene, it says so.
 **Submission snapshot `v1.1.0-submission`:** start with the [instructor guide](docs/INSTRUCTOR_GUIDE.md). Some course requirements are
 still open and are listed in the [release notes](docs/RELEASE_NOTES.md).
 
-**Live demo:** [static-publish.vercel.app](https://static-publish.vercel.app): two interactive demos run in your
-browser (project 11's ISP and Lab 11's flower classifier). The other projects are shown there as recorded results, not run.
+**Live demo:** [static-publish.vercel.app](https://static-publish.vercel.app): small browser versions of
+projects 1, 4, 5, 7 and 11 and Lab 11's flower classifier run in your browser. The other projects are shown there as recorded results, not run.
 Its Code and Evidence links need access to this private repository.
 
 ## Architecture
