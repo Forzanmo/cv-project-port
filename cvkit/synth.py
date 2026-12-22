@@ -385,6 +385,74 @@ def traffic_clip(n: int = 40, seed: int = 0, size=(440, 820)):
                     "line_y": line_y, "boxes": boxes}
 
 
+def overhead_traffic_clip(n: int = 200, seed: int = 0, size=(432, 768)):
+    """Elongated vehicles seen from above, moving both ways. Returns ``(frames, truth)``.
+
+    ``traffic_clip`` draws each vehicle as one solid block, so background subtraction
+    never cuts it up. Here a vehicle is a coloured body with road-dark glass across
+    it, longer than the subtractor's memory takes to forget, and the camera's
+    exposure drops when a bright vehicle fills the view. Those are the conditions
+    that make one vehicle look like several. ``truth`` holds the crossings of the
+    mid-line of each vehicle over ``line_y`` in either direction.
+    """
+    rng = np.random.default_rng(seed)
+    H, W = size
+    line_y = int(H * 0.62)
+    base = np.full((H, W, 3), (72, 70, 70), np.float32)
+    base += cv2.GaussianBlur(rng.normal(0, 14, (H, W, 1)).astype(np.float32), (0, 0), 2)[..., None]
+    vehicles = []
+    for lane in range(3):
+        direction = 1 if rng.random() < 0.5 else -1
+        t = float(rng.integers(20, 70))
+        speed = float(rng.uniform(8, 15))           # one speed per lane: no overtaking
+        while t < n - 20:
+            width = float(rng.uniform(88, 118))
+            length = width * float(rng.uniform(2.0, 2.6))
+            tone = rng.uniform(45, 235, 3) if rng.random() < 0.4 else np.repeat(rng.uniform(60, 235), 3)
+            vehicles.append({"x": 40 + lane * 245 + float(rng.uniform(0, 60)), "t0": t, "dir": direction,
+                             "speed": speed, "w": width, "l": length, "tone": tone,
+                             # panel shading along the body: bonnet, roof and boot reflect differently
+                             "shade": cv2.GaussianBlur(rng.normal(0, 1, (int(length) + 1, 1)), (0, 0), length / 14)})
+            # headway of at least one more vehicle length
+            t += length * float(rng.uniform(2.0, 6.0)) / speed
+    frames, crossings = [], []
+    for t in range(n):
+        img = base.copy()
+        bright = 0.0
+        for v in vehicles:
+            travelled = v["speed"] * (t - v["t0"])
+            if travelled < 0 or travelled > H + v["l"]:
+                continue
+            mid = travelled - v["l"] / 2
+            prev = mid - v["speed"]
+            if v["dir"] < 0:
+                mid, prev = H - mid, H - prev
+            if (prev < line_y <= mid) or (prev >= line_y > mid):
+                crossings.append({"frame": t, "direction": "down" if v["dir"] > 0 else "up"})
+            y0 = int(mid - v["l"] / 2)
+            x0, x1 = int(v["x"]), int(v["x"] + v["w"])
+
+            def band(a, b, inset, colour):
+                p, q = y0 + int(a * v["l"]), y0 + int(b * v["l"])
+                if q > 0 and p < H:
+                    img[max(p, 0):max(q, 0), x0 + inset:x1 - inset] = colour
+
+            glass = (62, 58, 56)
+            front, rear = ((0.62, 0.76), (0.10, 0.22)) if v["dir"] > 0 else ((0.24, 0.38), (0.78, 0.90))
+            shade = v["shade"] / max(float(np.abs(v["shade"]).max()), 1e-6) * 45
+            top, bottom = max(y0, 0), min(y0 + len(shade), H)
+            if bottom > top:
+                img[top:bottom, x0:x1] = np.asarray(v["tone"]) + shade[top - y0:bottom - y0, :, None]
+            band(*front, 1, glass)
+            band(*rear, 1, glass)
+            shown = max(0, min(H, y0 + int(v["l"])) - max(0, y0))
+            bright += shown * v["w"] / (H * W) * max(float(np.mean(v["tone"])) - 100, 0) / 135
+        img *= 1 - 0.9 * min(bright, 0.4)
+        img += 2.5 * rng.standard_normal(img.shape, dtype=np.float32)
+        frames.append(np.clip(img, 0, 255).astype(np.uint8))
+    return frames, {"crossings": crossings, "total": len(crossings), "line_y": line_y}
+
+
 def crowd_scene(n_people: int = 140, seed: int = 0, size=(520, 760)):
     """Elevated view of a crowd with a known head count and head positions."""
     rng = np.random.default_rng(seed)
