@@ -81,7 +81,26 @@ downloaded. Details: [`DATASET_BUDGET_REPORT.md`](DATASET_BUDGET_REPORT.md).
 
 ## D. Software verification
 
-CI_BLOCK
+[GitHub Actions run 51118673026](https://github.com/Forzanmo/cv-project-port/actions/runs/51118673026) on `dcd39e9`: success.
+Later commits on this branch change this report only.
+
+| Check | Result |
+|---|---|
+| Tests collected / passed / failed / skipped | 226 / 224 / 0 / 2 (counted from the progress output; the skips need data that is not committed) |
+| `python -m reports.benchmark 2` (18 projects, synthetic) | finished |
+| `python -m labs.run_all` (eight classical labs) | finished |
+| `scripts/check_claims.py` | 33 claims, 0 mismatches; 9 of them can only be reproduced locally |
+| `scripts/check_links.py` | 0 broken links |
+| `scripts/scan_secrets.py` | 230 files, 0 findings |
+| Demo app start | HTTP 200 |
+| Verify ML environment, Verify static browser demo | success |
+
+The full suite was not run locally; only the tests for changed code were. The first CI run on this branch
+([51115954352](https://github.com/Forzanmo/cv-project-port/actions/runs/51115954352)) failed one test, which caught project 16's
+source changing without its committed measurement; that file was restored. All workflows now use v7 actions on Node 24.
+
+Commits: `66c7223` project 14, `2008db3` projects 15 and 18, `1458957` and `122c1f4` project 16, `564ec33` budget check,
+`d621365` CI, `65a8acd` real-data rerun, `dcd39e9` documentation.
 
 ## E. Academic assessment
 
@@ -115,6 +134,6 @@ The model gains move the total little, because the rubric's largest gap is real 
 ## G. GitHub handoff
 
 - Branch: https://github.com/Forzanmo/cv-project-port/tree/final-improvement-sprint
-- Draft pull request: PR_URL (not merged; `v1.0.0-submission` untouched; repository still private)
+- Draft pull request: https://github.com/Forzanmo/cv-project-port/pull/4 (not merged; `v1.0.0-submission` untouched; repository still private)
 - Updated: [README](../README.md), [compliance](COMPLIANCE.md), [dataset register](DATASET_REGISTER.md),
   [traceability](SUBMISSION_TRACEABILITY.csv), [checklist](SUBMISSION_CHECKLIST.md), [remaining actions](REMAINING_ACTIONS.md)
