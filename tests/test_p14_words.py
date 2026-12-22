@@ -120,11 +120,11 @@ def test_real_mode_words_come_only_from_the_word_list(fake_real, monkeypatch):
 def test_lexicon_off_leaves_the_result_unchanged(fake_real):
     # Random strings, the default: the exact numbers the code gave before word_source
     # and lexicon existed (fake AHCD, classical backbone, seed 0).
-    m = P.run(seed=0).metrics
+    m = P.run(seed=0, tight_crop=False).metrics
     assert (m["character_accuracy"], m["word_accuracy"], m["in_word_char_accuracy"],
             m["segmentation_exact_pct"]) == (0.375, 0.01, 0.25, 100.0)
     assert "word_accuracy_lexicon" not in m and m["word_source"] == "random"
-    m = P.run(n_words=30, word_len=3, seed=1).metrics
+    m = P.run(n_words=30, word_len=3, seed=1, tight_crop=False).metrics
     assert (m["character_accuracy"], m["word_accuracy"], m["in_word_char_accuracy"]) == (0.5, 0.0, 0.2889)
     # Real words: turning the lexicon on adds a metric and changes none of the others.
     off = P.run(n_words=40, seed=0, word_source="real").metrics
@@ -178,3 +178,19 @@ def test_real_mode_without_the_word_list_says_where_to_get_it(tmp_path, monkeypa
     with pytest.raises(FileNotFoundError, match="FrequencyWords"):
         P.run(n_words=5, seed=0, word_source="real")
     P.run(n_words=5, seed=0)                       # random strings need no word list
+
+
+def test_letters_cut_from_a_word_are_trimmed_like_the_training_letters(fake_real):
+    """The segmenter's box is looser than the ink; untrimmed, the classifier saw letters at another scale."""
+    old, new = P.run(seed=0, tight_crop=False).metrics, P.run(seed=0).metrics
+    assert new["tight_crop"] is True and old["tight_crop"] is False
+    assert new["character_accuracy"] == old["character_accuracy"]          # the classifier itself is unchanged
+    assert new["segmentation_exact_pct"] == old["segmentation_exact_pct"]
+    assert new["in_word_char_accuracy"] > old["in_word_char_accuracy"]
+
+
+def test_error_rates_agree_with_the_accuracies(fake_real):
+    m = P.run(seed=0).metrics
+    assert m["word_error_rate"] == pytest.approx(1 - m["word_accuracy"], abs=1e-4)
+    # edit distance can only be kinder than position-by-position comparison
+    assert 0 <= m["character_error_rate"] <= 1 - m["in_word_char_accuracy"] + 1e-4
