@@ -36,17 +36,8 @@ SCENES = ("junction", "overhead")
 
 def count_original(dets, H, line_y):
     """Vehicles counted from per-frame boxes by project 16's own centroid tracker."""
-    from projects.m4_motion_segmentation import p16_vehicle_counter as p16
-    tracker, total = p16.Tracker(), 0
-    for boxes in dets:
-        for (x, y, w, h), tid in tracker.update(boxes).items():
-            t = tracker.tracks[tid]
-            if y > 2 and y + h < H - 2 and min(w, h) >= 8:
-                t["cls"].append(0)
-            if p16.crossing_direction(t["prev"][1], t["c"][1], line_y) and not t["counted"] and t["cls"]:
-                t["counted"] = True
-                total += 1
-    return total
+    from cvkit import tracking
+    return sum(tracking.original_crossings(dets, H, line_y).values())
 
 
 def score_scene(job):
