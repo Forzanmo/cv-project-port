@@ -34,7 +34,7 @@ independent public clip. The handwriting result is poor (0.1%); the credit is fo
 
 | Gate | State | Evidence |
 |---|---|---|
-| All 18 pipelines run | Pass | `python -m reports.benchmark 2` in [run 51139591601](https://github.com/Forzanmo/cv-project-port/actions/runs/51139591601) on `9a6e2ea`, whose files are identical to the merged `main` |
+| All 18 pipelines run | Pass | `python -m reports.benchmark 2` in [run 51139591601](https://github.com/Forzanmo/cv-project-port/actions/runs/51139591601) on `9a6e2ea`. Its code is identical to the merged `main`, where only the two regenerated reports (`LABS.md`, `SCOREBOARD.md`) differ |
 | Tests | Pass: 231 passed, 2 skipped, 0 failed | Same run. The skips need data that is not committed (projects 7 and 15) |
 | Claims, links, secrets | Pass | Same run |
 | Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review |
