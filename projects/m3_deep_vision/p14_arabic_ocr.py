@@ -155,12 +155,15 @@ def render_word(labels, seed, rng, bank=None, gap=14):
             Param("seed", "integer", "Seed", default=0),
             Param("word_source", "string", "random: random letter strings (headline); real: Arabic words "
                   "from a frequency list (needs data/wordlists/ar_50k.txt)", default="random"),
+            Param("tight_crop", "boolean", "Trim each segmented letter to its ink, as the training letters are",
+                  default=True),
             Param("lexicon", "boolean", "Real words only: also score with a closed-vocabulary lexicon",
                   default=False),
             Param("lexicon_size", "integer", "Real words only: how many of the most frequent words",
                   default=2000)],
 )
-def run(n_words=200, word_len=4, seed=0, word_source="random", lexicon=False, lexicon_size=2000) -> Result:
+def run(n_words=200, word_len=4, seed=0, word_source="random", tight_crop=True,
+        lexicon=False, lexicon_size=2000) -> Result:
     if word_source not in ("random", "real"):
         raise ValueError(f"word_source must be 'random' or 'real', not {word_source!r}")
     if lexicon and word_source != "real":
@@ -207,7 +210,7 @@ def run(n_words=200, word_len=4, seed=0, word_source="random", lexicon=False, le
             raise ValueError(f"no word in {WORD_LIST} can be spelled with the available letters")
         picks = rng.choice(len(lex), size=n_words, replace=n_words > len(lex))
         words = [list(lex[int(i)]) for i in picks]
-    word_ok, char_ok, char_total, seg_ok, lex_ok = 0, 0, 0, 0, 0
+    word_ok, char_ok, char_total, seg_ok, lex_ok, edits = 0, 0, 0, 0, 0, 0
     sample_line, sample_read = None, ""
     for w in range(n_words):
         if word_source == "real":
@@ -221,15 +224,19 @@ def run(n_words=200, word_len=4, seed=0, word_source="random", lexicon=False, le
         n_letters = len(truth)
         crops, boxes = segment_characters(line)
         seg_ok += int(len(crops) == n_letters)
+        edits += n_letters          # an unread word costs every letter; a read one is corrected below
         if len(crops) != n_letters:
             char_total += n_letters
             continue
-        glyphs = [to_glyph(c) for c in crops]
+        # The segmenter's box comes from a dilated mask, so it is looser than the ink. The
+        # classifier learned ink-tight letters; without this trim it sees smaller ones.
+        glyphs = [normalise(c) if tight_crop else to_glyph(c) for c in crops]
         f, _ = learn.extract_features(glyphs, "torch" if "mobilenet" in used else "classical")
         pred = [int(p) for p in head.predict(f)]
         if word_source == "real":
             pred = pred[::-1]
         char_ok += sum(int(a == b) for a, b in zip(pred, truth))
+        edits -= n_letters - _edit_distance(pred, truth)
         char_total += n_letters
         word_ok += int(pred == truth)
         if lexicon:
@@ -249,6 +256,12 @@ def run(n_words=200, word_len=4, seed=0, word_source="random", lexicon=False, le
                "word_accuracy": round(word_ok / n_words, 4), "n_words": int(n_words),
                "in_word_char_accuracy": round(char_ok / max(char_total, 1), 4),
                "segmentation_exact_pct": round(100 * seg_ok / n_words, 1),
+               "character_error_rate": round(edits / max(char_total, 1), 4),
+               "word_error_rate": round(1 - word_ok / n_words, 4),
+               "error_rate_definition": "edit distance over letters; a word whose segmentation fails is not read "
+                                        "and counts every letter as an error",
+               "n_train_letters": int(len(tr)), "n_test_letters": int(len(te)),
+               "tight_crop": bool(tight_crop),
                "n_classes": len(classes), "backbone": used, "word_source": word_source}
     words_note = "random letter strings"
     if word_source == "real":

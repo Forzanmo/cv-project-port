@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from cvkit import datasets
+from cvkit import datasets, learn, metrics
 from cvkit.registry import Param, Result, register
 
 from ._common import classifier_result
@@ -33,6 +33,25 @@ def majority_baseline(labels, test_idx):
         return 0.0, None
     counts = np.bincount(y)
     return float(counts.max() / y.size), int(counts.argmax())
+
+
+def tuned_arm(features, labels, train_idx, test_idx, backbone, grades=None, seed=0):
+    """Linear head with penalty and threshold chosen on the training images, scored once on test."""
+    y, tr, te = np.asarray(labels), np.asarray(train_idx, int), np.asarray(test_idx, int)
+    head, threshold, how = learn.fit_tuned_head(features[tr], y[tr], positive=1, backbone=backbone, seed=seed)
+    p = head.predict_proba(features[te])[:, head.classes.index(1)]
+    pred = (p >= threshold).astype(int)
+    rep = metrics.binary_report(y[te], pred, scores=p)
+    rep["pr_auc"] = round(metrics.average_precision(y[te], p), 4)
+    rep["brier_score"] = round(float(np.mean((p - y[te]) ** 2)), 4)
+    rep["always_normal_accuracy"] = round(float((y[te] == 0).mean()), 4)
+    rep["n_test"] = int(len(te))
+    if grades is not None:
+        g = np.asarray(grades)[te]
+        rep["correct_pct_by_grade"] = {str(int(v)): {"n_test": int((g == v).sum()),
+                                                     "correct_pct": round(100 * float((pred[g == v] == int(v > 0)).mean()), 1)}
+                                       for v in np.unique(g)}
+    return {**rep, "selection": how}
 
 
 @register(
@@ -125,6 +144,18 @@ def run(flag="pneumoniamnist", max_n=500, abnormal_fraction=0.3, stratify=True, 
             hit = (pred[sel] == 0) if level == 0 else (pred[sel] == 1)
             by[f"{level}: {name}"] = {"n_test": int(sel.sum()), "correct_pct": round(100 * float(hit.mean()), 1)}
         res.metrics["by_severity"] = by
+    if min(np.bincount(np.asarray(labels)[out["train_idx"]], minlength=2)) >= 5:    # five folds need five of each
+        used = out["head"].backbone
+        res.metrics["tuned"] = tuned_arm(out["features"], labels, out["train_idx"], out["test_idx"], used, grades, seed)
+    if grades is not None and res.metrics["is_real_data"]:
+        # RetinaMNIST's published split at its natural class balance, for comparison outside this repo.
+        dev = datasets.medmnist_graded("retinamnist", 10**6, splits=("train", "val"))
+        test = datasets.medmnist_graded("retinamnist", 10**6, splits=("test",))
+        if dev and test:
+            feats, used = learn.extract_features(dev[0] + test[0])
+            g_all, n_dev = dev[1] + test[1], len(dev[0])
+            res.metrics["tuned_official_split"] = tuned_arm(
+                feats, [int(v > 0) for v in g_all], range(n_dev), range(n_dev, len(g_all)), used, g_all, seed)
     sens, spec = res.metrics["abnormal_recall_sensitivity"], res.metrics["normal_recall_specificity"]
     res.metrics["balanced_accuracy"] = round((sens + spec) / 2, 4)
     # On skewed data plain accuracy flatters; the baseline and the per-class

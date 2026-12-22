@@ -37,8 +37,8 @@ jobs:
       CVKIT_BACKBONE: torch
       CVKIT_BACKBONE_STRICT: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - name: Install pinned dependencies (CPU torch)
@@ -117,7 +117,7 @@ jobs:
           else echo "skipped (request file does not say with-labs)"; fi
       - name: Upload logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: real-data-rerun
           path: |

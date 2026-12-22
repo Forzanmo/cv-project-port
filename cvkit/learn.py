@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import os
 import sys
+import warnings
 from dataclasses import dataclass
 from typing import Iterable, Sequence
 
@@ -214,6 +215,62 @@ def fit_head(features: np.ndarray, labels: Sequence[int], kind: str = "linear",
                                    class_weight="balanced" if balanced else None)
     model.fit(X, labels)
     return Head(model=model, scaler=scaler, classes=sorted(set(labels)), backbone=backbone)
+
+
+def fit_tuned_head(features: np.ndarray, labels: Sequence[int], positive: int, backbone: str = "",
+                   alphas: Sequence[float] = (1.0, 100.0, 1000.0, 10000.0), folds: int = 5, seed: int = 0,
+                   return_scores: bool = False):
+    """Two-class linear head whose penalty and decision threshold come from the training data.
+
+    Every candidate penalty is scored by out-of-fold ROC-AUC over ``folds`` stratified
+    folds of the data passed in; the winner's out-of-fold scores then set the
+    threshold with the best balanced accuracy. Pass training images only: the test
+    set plays no part here. Returns ``(head, threshold, report)``; call an image
+    positive when its probability for ``positive`` is at least ``threshold``.
+    """
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedKFold
+    from sklearn.preprocessing import StandardScaler
+
+    from .metrics import binary_report, roc_auc
+
+    X, y = np.asarray(features), np.asarray(labels)
+
+    def fit(rows, alpha):
+        scaler = StandardScaler().fit(X[rows])
+        model = LogisticRegression(C=1.0 / alpha, max_iter=2000, class_weight="balanced", random_state=seed)
+        model.fit(scaler.transform(X[rows]), y[rows])
+        return Head(model=model, scaler=scaler, classes=[int(c) for c in model.classes_], backbone=backbone)
+
+    splits = list(StratifiedKFold(folds, shuffle=True, random_state=seed).split(X, y))
+    scores = {}
+    with warnings.catch_warnings():
+        # scikit-learn 1.10 renames C to alpha; C also works on the older versions the pins allow
+        warnings.filterwarnings("ignore", message=".*'C' was deprecated.*", category=FutureWarning)
+        for alpha in alphas:
+            oof = np.zeros(len(y))
+            for tr, va in splits:
+                h = fit(tr, alpha)
+                oof[va] = h.predict_proba(X[va])[:, h.classes.index(positive)]
+            scores[alpha] = oof
+        aucs = {a: roc_auc(y, s, positive) for a, s in scores.items()}
+        best = max(alphas, key=lambda a: aucs[a])
+        head = fit(np.arange(len(y)), best)
+    negative = next(c for c in head.classes if c != positive)
+
+    def balanced(t):
+        return binary_report(y, np.where(scores[best] >= t, positive, negative), positive=positive)["balanced_accuracy"]
+
+    grid = [round(float(t), 3) for t in np.linspace(0.1, 0.9, 81)]
+    threshold = max(grid, key=lambda t: (balanced(t), -abs(t - 0.5)))
+    report = {
+        "alpha": best, "threshold": threshold, "folds": folds, "n_train": int(len(y)),
+        "cv_roc_auc_by_alpha": {str(a): round(float(v), 4) for a, v in aucs.items()},
+        "cv_balanced_accuracy": balanced(threshold),
+        "selected_on": "out-of-fold scores on the training images only"}
+    if return_scores:
+        report["oof_scores"] = scores[best]
+    return head, threshold, report
 
 
 def save_head(head: Head, path, class_names=None, input_size=None) -> str:

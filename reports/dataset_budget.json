@@ -1,0 +1,142 @@
+{
+ "budget_bytes": 2000000000,
+ "datasets": [
+  {
+   "entry": "data/ahcd",
+   "used_by": "CV14",
+   "bytes": 42250306,
+   "files": 16805
+  },
+  {
+   "entry": "data/captures",
+   "used_by": "CV02 and CV16 public clips",
+   "bytes": 36244569,
+   "files": 5
+  },
+  {
+   "entry": "data/cifar10",
+   "used_by": "lab 10",
+   "bytes": 186214114,
+   "files": 8
+  },
+  {
+   "entry": "data/deepfake",
+   "used_by": "CV15",
+   "bytes": 225792495,
+   "files": 2041
+  },
+  {
+   "entry": "data/flowers102",
+   "used_by": "lab 11",
+   "bytes": 346824742,
+   "files": 8191
+  },
+  {
+   "entry": "data/parking",
+   "used_by": "CV07",
+   "bytes": 48743275,
+   "files": 31
+  },
+  {
+   "entry": "data/plant32.npz",
+   "used_by": "CV13",
+   "bytes": 207797699,
+   "files": 1
+  },
+  {
+   "entry": "data/pneumoniamnist.npz",
+   "used_by": "CV18",
+   "bytes": 4170669,
+   "files": 1
+  },
+  {
+   "entry": "data/retinamnist.npz",
+   "used_by": "CV18",
+   "bytes": 3291041,
+   "files": 1
+  },
+  {
+   "entry": "data/shanghaitech",
+   "used_by": "CV17",
+   "bytes": 174176615,
+   "files": 2396
+  },
+  {
+   "entry": "data/wordlists",
+   "used_by": "CV14",
+   "bytes": 805779,
+   "files": 1
+  }
+ ],
+ "caches": [
+  {
+   "entry": "outputs/p15_features_8ffa02f2bfa2cb44.npz",
+   "bytes": 45491246
+  }
+ ],
+ "repository_managed_bytes": 1321802550,
+ "remaining_bytes": 678197450,
+ "within_budget": true,
+ "outside_repository": [
+  {
+   "file": "102flowers.tgz",
+   "bytes": 344862509
+  },
+  {
+   "file": "archive (10).zip",
+   "bytes": 452107760
+  },
+  {
+   "file": "archive (8).zip",
+   "bytes": 25159080
+  },
+  {
+   "file": "archive (9).zip",
+   "bytes": 348994252
+  },
+  {
+   "file": "bloodmnist.npz",
+   "bytes": 35461855
+  },
+  {
+   "file": "bloodmnist_224.npz",
+   "bytes": 1540731655
+  },
+  {
+   "file": "bloodmnist_64.npz",
+   "bytes": 156251765
+  },
+  {
+   "file": "boxes.tar.gz",
+   "bytes": 36525926
+  },
+  {
+   "file": "chestmnist_128.npz",
+   "bytes": 1426132371
+  },
+  {
+   "file": "images.tar.gz",
+   "bytes": 7831395
+  },
+  {
+   "file": "plant32.npz",
+   "bytes": 207797699
+  },
+  {
+   "file": "plantvillage_deeplearning_paper_dataset.7z",
+   "bytes": 824169630
+  },
+  {
+   "file": "pneumoniamnist.npz",
+   "bytes": 4170669
+  },
+  {
+   "file": "retinamnist.npz",
+   "bytes": 3291041
+  }
+ ],
+ "outside_repository_bytes": 5413487607,
+ "all_storage_bytes": 6735290157,
+ "all_storage_within_budget": false,
+ "generated_utc": "2026-12-22 17:02 UTC"
+}

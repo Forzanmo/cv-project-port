@@ -166,7 +166,8 @@ def parse_only(text):
 
 
 REAL_WORD_KEYS = ("word_accuracy", "word_accuracy_lexicon", "lexicon", "lexicon_size", "n_words",
-                  "in_word_char_accuracy", "segmentation_exact_pct", "word_list")
+                  "in_word_char_accuracy", "character_error_rate", "word_error_rate", "segmentation_exact_pct",
+                  "word_list")
 
 
 def add_real_words(p, r):
