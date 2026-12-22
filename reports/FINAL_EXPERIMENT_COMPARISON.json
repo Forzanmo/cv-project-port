@@ -31,7 +31,7 @@
     "abs_count_error": -5
    },
    "evidence": "reports/P16_PUBLIC_CLIP_TRACKERS.json",
-   "limitations": "one car-park clip, four cars; the tracker was designed after studying it and not rerun after its code moved",
+   "limitations": "one car-park clip, four cars; the tracker was designed after studying it",
    "true_count": 4,
    "held_out_synthetic": {
     "centroid": {

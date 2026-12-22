@@ -57,9 +57,9 @@ photographs, not video face swaps.
 
 **Project 16** ([selection](../reports/P16_TRACKER_SELECTION.json), [clip](../reports/P16_PUBLIC_CLIP_TRACKERS.json)). On 20
 held-out seeds per scene type the total count error went from 51 to 21 on overhead scenes with long vehicles, and from 19 to
-38 on the junction. *Limits:* one clip with four cars, studied before the tracker was designed, so not a blind test; the
-tracker code was moved to `cvkit/tracking.py` after the clip was counted and the clip was not counted again; no labelled
-real crops, so no real class accuracy.
+38 on the junction. The clip was counted again after the code moved to `cvkit/tracking.py`, by
+`scripts/p16_public_trackers.py`, with the same result. *Limits:* one clip with four cars, studied before the tracker was designed, so not a blind test; no
+labelled real crops, so no real class accuracy.
 
 **Not finished.** Three local runs were stopped before they completed: a second project 16 selection round, project 14 on
 AHCD's separate-writer test file, and the rerun needed to make the new tracker project 16's default. None is counted as a
@@ -82,7 +82,7 @@ downloaded. Details: [`DATASET_BUDGET_REPORT.md`](DATASET_BUDGET_REPORT.md).
 ## D. Software verification
 
 [GitHub Actions run 51118673026](https://github.com/Forzanmo/cv-project-port/actions/runs/51118673026) on `dcd39e9`: success.
-Later commits on this branch change this report only.
+Pull request #4 shows the checks of later commits.
 
 | Check | Result |
 |---|---|

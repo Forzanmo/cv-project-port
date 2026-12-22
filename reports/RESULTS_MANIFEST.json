@@ -336,7 +336,7 @@
       "source_text": "\"counted_total\": 7, \"counted_down\": 4, \"counted_up\": 3",
       "data": "public footage (not self-captured): Intel car-detection.mp4, CC BY 4.0",
       "status": "verified_local",
-      "note": "One local run at commit 1458957 before the code moved to cvkit/tracking.py; not repeated since. Not a blind test."
+      "note": "Local: python scripts/p16_public_trackers.py, run on the current cvkit/tracking.py. Not a blind test."
     }
   ]
 }

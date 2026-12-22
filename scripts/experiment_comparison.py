@@ -57,7 +57,7 @@ def main():
             clip["true_count"], {**pick(foot_b["metrics"], count), "abs_count_error": foot_b["abs_count_error"]},
             {**pick(clip["comparison_tracker"], count), "abs_count_error": clip["comparison_tracker"]["count_error"]},
             "reports/P16_PUBLIC_CLIP_TRACKERS.json",
-            "one car-park clip, four cars; the tracker was designed after studying it and not rerun after its code moved",
+            "one car-park clip, four cars; the tracker was designed after studying it",
             true_count=clip["true_count"], held_out_synthetic=sel["held_out"]),
         row(15, "full-resolution MobileNetV3 tiles, tuned head, identical re-encoding", art["data"], art["n_test"],
             pick(b[15]["binary_fake_vs_real"], two), pick(art["test"], two), "reports/P15_ARTEFACTS.json",

@@ -5,10 +5,10 @@
  "true_count": 4,
  "frames_read": 377,
  "comparison_tracker": {"counted_total": 7, "counted_down": 4, "counted_up": 3, "count_error": 3, "count_error_pct": 75.0},
- "original_tracker": {"counted_total": 12, "counted_down": 7, "counted_up": 5, "count_error": 8, "count_error_pct": 200.0},
- "measured": "22 December 2026, one local run per tracker, settings already fixed on synthetic seeds",
- "code_measured": "commit 1458957, p16_vehicle_counter.run(video=..., tracker='kalman') and tracker='centroid'",
- "recorded_by": "copied from that run's console output",
- "not_done": "The tracker code was moved to cvkit/tracking.py afterwards. The clip has not been counted again from there.",
+ "original_tracker": {"counted_total": 12, "count_error": 8, "count_error_pct": 200.0},
+ "seconds": {"comparison_tracker": 11.3, "original_tracker": 9.9},
+ "generated_utc": "2026-12-22 17:37 UTC",
+ "commit": "7af2531b758a4251fc1861c1f94bd24e65089373",
+ "tracking_sha256": "f6f635baedf0a449aa07047cc3f6f84d104ca3d5ae33a0c3e28c70258e8ee272",
  "limitations": "Not a blind test: the tracker was designed after studying how this clip fails. No class accuracy."
 }
