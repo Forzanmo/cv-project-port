@@ -58,7 +58,7 @@ jobs:
             log "plant32 ok $(sha256sum data/plant32.npz | cut -c1-64)"
           else log "plant32 FAILED"; rm -f data/plant32.npz; fi
           if curl -fsSL --retry 3 -o /tmp/dl/ahcd.zip \
-               "https://github.com/mloey/Arabic-Handwritten-Characters-Dataset/raw/master/Arabic%20Handwritten%20Characters%20Dataset%20CSV.zip"; then
+               "https://github.com/mloey/Arabic-Handwritten-Characters-Dataset/raw/13dd6509a70442d5cb81a687c4dbb28d5de78882/Arabic%20Handwritten%20Characters%20Dataset%20CSV.zip"; then
             mkdir -p data/ahcd && unzip -q -o /tmp/dl/ahcd.zip -d data/ahcd && log "ahcd ok $(sha256sum /tmp/dl/ahcd.zip | cut -c1-64)"
           else log "ahcd FAILED"; fi
           # Project 14's real-word run: pinned commit, checked hash (CC-BY-SA-4.0)

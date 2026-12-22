@@ -25,6 +25,8 @@ ap.add_argument("--rows", type=int, default=6)
 ap.add_argument("--square-mm", type=float, default=25.0)
 ap.add_argument("--out", default="calibration.npz")
 a = ap.parse_args()
+if not a.out.endswith(".npz"):
+    a.out += ".npz"          # np.savez adds it anyway; report the real name
 
 paths = sorted(p for e in ("jpg", "jpeg", "png") for p in glob.glob(os.path.join(a.folder, f"*.{e}")))
 images = [cv2.imread(p) for p in paths]

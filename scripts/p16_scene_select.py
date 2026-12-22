@@ -54,7 +54,7 @@ def error(rows, how):
 
 
 def pick_threshold(rows):
-    """Lowest total count error; among equal thresholds, the middle of the best range."""
+    """Lowest total count error; among equally good grid values, the middle one."""
     grid = [round(0.3 + 0.05 * i, 2) for i in range(55)]
     best = min(error(rows, t) for t in grid)
     ties = [t for t in grid if error(rows, t) == best]
@@ -82,7 +82,8 @@ def main():
             "auto_chose_kalman": sum(picked(r, threshold) == "kalman" for r in rs)}
     out = {
         "generated_utc": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
-        "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
+        "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+                                 check=True).stdout.strip(),
         "tracking_sha256": hashlib.sha256((ROOT / "cvkit/tracking.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "tuning_seeds": list(TUNING_SEEDS), "held_out_seeds": list(HELD_OUT_SEEDS), "threshold": threshold,
         "equally_good_thresholds": tie_range, "tuning_total_abs_count_error": tuning_error,

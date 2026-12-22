@@ -187,10 +187,10 @@ def run():
             elif kind == "raw_pair":
                 jpg = next((p for p in folder.iterdir() if p.stem == it.stem and p.suffix.lower() in {".jpg", ".jpeg"}), None)
                 kw.update(raw=str(it), phone_jpeg=str(jpg) if jpg else None)
-            kw["calibration"] = _calibration_for(it)          # dropped by _call where not accepted
             if pid == 9 and kw.get("expected_text"):
                 kw["run_ocr"] = True
             try:
+                kw["calibration"] = _calibration_for(it)      # dropped by _call where not accepted
                 r = _call(project, **kw)
                 m, summary, ok = r.metrics, r.summary, True
             except Exception as exc:  # noqa: BLE001 - a failure is a result, recorded as such

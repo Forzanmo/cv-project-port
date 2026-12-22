@@ -37,7 +37,7 @@ independent public clip. The handwriting result is poor (0.1%); the credit is fo
 | All 18 pipelines run | Pass | `python -m reports.benchmark 2` in [run 51126113608](https://github.com/Forzanmo/cv-project-port/actions/runs/51126113608) |
 | Tests | Pass: 224 passed, 2 skipped, 0 failed | Same run. The skips need data that is not committed (projects 7 and 15) |
 | Claims, links, secrets | Pass | Same run |
-| Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review. The same is true of pull request #5 |
+| Pull request #4 reviewed and merged | Pass, with a caveat | Merge commit `4f2dbd1`; all five checks green on `97a9fc1`. The reviewer was the same assistant that wrote the change, so it was not an independent review. Pull request #5 was also reviewed by Graphify, an external automated reviewer |
 | Online demo | Pass | Redeployed on 22 December 2026 (deployment `dpl_2GztD7PCy126w4ybFNsg9DyVNLwW`) and tested in a real browser: https://static-publish.vercel.app shows 18 cards, the ISP sliders change the image, filters and phone layout work, and the flower model named 4 of 5 validation photos correctly. It runs the ISP and flower demo, not all 18 projects |
 | Dataset storage in the repository | Pass | 1,403,499,696 of 2,000,000,000 bytes ([report](DATASET_BUDGET_REPORT.md)) |
 | Dataset storage on the whole machine | **Fail** | 6,816,987,303 bytes with the owner's loose archives ([cleanup register](DATASET_CLEANUP_CANDIDATES.md)) |
@@ -58,6 +58,21 @@ independent public clip. The handwriting result is poor (0.1%); the credit is fo
 | `scripts/captures.py` never passed the owner's calibration to projects 7, 8 and 12 | Medium, older than the pull request | Fixed, with a test |
 
 No data leakage was found: penalties, thresholds and tracker settings come from training images or tuning seeds only.
+
+## Review of pull request #5
+
+Graphify, an automated reviewer, first rated it "fix before merging" and raised 10 points. No person has reviewed it.
+
+| Point | Outcome |
+|---|---|
+| The handwriting workflow said its downloads were pinned and checked, but the AHCD zip was not | Fixed: fixed revision and SHA-256. Its four files are byte-identical to the ones used, so the result stands |
+| An unreadable calibration file stopped the whole capture run | Fixed, with a test |
+| A failed `git` call left the recorded commit blank; a missing report did not fail the workflow; dependency changes did not rerun it | Fixed |
+| `calibrate_camera.py` reported the wrong name when `--out` had no `.npz` | Fixed, with a test |
+| The threshold comment described the tie-break wrongly | Comment fixed. The tied values were 0.45, 0.50 and 0.55, so the threshold does not change |
+| The closed vocabulary contains the correct word | Intended: that is what closed vocabulary means, and it is never reported as open reading accuracy |
+| Public clips have no error column | The report gives each count next to the hand count (7 of 4, and 4 of 2) |
+| Automatic mode subtracts the background twice | Accepted: the two trackers need different settings, and it only costs time |
 
 ## Repeat checks on the learned projects
 

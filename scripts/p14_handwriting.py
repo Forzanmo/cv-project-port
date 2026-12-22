@@ -117,7 +117,8 @@ def main():
     ok = [n for n in range(len(pick)) if sets["handwritten"][n][0] == truths[n]]
     out = {
         "generated_utc": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
-        "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
+        "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+                                 check=True).stdout.strip(),
         "data": {"name": "Egyptian Handwriting Dataset, set 1", "licence": "CC BY 4.0",
                  "source": "https://huggingface.co/datasets/OmarMDiab/Egyptian-Handwriting-Dataset",
                  "revision": "e84a1fca72c4bfb7c8e1ab9575eb65f4c219d1a1", "bytes": DATA.stat().st_size,

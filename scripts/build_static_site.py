@@ -72,7 +72,7 @@ def _real_headline(pid, m):
     if pid == 18:
         t = m["tuned"]
         return (f"Sensitivity {_pct(t['sensitivity_recall'])}, balanced accuracy {_pct(t['balanced_accuracy'])} "
-                f"(RetinaMNIST). A teaching prototype, not for diagnosis")
+                f"vs 50% for always answering normal (RetinaMNIST). A teaching prototype, not for diagnosis")
     raise KeyError(pid)
 
 

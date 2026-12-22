@@ -1,4 +1,5 @@
 """Tools the owner uses for real captures. Generated inputs: these test code, they are not evidence."""
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -41,8 +42,29 @@ def test_calibration_script_records_the_photo_size(tmp_path):
         cv2.imwrite(str(tmp_path / f"{k}.jpg"),
                     cv2.warpPerspective(board, cv2.getPerspectiveTransform(src, dst), (960, 720), borderValue=(255,) * 3))
     out = tmp_path / "calibration.npz"
-    r = subprocess.run([sys.executable, str(ROOT / "scripts/calibrate_camera.py"), str(tmp_path), "--out", str(out)],
+    r = subprocess.run([sys.executable, str(ROOT / "scripts/calibrate_camera.py"), str(tmp_path), "--out", str(out.with_suffix(""))],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+    assert str(out) in r.stdout                       # the reported name is the file written
     assert np.load(out)["size"].tolist() == [960, 720]
     assert geometry.load_calibration(out)[0].shape == (3, 3)
+
+
+def test_an_unreadable_calibration_is_recorded_and_does_not_stop_the_run(tmp_path, monkeypatch):
+    folder = tmp_path / "p08_measure"
+    folder.mkdir()
+    cv2.imwrite(str(folder / "a.jpg"), np.zeros((30, 40, 3), np.uint8))
+    cv2.imwrite(str(folder / "b.jpg"), np.zeros((30, 40, 3), np.uint8))
+    (tmp_path / "calibration_bad.npz").write_bytes(b"not a zip")
+    monkeypatch.setattr(captures, "CAPTURES", tmp_path)
+    monkeypatch.setattr(captures, "REPORTS", tmp_path)
+    monkeypatch.setattr(captures, "CAPTURE_SPEC", [("p08_measure", 8, "image", 1, "")])
+    captures.run()
+    rows = json.loads((tmp_path / "captured_results.json").read_text())["rows"]
+    assert [r["ok"] for r in rows] == [False, False]
+
+
+def test_every_download_in_the_evidence_workflow_is_pinned_and_checked():
+    text = (ROOT / ".github/workflows/closure-evidence.yml").read_text(encoding="utf-8")
+    assert "/raw/master/" not in text
+    assert text.index("/tmp/ahcd.zip\" | sha256sum -c -") < text.index("unzip -q -o /tmp/ahcd.zip")
